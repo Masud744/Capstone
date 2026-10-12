@@ -1,0 +1,105 @@
+\switchchapter{real}
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Background and Context}
+\label{sec:intro_background}
+
+The global transition toward decentralized, low-carbon power systems has accelerated the deployment of behind-the-meter residential rooftop photovoltaic (PV) installations and battery energy storage systems (BESS) \cite{p52_zhang2025opportunities, p53_zhang2024advancing, p55_biswal2024review, p56_chandel2023review}. Within modern smart grids, the residential sector represents both a major component of aggregate electricity consumption and a primary source of stochastic demand variability \cite{p57_ren2022review}. The rapid expansion of distributed solar generation has fundamentally transformed households from passive utility consumers into active ``prosumers'' capable of generating, consuming, storing, and managing electrical energy locally \cite{p53_zhang2024advancing, p56_chandel2023review}.
+
+In developing and emerging economies, such as Bangladesh, distributed residential solar generation holds vital strategic significance \cite{sreda_net_metering_2019, baky2017development}. National electricity distribution grids in these regions encounter operational stress characterized by rapid demand growth \cite{mondal2010future}, supply-demand deficits during seasonal summer peaks, and vulnerability to localized load-shedding \cite{bpdb_annual_report_2023}. Because severe agricultural land scarcity constrains the deployment of utility-scale ground-mounted solar farms \cite{baky2017development}, behind-the-meter rooftop installations utilize substantial regional solar irradiance potential ($4.0\text{--}6.5\text{ kWh/m}^2/\text{day}$) \cite{halder2015energy}. Under these conditions, maximizing on-site solar self-consumption can reduce household reliance on grid electricity during periods of solar availability and provides a practical motivation for intelligent residential energy management \cite{sreda_net_metering_2019, p53_zhang2024advancing}.
+
+However, realizing efficient, reliable, and safe residential energy management is challenged by the fundamental physical reality of \textit{double stochasticity}:
+\begin{enumerate}[label=(\roman*)]
+    \item \textbf{Renewable Generation Intermittency:} Solar PV generation is non-dispatchable and volatile, subject to rapid intra-day fluctuations caused by shifting cloud cover, ambient temperature gradients, and atmospheric aerosol dynamics \cite{p14_verdone2025review, p18_brester2023evaluating, p19_hossain2020shortterm}.
+    \item \textbf{Single-Household Load Volatility:} Unlike aggregate substation or regional loads that exhibit smooth diurnal profiles governed by the Law of Large Numbers, individual residential load profiles are characterized by high peak-to-average power ratios (PAR), abrupt non-periodic spikes, and uncoordinated occupant behavioral dynamics \cite{p20_g2025advanced, p22_irankhah2024optimized, p25_forootani2022shortterm}.
+\end{enumerate}
+
+To orchestrate these stochastic flows, intelligent Home Energy Management Systems (HEMS) serve as the central decision-making and control layer coordinating renewable generation, flexible household appliances, storage, and grid interactions \cite{p02_devanathan2025cloudintegrated, p52_zhang2025opportunities, p53_zhang2024advancing}.
+
+\section{Problem Statement and Research Questions}
+\label{sec:intro_problem}
+
+Despite extensive academic literature in residential demand-side management, existing HEMS architectures exhibit three systemic vulnerabilities that impede practical, safe, and transparent deployment in consumer households:
+
+\subsection{Vulnerabilities of Conventional Architectures}
+
+\begin{enumerate}
+    \item \textbf{Failure Modes of Deterministic Optimization and Point-Forecast Scheduling:} Conventional predictive HEMS frameworks typically schedule flexible appliance loads against deterministic point forecasts ($\hat{P}_{\text{solar}}$ and $\hat{P}_{\text{load}}$) \cite{p02_devanathan2025cloudintegrated, p31_javadi2021conditional}. Classical mathematical optimization methods---such as Mixed-Integer Linear Programming (MILP) and Mixed-Integer Non-Linear Programming (MINLP)---guarantee theoretical optimality under modeled constraints, but incur combinatorial complexity that requires commercial desktop solvers (e.g., GAMS, CPLEX) infeasible for direct edge microcontroller execution \cite{p03_yuan2025smart, p10_liu2022home, p31_javadi2021conditional}. More critically, deterministic point forecasts ignore underlying prediction error distributions. When solar generation abruptly drops due to intra-hour cloud transients, a system that scheduled deferrable loads based on unhedged surplus estimates causes immediate, unbudgeted grid import or nuisance breaker tripping \cite{p26_sesay2026beyond, p32_van2021alternative}. While stochastic programming and Conditional Value-at-Risk (CVaR) models provide formal tail-risk bounding, their scenario-tree evaluations scale exponentially with horizon length, remaining computationally inaccessible for low-cost embedded hardware \cite{p31_javadi2021conditional, p32_van2021alternative}.
+    
+    \item \textbf{The Machine Learning Opacity and Explainability Deficit:} In response to the computational limits of online mathematical solvers, recent data-driven HEMS deploy complex ensemble algorithms or Deep Reinforcement Learning (DRL) policies (e.g., Deep Q-Networks, Actor-Critic architectures) to optimize energy dispatch \cite{p01_nejati2026explainable, p04_real2024optimization, p08_huy2023realtime, p09_langer2022reinforcement}. However, deep neural models operate as opaque ``black boxes lacking formal constraint guarantees \cite{p58_machlev2022explainable}. In opaque systems, the absence of causal interpretability presents an architectural barrier to operator adoption, as end-users cannot readily determine whether an automated appliance deferral is driven by adverse weather forecasts, historical baseline demand, or conservative safety buffers \cite{p35_aduama2026explainable, p36_devanathan2025explainable, p41_bhandary2024enhancing}.
+    
+    \item \textbf{Hardware Metrology and Real-Time Safety Deficits:} Published Internet of Things (IoT) energy-management testbeds frequently deploy Linux single-board computers (e.g., Raspberry Pi) as edge controllers \cite{p08_huy2023realtime, p51_rivkin2025aiot}, which incur higher quiescent power consumption and operating-system kernel scheduling jitter compared to dedicated microcontrollers. Conversely, low-cost microcontroller implementations (e.g., ESP32, Arduino) frequently utilize single-threaded execution loops that risk execution contention between blocking network communication routines (HTTP/MQTT) and high-speed analog metrology sampling \cite{p43_pradhan2025iotbased, p45_siregar2023smart}. Furthermore, dual-source relay controllers require software-enforced break-before-make dead-time delays during grid/solar transfers designed to mitigate physical phase cross-conduction risks between unsynchronized AC supplies \cite{p42_de2026espsbased, p44_singh2025iotbased, p47_franco2021iot}.
+\end{enumerate}
+
+\subsection{Research Questions}
+To address these fundamental challenges, this capstone study investigates the following primary research question:
+\begin{quote}
+\textit{Can uncertainty-aware forecasting combined with explainable AI produce safer, more transparent, and risk-bounded residential energy-management decisions than deterministic point-forecast systems?}
+\end{quote}
+
+This central question is decomposed into four specific technical research questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Leak-Free Predictive Modeling):} How can solar PV generation and residential load forecasting models be formulated to eliminate circular target leakage and contemporaneous feature dependencies on standard benchmark datasets?
+    \item \textbf{RQ2 (Statistical Uncertainty Quantification):} How do empirical heteroskedastic forecast error margins ($k \cdot \sigma$) trade off solar self-consumption utilization against shortfall risk across varying operational confidence multipliers?
+    \item \textbf{RQ3 (Decoupled Explainability):} How can model-level game-theoretic feature attributions (TreeSHAP) be cleanly decoupled from system-level natural language causal explanations to provide actionable decision transparency?
+    \item \textbf{RQ4 (Embedded Real-Time Safety):} How can dual-core FreeRTOS microcontroller firmware achieve concurrent discrete RMS metrology and network telemetry while enforcing software break-before-make dead-time delays across dual-bank physical relay circuits?
+\end{itemize}
+
+\section{Research Objectives}
+\label{sec:intro_objectives}
+
+\subsection{General Objective}
+The primary objective of this project is to design, implement, and empirically evaluate \textbf{Solar-Aware HEMS}---an end-to-end, explainable, and risk-aware residential energy management system that couples leak-free machine learning forecasts with statistical safety margins, dual-layer Explainable AI, and dual-core edge microcontroller hardware for safe appliance admission.
+
+\subsection{Specific Objectives}
+To achieve this general objective, the research encompasses six specific technical milestones:
+\begin{enumerate}[label=(\roman*), noitemsep, topsep=2pt]
+    \item \textbf{Formulate Leak-Free ML Forecasting Pipelines:} Develop, benchmark, and chronologically validate machine learning forecasting models for solar generation and household load, strictly eliminating target circularity (excluding concurrent irradiance) and autoregressive data leakage (excluding contemporaneous current/sub-metering).
+    \item \textbf{Engineer a Statistical Uncertainty Quantification Module:} Quantify residual error distributions ($\sigma_{\text{solar}}, \sigma_{\text{load}}$) using global and condition-stratified error bucketing, and evaluate empirical coverage versus solar self-consumption trade-offs across safety multipliers $k \in [0.0, 2.5]$ (benchmarking the unhedged deterministic baseline $k=0.0$ against uncertainty multipliers up to $k=2.5$).
+    \item \textbf{Construct a Closed-Form Safe Surplus Decision Engine:} Develop an algebraic rule-based decision engine ($S_{\text{safe}}(t) = \hat{P}_{\text{solar}}(t) - \hat{P}_{\text{load}}(t) - k\sigma_{\text{net}}(t)$) executing in $O(1)$ complexity to provide real-time instantaneous and duration-aware appliance admission without commercial solvers.
+    \item \textbf{Implement a Decoupled Dual-Layer XAI Architecture:} Integrate TreeSHAP for exact model-level feature attributions ($\sum \phi_i = \hat{f}(x) - E[f(x)]$) paired with a deterministic rule-based natural language generator explaining downstream relay decision causality.
+    \item \textbf{Develop Dual-Core FreeRTOS Edge Firmware:} Implement ESP32 firmware utilizing FreeRTOS dual-core task pinning (Core 1: $1.5\text{--}2.0\text{ kHz}$ discrete RMS sampling; Core 0: telemetry and SmartProv SoftAP provisioning), NVS persistent calibration storage, and a $300\text{ ms}$ software break-before-make dead-time interlock.
+    \item \textbf{Deploy a Full-Stack Human-in-the-Loop Web Platform:} Construct a modern FastAPI backend with a PostgreSQL database schema and a React/TypeScript dashboard featuring telemetry visualization, manual override capture, and the SolarMate conversational AI assistant.
+\end{enumerate}
+
+\section{Summary of Key Contributions}
+\label{sec:intro_contributions}
+
+The core contributions of this capstone research are:
+
+\begin{enumerate}[noitemsep, topsep=2pt, leftmargin=*]
+    \item \textbf{Methodological Leakage Remediation:} Established non-circular feature engineering protocols, eliminating GTI leakage in solar modeling ($R^2 = 0.9547$) and contemporaneous sub-metering leakage in load prediction ($R^2 = 0.5929$, $+69.39\%$ over persistence).
+    \item \textbf{Closed-Form Risk Architecture:} Formulated a lightweight $O(1)$ safety margin ($k \cdot \sigma$) achieving $93.92\%$ solar coverage, $88.36\%$ load coverage, and $81.50\%$ utilization at $k=1.0$.
+    \item \textbf{Decoupled Dual-Layer XAI:} Separated model-level TreeSHAP feature attribution from system-level natural language causal decision explanations.
+    \item \textbf{Bench-Evaluated ESP32 Prototype:} Dual-core FreeRTOS firmware with discrete RMS metrology ($K_V = 0.619060\text{ V/count}$, $1.40\%$ residual), NVS calibration, SmartProv SoftAP, and $300\text{ ms}$ break-before-make interlock.
+    \item \textbf{Full-Stack Ecosystem:} FastAPI backend, Supabase PostgreSQL, and React/TypeScript dashboard validated by 64 automated backend tests (comprising 42 core architectural tests and 22 resilience tests) alongside 4 firmware tests ($68/68$ total project automated tests with $100\%$ pass rate).
+\end{enumerate}
+
+\section{Scope and Methodological Boundaries}
+\label{sec:intro_scope}
+
+To ensure academic transparency, the methodological and physical boundaries of this research are explicitly defined:
+
+\begin{itemize}[noitemsep, topsep=2pt, leftmargin=*]
+    \item \textbf{Synthetic Cross-Regional Evaluation Pairing:} The evaluation framework pairs UCI household load data (Sceaux, France, 2006--2010) with Open-Meteo solar reanalysis data (Kaliakair, Bangladesh, 2020--2026) as a decoupled cross-regional benchmark aligned by cyclical temporal characteristics. The full dataset disclosure is presented in Chapter~\ref{chap:dataset_architecture}, Section~\ref{subsec:data_synthetic_cross_regional_disclosure}.
+    \item \textbf{Reanalysis Solar Data:} Solar inputs derive from the ERA5 Land reanalysis model ($\sigma_{\text{solar}} = 0.1225\text{ kW}$), representing a lower-bound error estimate relative to operational NWP feeds.
+    \item \textbf{Decision Engine Scope:} The engine employs an algebraic threshold rule ($S_{\text{safe}}(t) \ge P_{\text{device}}$) rather than MILP, MPC, or dynamic programming solvers.
+    \item \textbf{Financial Accounting:} Savings use a flat BDT~7.50/kWh tariff on gross self-consumption ($\min(E_{\text{load}}, E_{\text{solar}})$), with uncredited curtailment and no ToU arbitrage.
+    \item \textbf{Hardware Metrology:} Results reflect ESP32 bench measurements ($K_V = 0.619060\text{ V/count}$,\allowbreak{} $1.40\%$ calibration residual, $300\text{ ms}$ software BBM interlock). Detailed calibration constants and test points are documented in Chapter~\ref{chap:results}.
+\end{itemize}
+
+\section{Organization of the Report}
+\label{sec:intro_organization}
+
+The report is organized into six chapters and four appendices:
+\begin{itemize}[noitemsep, topsep=2pt, leftmargin=*]
+    \item \textbf{Chapter~\ref{ch:introduction} (Introduction):} Establishes the residential double stochasticity problem, research questions, objectives, contributions, and scope.
+    \item \textbf{Chapter~\ref{chap:literature_review} (Literature Review):} Reviews 58 publications across six HEMS pillars, synthesizes critical research gaps, and motivates the system architecture.
+    \item \textbf{Chapter~\ref{chap:dataset_architecture} (Dataset and Feature Engineering):} Details the dual-dataset architecture, leakage-free feature pipelines, and chronological partitioning.
+    \item \textbf{Chapter~\ref{chap:methodology} (Methodology):} Formulates the ML forecasters, TreeSHAP dual-layer XAI, heteroskedastic risk buffers, $O(1)$ decision engine, web platform, and FreeRTOS firmware.
+    \item \textbf{Chapter~\ref{chap:results} (Experimental Results and Discussion):} Analyzes model benchmarks, XAI additivity, $k$-sensitivity trade-offs, automated test suites, and hardware bench calibration.
+    \item \textbf{Chapter~\ref{ch:conclusion} (Conclusion and Future Work):} Summarizes core contributions, discusses engineering limitations, and outlines future research directions.
+    \item \textbf{Appendices~A--D:} Provide mathematical derivations, FreeRTOS task schematics, database schemas, and algorithm pseudo-code.
+\end{itemize}
+

@@ -1,0 +1,27 @@
+\begin{table}[!htbp]
+\centering
+\caption[Paradigms for forecast uncertainty quantification in HEMS]{Comparison of mathematical formulations, risk metrics, error distribution assumptions, downstream HEMS integration, and edge feasibility across forecast uncertainty quantification paradigms within the reviewed literature corpus.}
+\label{tab:uncertainty_risk}
+\renewcommand{\arraystretch}{1.08}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|>{\RaggedRight\arraybackslash}p{2.1cm}|>{\RaggedRight\arraybackslash}p{2.4cm}|>{\RaggedRight\arraybackslash}p{2.2cm}|>{\RaggedRight\arraybackslash}p{2.2cm}|>{\RaggedRight\arraybackslash}p{2.3cm}|>{\RaggedRight\arraybackslash}p{4.0cm}|}
+\hline
+\textbf{Study \&}\newline\textbf{Citation} & \textbf{UQ}\newline\textbf{Formulation} & \textbf{Risk Metrics} & \textbf{Error}\newline\textbf{Assumption} & \textbf{HEMS}\newline\textbf{Integration} & \textbf{Edge Feasibility / Gap Analysis} \\
+\hline
+Sesay et al. (2026) \cite{p26_sesay2026beyond} & Quantile CNN-LSTM + Pinball Loss & PICP, PINAW, Winkler Score & Non-parametric empirical quantiles & Heuristic battery dispatch & Multi-quantile neural network incurs high edge compute overhead (simulation only). \\
+\hline
+Suresh et al. (2026) \cite{p27_suresh2026nonparametric} & Non-Parametric Adaptive Conformal Inference & Empirical marginal coverage ($1-\alpha$) & Distribution-free finite-sample & Dynamic upper/lower thresholding & Lightweight scalar inference; requires online residual calibration buffer. \\
+\hline
+Yang et al. (2024) \cite{p29_yang2024novel} & Hybrid QR-GBDT (Knee Optimization) & Coverage probability, interval width & Asymmetric pinball loss quantiles & Optimal appliance scheduling & High ensemble training overhead; requires desktop Python environment. \\
+\hline
+Javadi et al. (2021) \cite{p31_javadi2021conditional} & CVaR risk-constrained linear optimization & Conditional Value-at-Risk (CVaR) & Discrete scenario probability trees & MILP cost-risk optimization & Mathematical programming requires commercial solvers (CPLEX); infeasible on MCUs. \\
+\hline
+van der Meer et al. (2021) \cite{p32_van2021alternative} & Stochastic MPC with scenario tree sampling & Expected cost, violation probability & Parametric scenario distributions & Closed-loop receding horizon & Optimization complexity scales exponentially with tree depth and horizon. \\
+\hline
+\textbf{Proposed System} & \textbf{Empirical Margin ($k\sigma$),}\newline\textbf{Heteroskedastic Bucketing} & \textbf{Coverage}\newline\textbf{($93.9\%$ solar,}\newline\textbf{$88.4\%$ load at $k=1.0$)} & \textbf{Empirically stratified non-Gaussian error} & \textbf{Closed-form}\newline\textbf{$S_{\text{safe}}(t) \ge P_{\text{dev}}$ rule engine} & \textbf{Exact $O(1)$ closed-form algebraic complexity; cloud backend execution with edge relay actuation}. \\
+\hline
+\end{tabular}%
+}
+\end{table}

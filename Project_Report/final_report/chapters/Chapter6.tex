@@ -1,0 +1,112 @@
+\chapter{Conclusion, Limitations, and Future Work}
+\label{ch:conclusion}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-1.2ex \@plus -0.3ex \@minus -.2ex}%
+  {0.6ex \@plus .1ex}%
+  {\normalfont\Large\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-1.0ex \@plus -0.2ex \@minus -.1ex}%
+  {0.3ex \@plus .1ex}%
+  {\normalfont\large\bfseries}}
+\makeatother
+
+\section{Summary of Research Contributions}
+\label{sec:conc_summary}
+
+\subsection{Synthesis of the Cyber-Physical HEMS Architecture}
+\label{subsec:conc_framework}
+
+This research has designed, implemented, and experimentally evaluated Solar-Aware HEMS---a risk-aware, explainable, and human-in-the-loop Home Energy Management System. The system integrates predictive machine learning, statistical uncertainty quantification, post-hoc interpretability, and embedded edge actuation within a unified cyber-physical framework. The architecture resolves a critical vulnerability in residential automation: Deterministic controller schedule deferrable loads using point forecasts without considering heteroskedastic error distribution. This can lead to sudden increases in grid demand or battery depletion for cloudy periods and peak-load transitions.
+
+This work develops a multitier closed-loop pipeline that combines dual-core FreeRTOS firmware, corrected non-circular predictive ensembles also exact polynomial TreeSHAP attribution, condition-bucketed risk discounting, rule-based transfer switching, and a conversational LLM assistant and it's called Solar-Mate AI. This component works together to help or support reliable domestic renewable energy self-consumption.
+
+
+\subsection{Methodological and Predictive Findings}
+\label{subsec:conc_methodology}
+
+The core empirical and methodological findings established in this project include:
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Transparent Target Leakage Remediation:} Feature formulation problems can make predictive models appear much more accurate than they actually are. In the solar model, using contemporaneous global tilted irradiance ($GTI$) produced an artificial $R^2$ of $1.0000$ and an $\text{MAE}$ of $0.000068\text{ kW}$. Similarly, in the household model, using contemporaneous voltage and current resulted in an artificial $R^2$ of $0.9993$ and an $\text{MAE}$ of $0.0159\text{ kW}$. Purging circular predictors and enforcing strictly shifted rolling windows ($\texttt{.shift(1).rolling()}$) established true deployable benchmarks under chronological train/test partitioning.
+    \item \textbf{Predictive Machine Learning Benchmark:} For solar generation ($2.115\text{ kWp}$ 5-panel array in Kaliakair, Bangladesh), Champion Random Forest achieved $R^2 = 0.9547$, $\text{MAE} = 0.0641\text{ kW}$, and $\text{RMSE} = 0.1244\text{ kW}$, reducing MAE by $78.63\%$ versus linear regression ($R^2 = 0.5690$, $\text{MAE} = 0.3001\text{ kW}$). For domestic demand (UCI residential load), Champion Random Forest achieved $R^2 = 0.5929$, $\text{MAE} = 0.3321\text{ kW}$, and $\text{RMSE} = 0.4838\text{ kW}$, outperforming persistence ($P_{t-1}, R^2 = 0.3500$, $\text{MAE} = 0.4410\text{ kW}$) by $+0.2429$ absolute $R^2$ ($+69.39\%$ relative gain) and reducing MAE by $24.69\%$.
+    \item \textbf{Exact Explainable AI (XAI) Verification:} TreeSHAP attribution was audited programmatically across all $18,144$ test predictions, confirming exact mathematical efficiency and additivity with a maximum reconstruction error of $1.71 \times 10^{-13}\text{ kW}$ (well below the $10^{-6}\text{ kW}$ tolerance). Global attributions revealed that solar generation is overwhelmingly governed by diurnal astronomical geometry (\texttt{hour}, $10.2\times$ the magnitude of cloud cover) and atmospheric moisture attenuation (\texttt{relative\_humidity}, $r = -0.9066$), while domestic load is dominated by recent autoregressive momentum (\texttt{power\_lag\_1}, $r = +0.9795$) moderated by multi-hour features (\texttt{power\_lag\_2}, $r = -0.6905$).
+    \item \textbf{Heteroskedastic Risk Quantification:} Residual standard deviation varied by $+62.87\%$ across cloud-cover strata ($0.0851\text{ kW}$ under clear skies to $0.1386\text{ kW}$ overcast) and by $+128.21\%$ across diurnal load periods ($0.2662\text{ kW}$ at night to $0.6075\text{ kW}$ evening peaks). The trade-off curve supported the use of a conservative safety multiplier of $k = 1.0$. In the retrospective backtest, this setting achieved $93.92\%$ solar coverage and $88.36\%$ load coverage based on observed test residuals, while maintaining $81.50\%$ solar utilization.
+\end{enumerate}
+
+\subsection{Software and Edge Engineering Outcomes}
+\label{subsec:conc_engineering}
+
+The practical engineering outcomes delivered by this project include:
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Dual-Core FreeRTOS Firmware:} Implemented a modular firmware architecture on the ESP32 microcontroller, segregating time-critical analog RMS metrology and relay control on Core~1 ($200\text{ ms}$ discrete RMS integration across 10 AC cycles at $1.5\text{--}2.0\text{ kHz}$) from network communications on Core~0 (SoftAP SmartProv provisioning, HTTP telemetry push at $3000\text{ ms}$, command polling at $1500\text{ ms}$). Relay actuation is governed by a single-owner state machine enforcing a $300\text{ ms}$ break-before-make software interlock preventing hazardous grid-inverter cross-conduction.
+    \item \textbf{Robust Asynchronous Backend:} Developed a scalable FastAPI cloud backend with PostgreSQL persistence through Supabase. The backend was verified by an automated test suite of 64 backend tests (including 42 core domain tests and 22 resilience tests; $68/68$ total project automated tests with $100\%$ pass rate). The telemetry ingestion system uses a 15-second optimistic locking window to prevent race conditions between manual switches and cloud commands.
+    \item \textbf{Web UI and Conversational Explainability:} Built a React/TypeScript dashboard providing real-time telemetry gauges, 24-hour predictive scheduling charts, interactive TreeSHAP waterfall panels, and autonomous natural-language audits via Solar-Mate AI.
+\end{enumerate}
+
+\section{Limitations and Academic Disclosures}
+\label{sec:conc_limitations}
+
+To maintain rigorous academic honesty and transparency, several structural, dataset, and hardware limitations of the project are explicitly documented:
+
+\subsection{Geographic and Temporal Non-Co-Location of Datasets}
+\label{subsec:lim_geography}
+
+A major constraint of the offline benchmark evaluation is that household load data and solar meteorological data were collected from different geographic locations and time periods. The household load dataset was collected from Sceaux, France (2006--2010), whereas solar meteorological data was collected from Kaliakair (Gazipur), Bangladesh (2020--2026). The two datasets were synthetically aligned using identical calendar months and clock hours, resulting in $N = 176$ test pairs for the evaluation. Therefore, this evaluation acts as a conservative stress test rather than representing a single physically unified home. Because European heating baseload ($P_{\text{mean}} = 1.091\text{ kW}$, peak $6.421\text{ kW}$) is high relative to the $2.115\text{ kWp}$ array, compounding $k=1.0$ safety margins yielded zero ALLOW decisions for both $0.5\text{ kW}$ and $1.2\text{ kW}$ benchmark appliances. Complete conservative rejection under tested conditions results in zero incorrect allowances; however, this indicates a high level of structural conservatism rather than demonstrating validated active switching safety. Operational yield and net savings should therefore be evaluated using co-located physical telemetry.
+
+\subsection{Retrospective Reanalysis vs.\ Live Operational NWP Streams}
+\label{subsec:lim_reanalysis}
+
+Solar meteorological variables were sourced from Open-Meteo ERA5-Land reanalysis. While purged of target leakage and chronologically partitioned, reanalysis data reflect retrospective atmospheric assimilation rather than live Numerical Weather Prediction (NWP) feeds. Consequently, the empirical solar error dispersion ($\sigma_{\text{clear}} = 0.0851\text{ kW}, \sigma_{\text{overcast}} = 0.1386\text{ kW}$) represents a baseline lower-bound estimate of operational uncertainty.
+
+\subsection{Same-Timestamp Temperature Feature in Load Forecasting}
+\label{subsec:lim_temperature}
+
+In the load feature space, 2-meter ambient temperature ($T2M$, NASA POWER) corresponds to historical reanalysis at the same timestamp. A TreeSHAP sensitivity audit confirms that $T2M$ contributes only $|\text{SHAP}| = 0.0253\text{ kW}$ ($2.28\%$ of total attribution magnitude, ranking 6th of 16). Because load prediction is dominated by autoregressive lags (\texttt{power\_lag\_1}, $40.57\%$ impact) and calendar cycles, operational temperature forecast errors introduce negligible downstream variance.
+
+\subsection{One-Step Load Model Benchmarking vs.\ Multi-Step Recursive Operational Horizon}
+\label{subsec:lim_load_multistep}
+
+A rigorous distinction must be maintained between the offline predictive benchmark and the operational 24-hour scheduling horizon:
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Single-Step Offline Benchmark Scope:} Reported load forecasting metrics ($R^2 = 0.5929$, $\text{MAE} = 0.3321\text{ kW}$, $\text{RMSE} = 0.4838\text{ kW}$) reflect strictly one-step-ahead ($h=1\text{ h}$) predictive performance on the chronological test partition, where lag and rolling features are populated from observed ground-truth telemetry. These metrics do not represent multi-step recursive forecasting accuracy over a 24-hour horizon.
+    \item \textbf{Unbenchmarked Multi-Step Error Propagation:} For multi-hour appliance cycles ($D > 1\text{ h}$) and 24-hour advisory schedule compilation, the cloud backend applies recursive multi-step rollout by feeding predicted loads back into lag buffers ($\hat{P}_{\text{load}} \to P_{\text{lag}}$) and employing conditional-mean benchmark profiles when long historical windows are unobserved. Because forecast errors compound recursively with increasing lead time, multi-step predictive accuracy across the 24-hour horizon was not independently benchmarked as a multi-output model and is subject to recursive degradation beyond the $h=1$ benchmark.
+    \item \textbf{Lead-Time-Invariant Uncertainty Buffers:} The load uncertainty parameter $\sigma_{\text{load}}$ is partitioned into four diurnal clock-hour strata (Night, Morning, Afternoon, Evening) and is held constant across future lead-time horizons rather than compounded dynamically with horizon length ($\sigma(t + \Delta t)$). Consequently, $k \cdot \sigma_{\text{load}}$ functions as an operational uncertainty buffer designed to absorb typical diurnal demand volatility during relay gating, rather than a formally compounded multi-step confidence bound with probabilistic coverage guarantees over the full 24-hour recursive horizon.
+\end{enumerate}
+
+\subsection{Analog Metrology Boundaries and Firmware Calibration Status}
+\label{subsec:lim_hardware}
+
+The edge metrology subsystem employs a ZMPT101B voltage transformer and the ACS712-20A Hall-effect current sensor interfaced with the ESP32 12-bit ADC ($K=0.600$ divider):
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Theoretical Nominal Quantization Step vs.\ Experimental Accuracy:} The ACS712-20A ($100\text{ mV/A}$) paired with the $K=0.600$ divider yields a \textbf{theoretical nominal ADC quantization estimate of $13.43\text{ mA/count}$} ($\tfrac{3.3\text{ V} / 4096}{0.100\text{ V/A} \times 0.600} \approx 0.01343\text{ A/count}$). This represents a nominal discretization step size, \textbf{not} experimentally validated accuracy. For a $0.28\text{ A}$ ($65\text{ W}$) load, peak nominal current corresponds to $\approx \pm 29.5\text{ counts}$ around the zero-current midpoint ($V_{\text{zero}} \approx 2537\text{ counts}$). While exceeding the firmware noise cutoff ($50\text{ mA}$), this coarse step limits discretization precision for sub-$50\text{ W}$ loads. For the domestic inductive test point using a Walton table fan ($63.28\text{ VA}$), the observed current was $0.28\text{ A}$; this reading was obtained from the uncalibrated ACS712 front-end, while true active power ($P$) and power factor ($\cos\phi$) remained unmeasured due to the lack of phase-angle instrumentation.
+    \item \textbf{Firmware Implementation Parameters vs.\ Metrology Validation:} The calibration values persisted in the ESP32 ($V_{\text{zero}} = 2539.65, I_{\text{zero}} = 2537.18, K_V = 0.619060, K_I = 0.100000$) represent implementation-level calibration parameters derived from circuit nominals. Formal metrological accuracy benchmarking against laboratory reference power meters is planned as part of dedicated hardware testbed validation.
+\end{enumerate}
+
+\subsection{Embedded Microcontroller TLS Verification Boundary}
+\label{subsec:lim_tls}
+
+In the prototype firmware, outbound HTTPS telemetry and inbound polling use \texttt{WiFiClientSecure} with \texttt{setInsecure()}, bypassing full X.509 Certificate Authority (CA) chain validation. Although transport encryption remains active, bypassing certificate validation represents an explicit security limitation of the development prototype. For production deployment, full X.509 CA validation, certificate pinning, or an ATECC608A hardware security element should be implemented.
+
+\subsection{Economic Accounting and Regulatory Export Constraints}
+\label{subsec:lim_accounting}
+
+The economic accounting module evaluates financial savings from gross self-consumption at a baseline tariff of \textbf{$\text{Tk }7.50/\text{kWh}$} ($\text{Savings} = \min(E_{\text{load}}, E_{\text{solar}}) \times \text{Tk }7.50$), reflecting typical stepped domestic tariff slabs in Bangladesh. Surplus solar generation not consumed by household loads is treated as uncredited curtailment, as current domestic net-metering regulations in Bangladesh are limited to commercial and industrial three-phase connections.
+
+\section{Future Research Directions}
+\label{sec:conc_future}
+
+Future research directions emerging from this prototype include:
+\begin{itemize}[noitemsep,topsep=1pt,leftmargin=*]
+    \item \textbf{Longitudinal In-Situ Data Collection:} Deploying the hardware testbed in an active household in Kaliakair for multi-month data logging to establish an open, co-located microgrid dataset for Bangladesh.
+    \item \textbf{Live NWP Integration:} Connecting live multi-model NWP APIs (e.g., ECMWF Open Data and NOAA GFS) to derive dynamic, lead-time-dependent uncertainty bounds $\sigma(t + \Delta t)$.
+    \item \textbf{Multi-Appliance \& Battery Co-Optimization:} Extending the decision engine using MILP or receding-horizon MPC to jointly schedule deferrable loads, BESS storage, and inverter curtailment.
+    \item \textbf{Upgraded Metrology Frontend:} Integrating dedicated metering ICs (e.g., ADE7953 and ATM90E32AS) via SPI to support 24-bit delta-sigma ADC sampling, zero-crossing synchronization, and true power factor ($\cos\phi$) measurement.
+    \item \textbf{Edge Inferencing \& Offline Autonomy:} Deploying quantized models directly on ESP32-S3 or RISC-V nodes using TensorFlow Lite Micro or \texttt{treelite} to permit autonomous transfer switching during internet outages.
+\end{itemize}
+
+\section{Concluding Remarks}
+\label{sec:conc_conclusion}
+
+The move toward decentralized residential microgrids requires energy management systems that are \textbf{risk-aware, transparent, and structurally safe}. This research combines machine learning forecasts with statistical uncertainty bounds, examines feature contributions via cooperative game theory, and enforces deterministic admission rules alongside firmware-level safety interlocks for physical switching. These measures demonstrate that machine learning can support trustworthy, auditable energy management decisions without giving autonomous algorithms unrestricted or opaque control.
+

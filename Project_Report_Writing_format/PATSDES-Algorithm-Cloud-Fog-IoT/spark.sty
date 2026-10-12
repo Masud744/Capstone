@@ -1,0 +1,268 @@
+\begin{comment}
+%\algsetup{linenosize=\tiny}
+\begin{algorithm}[!]
+ \DontPrintSemicolon
+\caption{BDPS - Delay Efficient Scheme for Rapid Data Delivery (Cloud, Fog to IoT end) - Part 1}
+\label{alg:1}
+\SetKwInput{KwInput}{Input}
+\SetKwInput{KwOutput}{Output} 
+\SetKwProg{Fna}{Step 1: Actor:}{}{}
+\SetKwProg{Fnb}{Step 2: Actor:}{}{}
+\SetKwProg{Fnc}{Step 3: Actor:}{}{}
+\KwInput{Overflow of queuing data processes at the network ends based on priority schedulers}
+\KwOutput{in--memory map reduction based functional RDD--RAMA data accelerators}
+
+\tcc { $isOverflow$ = A boolean value defines data \textbf{Overflow} of processes or \textbf{Not}, denoted as $of$\\
+$PriorityPacketList$ = Priority based threaded packet counter,  denoted as $pl$ \\
+$SchedulerRAMA$ = Particular feed--forwarding scheduled packet for data into both $RAMandCacheMemoryList$, denoted as $srama$ and $rcml$\\
+$Verification\ and\ Validation\ Info$, denoted as $vvi$\\
+$Fog\ Session\ Service$, denoted as $fss$\\
+$IoT\ Cluster\ Session\ Service$, denoted as $icss$\\
+$Cloud\ Session\ Service$, denoted as $clss$
+}
+
+%\Procedure{}{}
+    \ForEach{$srama$ in $rcml$}
+        {
+            % \Fn{FogMicroservice($block$)}
+            % {
+            %     $attackInfo$ = $block$.getAttackInfo()\\
+            %     fogMicroserviceToCloud($attackInfo$)\\
+            % }
+            
+            \Fna{$clss$}
+            {
+                $vvi$ $\leftarrow$ $srama$.get\ $vvi$()\\
+                \If{$srama$ is NOT from regular packet execution AND
+                    $vvi$() generated} %is
+                    {
+                        $of$ $\leftarrow$ true\\
+                        $n$ $\leftarrow$ $pl$.size()\\
+                        $srama$.number $\leftarrow$ $n$ + 1\\
+                        send.$srama$ To $fss$ %the 
+                    }
+                \Else
+                {
+                    $of$ $\leftarrow$ false\\
+                    check.previous scheduled process queue info () of the $srama$\\ %info 
+                    Assign existing process delivery priority queues() To $fss$ %regarding 
+                }
+            }
+            
+            \If{$of$}
+            {
+                \Fnb{$fss$}
+                {
+                    regenerate.RAMA scheduler()\\ %The
+                    get.validated from Cloud\\ %validating 
+                    reallocate.RAMA with running process schedulers()\\ % Reallocate 
+                    reduce.bottlenecks at IoT end()\\ %for reducing
+                    $n_c$ $\leftarrow$ current executing process packet scheduler()\\ 
+                    traverse.($n_c$) To priority reallocation()\\
+                    $srama$.number $\leftarrow$ $(n_c$+1)\\
+                    
+                }
+            }
+            }
+ \end{algorithm}
+ 
+ \begin{algorithm}[!]
+ \DontPrintSemicolon
+\caption{BDPS - Delay Efficient Scheme for Rapid Data Delivery (Cloud, Fog to IoT end) - Part 2}
+\label{alg:2}
+\SetKwInput{KwInput}{Input}
+\SetKwInput{KwOutput}{Output} 
+\SetKwProg{Fna}{Step 1: Actor:}{}{}
+\SetKwProg{Fnb}{Step 2: Actor:}{}{}
+\SetKwProg{Fnc}{Step 3: Actor:}{}{}
+\KwInput{Overflow of queuing data processes at the network ends based on priority schedulers}
+\KwOutput{in--memory map reduction based functional RDD--RAMA data accelerators}
+
+\tcc { $isOverflow$ = A boolean value defines data \textbf{Overflow} of processes or \textbf{Not}, denoted as $of$\\
+$PriorityPacketList$ = Priority based threaded packet counter,  denoted as $pl$ \\
+$SchedulerRAMA$ = Particular feed--forwarding scheduled packet for data into both $RAMandCacheMemoryList$, denoted as $srama$ and $rcml$\\
+$Verification\ and\ Validation\ Info$, denoted as $vvi$\\
+$Fog\ Session\ Service$, denoted as $fss$\\
+$IoT\ Cluster\ Session\ Service$, denoted as $icss$\\
+$Cloud\ Session\ Service$, denoted as $clss$
+}
+
+ \If{$of$}
+            {
+                \Fnb{$fss$}
+                {
+                 Increment  $srama$ Numbers By One() \\
+                 %is there a need of existing process encapsulation and dividing
+            \Else
+            {
+                \Fnb{fss}
+                {
+                    Assign existing and New scheduled processes() To IoT Cluster ends
+                }
+                
+            
+                \Fnc{icss}
+                {
+                    \If{Cloud and Fog $vvi$ $is$ Confirmed}
+                    {
+                        Continue The Fog $srama$ processes()\\
+                       % for existing and running processes
+                         $srama$.get allocated\\ Numbers according To $pl$.size()\\
+                        set.configured $srama$ To intended\\ IoT device()\\ %ends
+                        Generate and Process $srama$ Counter() For Cloud $vvi()$ %verification and validation
+                        }
+                        \Else
+            {
+                \Fnc{$icss$}
+                {
+                    get.regular process execution ()\\ from cloud--fog  ends\\ %network
+                    set.delivery according \\ To $pl$.size()\\
+                    Assign existing and New scheduled processes() To\\ IoT intended Device ends % running processes
+                }
+                    
+                    \EndIf
+                }
+            }
+            
+        }
+}
+}
+\end{algorithm}
+\end{comment}
+
+
+%\algsetup{linenosize=\tiny}
+\begin{algorithm}[!]
+ \DontPrintSemicolon
+\caption{BDPS - Delay Efficient Scheme for Rapid Data Delivery (Cloud, Fog to IoT end) - Part 1}
+\label{alg:1}
+\SetKwInput{KwInput}{Input}
+\SetKwInput{KwOutput}{Output} 
+\SetKwProg{Fna}{Step 1: Actor:}{}{}
+\SetKwProg{Fnb}{Step 2: Actor:}{}{}
+\SetKwProg{Fnc}{Step 3: Actor:}{}{}
+\KwInput{Overflow of queuing data processes at the network ends based on priority schedulers}
+\KwOutput{in--memory map reduction based functional RDD--RAMA data accelerators}
+
+\tcc { $isOverflow$ = A boolean value defines data \textbf{Overflow} of processes or \textbf{Not}, denoted as $of$\\
+$PriorityPacketList$ = Priority based threaded packet counter,  denoted as $pl$ \\
+$SchedulerRAMA$ = Particular feed--forwarding scheduled packet for data into both $RAMandCacheMemoryList$, denoted as $srama$ and $rcml$\\
+$Verification\ and\ Validation\ Info$, denoted as $vvi$\\
+$Fog\ Session\ Service$, denoted as $fss$\\
+$IoT\ Cluster\ Session\ Service$, denoted as $icss$\\
+$Cloud\ Session\ Service$, denoted as $clss$
+}
+
+%\Procedure{}{}
+    \ForEach{$srama$ in $rcml$}
+        {
+            % \Fn{FogMicroservice($block$)}
+            % {
+            %     $attackInfo$ = $block$.getAttackInfo()\\
+            %     fogMicroserviceToCloud($attackInfo$)\\
+            % }
+            
+            \Fna{$clss$}
+            {
+                $vvi$ $\leftarrow$ $srama$.get\ $vvi$()\\
+                \If{$srama$ is NOT from regular packet execution AND
+                    $vvi$() generated} %is
+                    {
+                        $of$ $\leftarrow$ true\\
+                        $n$ $\leftarrow$ $pl$.size()\\
+                        $srama$.number $\leftarrow$ $n$ + 1\\
+                        send.$srama$ To $fss$ %the 
+                    }
+                \Else
+                {
+                    $of$ $\leftarrow$ false\\
+                    check.previous scheduled process queue info () of the $srama$\\ %info 
+                    Assign existing process delivery priority queues() To $fss$ %regarding 
+                }
+            }
+            }
+ \end{algorithm}
+ \begin{algorithm}[!]
+ \setcounter{AlgoLine}{12}
+ \If{$of$}
+            {
+                \Fnb{$fss$}
+                {
+                    regenerate.RAMA scheduler()\\ %The
+                    get.validated from Cloud\\ %validating 
+                    reallocate.RAMA with running process schedulers()\\ % Reallocate 
+                    reduce.bottlenecks at IoT end()\\ %for reducing
+                    $n_c$ $\leftarrow$ current executing process packet scheduler()\\ 
+                    traverse.($n_c$) To priority reallocation()\\
+                    $srama$.number $\leftarrow$ $(n_c$+1)\\
+                    
+                }
+            }
+  \end{algorithm}
+ \begin{algorithm}[!]
+ \DontPrintSemicolon
+\caption{BDPS - Delay Efficient Scheme for Rapid Data Delivery (Cloud, Fog to IoT end) - Part 2}
+\label{alg:2}
+\SetKwInput{KwInput}{Input}
+\SetKwInput{KwOutput}{Output} 
+\SetKwProg{Fna}{Step 1: Actor:}{}{}
+\SetKwProg{Fnb}{Step 2: Actor:}{}{}
+\SetKwProg{Fnc}{Step 3: Actor:}{}{}
+\KwInput{Overflow of queuing data processes at the network ends based on priority schedulers}
+\KwOutput{in--memory map reduction based functional RDD--RAMA data accelerators}
+
+\tcc { $isOverflow$ = A boolean value defines data \textbf{Overflow} of processes or \textbf{Not}, denoted as $of$\\
+$PriorityPacketList$ = Priority based threaded packet counter,  denoted as $pl$ \\
+$SchedulerRAMA$ = Particular feed--forwarding scheduled packet for data into both $RAMandCacheMemoryList$, denoted as $srama$ and $rcml$\\
+$Verification\ and\ Validation\ Info$, denoted as $vvi$\\
+$Fog\ Session\ Service$, denoted as $fss$\\
+$IoT\ Cluster\ Session\ Service$, denoted as $icss$\\
+$Cloud\ Session\ Service$, denoted as $clss$
+}
+
+ \If{$of$}
+            {
+                \Fnb{$fss$}
+                {
+                 Increment  $srama$ Numbers By One() \\
+                 %is there a need of existing process encapsulation and dividing
+            \Else
+            {
+                \Fnb{fss}
+                {
+                    Assign existing and New scheduled processes() To IoT Cluster ends
+                }
+                
+            
+                \Fnc{icss}
+                {
+                    \If{Cloud and Fog $vvi$ $is$ Confirmed}
+                    {
+                        Continue The Fog $srama$ processes()\\
+                       % for existing and running processes
+                         $srama$.get allocated\\ Numbers according To $pl$.size()\\
+                        set.configured $srama$ To intended\\ IoT device()\\ %ends
+                        Generate and Process $srama$ Counter() For Cloud $vvi()$ %verification and validation
+                        }
+            }
+            
+        }
+}
+}
+\end{algorithm}
+\begin{algorithm}
+\setcounter{AlgoLine}{14}
+     \Else
+            {
+                \Fnc{$icss$}
+                {
+                    get.regular process execution ()\\ from cloud--fog  ends\\ %network
+                    set.delivery according \\ To $pl$.size()\\
+                    Assign existing and New scheduled processes() To\\ IoT intended Device ends % running processes
+                }
+                    
+                    \EndIf
+                }
+\end{algorithm}
+
+

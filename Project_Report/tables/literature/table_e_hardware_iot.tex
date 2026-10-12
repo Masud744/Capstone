@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\caption{Comparison of edge microcontroller platforms, electrical metrology interfaces, telemetry protocols, relay actuation architectures, safety interlocks, decision latencies, and firmware execution models across hardware-validated energy management testbeds.}
+\label{tab:hardware_iot}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{1.8cm}p{2.8cm}p{3.2cm}p{2.8cm}p{2.8cm}p{3.0cm}p{1.8cm}p{2.8cm}}
+\toprule
+\textbf{Study \& Citation} & \textbf{Tier} & \textbf{Microcontroller / Processor} & \textbf{AC Metrology Interface} & \textbf{Telemetry \& Backend} & \textbf{Relay / Switching Hardware} & \textbf{Safety Interlock \& Dead-Time} & \textbf{Decision Latency} & \textbf{Firmware Execution Model} \\
+\midrule
+Yuan et al. (2025) [P03] & Tier 2 & Typhoon HIL 402 + TI DSP & Industrial HIL bus measurements & Proprietary real-time HIL bus & Simulated power electronic switches & Simulated thermal/voltage limits & $Not directly verified (HIL step)$ & Embedded C/C++ on DSP \\
+Huy et al. (2023) [P08] & Tier 2 & Raspberry Pi 4 Model B (Quad Cortex-A72) & Modbus TCP/IP digital smart meter & Modbus TCP \& MQTT broker & External SSR module & Software boundary checks & $Not directly verified (RPi4 execution)$ & Python on Linux OS daemon \\
+de Sousa et al. (2026) [P42] & Extraction Audited & Custom ESP32-S3 PCB (Xtensa LX7 @ 240MHz) & ADE7953 polyphase/single-phase IC (SPI) & MQTT \& HTTP to Docker backend & External electromagnetic relay & Overcurrent limiters & $Not directly verified$ & FreeRTOS / ESP-IDF C++ modular \\
+Pradhan et al. (2025) [P43] & Extraction Audited & ESP32 NodeMCU DevKit & PZEM-004T v3.0 AC meter via UART & WiFi to Firebase Real-Time DB & Single active-HIGH relay & Cloud threshold alerts & $Not directly reported$ & Single-threaded Arduino C++ \\
+Singh et al. (2025) [P44] & Extraction Audited & ESP32 Microcontroller & Dual SCT-013 CTs + differential ADC & GSM/SMS + MQTT telemetry & 30A electromagnetic safety relay & Differential current theft trip & $Not directly verified$ & Arduino C++ polling loop \\
+Siregar et al. (2023) [P45] & Extraction Audited & ESP32 DevKit & PZEM-004T AC meter via UART & WiFi to Blynk IoT cloud server & 10A Songle relay module & Static current threshold trip & $Not directly verified$ & Arduino C++ with Blynk timer \\
+Franco et al. (2021) [P47] & Extraction Audited & Commercial Smart Plugs + Raspberry Pi & Integrated smart plug shunt/Hall sensor & ZigBee to local RPi gateway & Internal bistable latching relays & Built-in thermal/overload fuse & $Not directly verified$ & Proprietary plug firmware + Python \\
+Rivkin et al. (2025) [P51] & Extraction Audited & Raspberry Pi 4 + Smart Plugs & Smart plug telemetry & MQTT/ZigBee to Home Assistant & Commercial smart switches & Multi-agent safety guardrails & $Not directly verified$ & Home Assistant OS + Python agents \\
+\midrule
+\textbf{Proposed System} & Extraction Audited & \textbf{ESP32 30-Pin DevKit (Dual-Core LX6 @ 240MHz)} & \textbf{True-RMS ZMPT101B ($K_V=0.619060$) + ACS712-05B + DHT22} & \textbf{Non-blocking HTTP REST to FastAPI + PostgreSQL} & \textbf{Dual 4-Channel Songle Relays (Grid/Solar) + 4 Toggles} & \textbf{300ms Software Break-Before-Make Dead-Time + Auto Zero Offset} & \textbf{10ms (Local) / 5000ms (Net)} & \textbf{Dual-Core FreeRTOS C++: Core 1 (10ms sensing/relays), Core 0 (HTTP net)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

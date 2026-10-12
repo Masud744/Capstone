@@ -1,0 +1,1978 @@
+1
+
+Risk-Aware and Explainable AI for Solar-Integrated
+Residential Energy Management Under Forecast
+Uncertainty: An IoT-Enabled Framework
+SHAHRIAR ALOM MASUD, MEHEDI HASAN SHOHID, AND FARZANA AKTER
+
+have emerged as foundational pillars for next-generation Home
+Energy Management Systems (HEMS), facilitating continuous
+telemetry, load monitoring, and automated scheduling at the
+grid edge.
+However, a fundamental challenge in residential solar
+integration stems from the pronounced temporal mismatch
+between intermittent PV generation and domestic consumption
+patterns. Solar irradiance peaks during mid-day and remains
+highly vulnerable to optical attenuation from cloud transients
+and aerosol variability, whereas domestic electricity demand
+exhibits characteristic bi-modal peaks during early morning and
+late evening hours. In systems lacking capital-intensive Battery
+Energy Storage Systems (BESS), surplus daytime generation
+is frequently curtailed or injected uncompensated, while peak
+evening loads rely entirely on high-tariff grid power. While
+numerous automated demand-side management and appliance
+scheduling algorithms have been formulated in simulation,
+translating these solutions to real-world edge hardware reveals
+critical limitations across the literature: First, prevailing forecasting benchmarks frequently suffer from target leakage and
+circular feature formulations [6]–[8], producing artificially high
+statistical correlations that collapse during real-time deployment
+when contemporaneous sensor streams are inaccessible. Second,
+conventional HEMS controllers rely almost exclusively on
+deterministic point forecasts (P̂solar , P̂load ) [9], [10]. These
+controllers lack mechanisms to quantify prediction uncertainty,
+Index Terms—Home Energy Management Systems (HEMS),
+Rooftop Photovoltaics, Solar Energy Forecasting, Load Forecast- leading to severe schedule violations and unexpected grid
+ing, Machine Learning, Uncertainty Quantification, Explainable import penalties whenever rapid cloud transients or baseload
+AI (XAI), SHAP, Internet of Things (IoT), Risk-Aware Scheduling. surges materialize. Third, contemporary machine learning
+scheduling pipelines operate largely as opaque black boxes [11],
+[12], failing to provide operational transparency or physically
+I. I NTRODUCTION
+grounded explanations to end-users. Finally, theoretical optiHE global transition toward decentralized renewable mization models predominantly treat source transfer as an
+generation has accelerated the adoption of residential idealized instantaneous binary switch (xi,t ∈ {0, 1}) [11],
+rooftop photovoltaic (PV) systems across modern distribution [13], overlooking electromechanical relay armature travel
+networks [1]–[3]. Supported by progressive net-metering poli- times, contact bounce, and the disastrous risk of simultaneous
+cies and tiered electricity tariffs, residential energy consumers AC cross-conduction between asynchronous grid and inverter
+are increasingly evolving into active prosumers [4], [5]. In sources [14], [15].
+To overcome these intertwined cyber-physical challenges,
+these environments, maximizing on-site solar self-consumption
+this
+article introduces Solar-Aware HEMS, an explainable,
+directly reduces retail electricity costs and alleviates distriburisk-aware
+cyber-physical framework designed for intelligent
+tion feeder stress during peak demand hours. Consequently,
+residential
+energy management. The proposed system coInternet of Things (IoT) architectures and edge computing
+ordinates physical edge metrology and transfer switching
+The authors are with the Department of Internet of Things and Robotics with cloud-hosted predictive intelligence through three core
+Engineering, University of Frontier Technology, Bangladesh (UFTB), Kaliakair, Gazipur 1750, Bangladesh (e-mail: shahriar0002@std.uftb.ac.bd; pillars: (i) strictly non-circular chronological machine learning,
+mehedi0002@std.uftb.ac.bd; farzana0001@uftb.ac.bd).
+(ii) an empirical condition-stratified uncertainty engine that
+Abstract—Residential rooftop photovoltaic (PV) integration
+presents critical challenges for Home Energy Management
+Systems (HEMS), particularly regarding the intermittency of
+PV generation under weather volatility and the physical hazards of switching appliance circuits between asynchronous AC
+power sources. Existing solutions depend largely on unhedged
+deterministic forecasts and exhibit opacity in operational decisionmaking. This study presents Solar-Aware HEMS, an explainable,
+risk-aware cyber-physical framework combining physical edge
+actuation with non-circular machine learning. On the hardware
+layer, a dual-core FreeRTOS edge microcontroller executes
+a software break-before-make dead-time sequence on an 8channel relay matrix to mitigate AC cross-conduction as an
+exploratory benchtop safeguard. On the predictive layer, Random
+Forest estimators achieve robust accuracy for exogenous solar
+generation (R2 = 0.9547, MAE = 0.0641 kW) and one-step-ahead
+household load (R2 = 0.5929, MAE = 0.3321 kW, representing
+a +65.41% relative improvement over persistence). To address
+forecast volatility, an empirical condition-stratified uncertainty
+engine gates appliance admission via dynamically sized risk
+buffers, maintaining conservative safety margins across crossregional synthetically paired stress scenarios while preserving
+daytime availability. System transparency is realized through a
+dual-layer explainability pipeline: TreeSHAP confirms model
+alignment with physical diurnal dynamics, while a proof-ofconcept Large Language Model (LLM) interface provides naturallanguage operational guidance bounded by strict read-only
+safety constraints. Continuous telemetry over 5,244 live packets
+demonstrates the feasibility of this cyber-physical pipeline for
+risk-conscious residential dual-source management.
+
+T
+
+2
+
+evaluates risk margins prior to load admission, and (iii) a duallayer explainability architecture bridging mathematical feature
+attribution with conversational natural-language guidance.
+At the physical layer, the framework employs an embedded
+dual-core ESP32 edge microcontroller that decouples continuous discrete RMS metrology from Wi-Fi communication
+stacks, executing a software-enforced 300 ms break-beforemake (BBM) dead-time sequence to guarantee non-overlapping
+contact transit across an 8-channel relay matrix. At the cyber
+layer, predictive models and the uncertainty engine dynamically
+gate domestic appliances based on rigorous confidence bounds
+rather than unhedged point estimates, while an integrated conversational agent translates numerical surplus-deficit trajectories
+into transparent, actionable recommendations.
+The main contributions of this article are as follows:
+1) Cyber-Physical Edge Framework: An ESP32-based dualcore edge architecture decoupling high-speed analog
+metrology from cloud telemetry, featuring a hardwarein-the-loop break-before-make (BBM) relay switching
+mechanism for safe source transfer.
+2) Leakage-Free Predictive ML Pipeline: Strictly noncircular Random Forest forecasting models for solar
+generation and residential demand that eliminate contemporaneous sensor leakage and guarantee temporal data
+integrity.
+3) Condition-Stratified Uncertainty Engine: An empirical
+residual-partitioning model that dynamically scales safety
+margins across cloud cover and diurnal hours to prevent
+premature load admission under forecast uncertainty.
+4) Dual-Layer Explainability Architecture: A decoupled
+explainability pipeline providing exact mathematical
+feature attribution via TreeSHAP and natural-language
+user recommendations via an advisory LLM agent under
+strict read-only safety guardrails.
+II. R ELATED W ORK
+Residential energy management has evolved from rudimentary timer-based scheduling into automated Home Energy Management Systems (HEMS) that integrate distributed renewable
+generation, data-driven optimization, and IoT actuation [16],
+[17]. However, realizing proactive and safe energy management
+remains hindered by key scientific and engineering challenges:
+high intermittency in rooftop solar output, volatile domestic
+consumption profiles [12], [17], deterministic dispatch models
+that neglect forecast uncertainty [18], [19], opaque black-box
+inference policies [11], [12], and the absence of edge microcontroller implementations with physically verified transferswitching safety interlocks [11], [20]. Consequently, current
+literature remains bifurcated: advanced mathematical dispatch
+algorithms are evaluated almost exclusively within ungrounded
+numerical simulations, while physical embedded prototypes
+rely on simplistic static heuristics devoid of predictive modeling
+or statistical risk bounds [16], [20], [21].
+To establish the theoretical and practical context of this
+work, this section reviews the state of the art across four
+core domains: (1) renewable generation and load forecasting,
+(2) uncertainty quantification and risk-aware dispatch, (3)
+
+explainable AI in energy IoT systems, and (4) embedded edge
+metrology and transfer switching safety. A structured taxonomy
+of representative HEMS architectures is synthesized in Table I.
+A. Renewable Generation and Residential Demand Forecasting
+Accurate multi-step predictive modeling of on-site photovoltaic generation and household demand constitutes the
+foundation of proactive demand-side flexibility [6], [7], [22]. In
+solar modeling, physical formulations rely on thermodynamic
+and optical panel equations; however, their practical utility
+in residential settings is constrained by the necessity of
+granular on-site sensor telemetry that is rarely accessible in
+domestic installations [6]. Data-driven machine learning models
+overcome these barriers by learning non-linear empirical
+mappings from numerical weather predictions (NWP) [6], [23].
+For capturing temporal sequences, Long Short-Term Memory (LSTM) networks and hybrid convolutional architectures
+have shown strong representation capabilities across intra-day
+horizons [21], [22], [24].
+Concurrently, residential load profiles exhibit pronounced
+stochastic volatility and abrupt appliance spikes compared
+to aggregated utility-scale demand curves [7]. While deep
+neural networks excel at extracting complex temporal patterns,
+Forootani et al. [25] demonstrated that tree-based ensemble
+estimators (such as Random Forest and XGBoost) match or
+exceed deep recurrent architectures on tabular residential load
+benchmarks, while offering substantially lower computational
+overhead, rapid training convergence, and immunity to vanishing gradient artifacts.
+Despite these advances, a pervasive methodological flaw
+across published forecasting benchmarks is target leakage and
+circular feature formulation [6]–[8]. In solar generation studies,
+contemporaneous pyranometer global tilted irradiance (GTI) is
+frequently admitted as an input feature [6], [21], reducing the
+predictive task to trivial panel geometry scaling (R2 ≈ 1.0) and
+failing completely during real-world inference when future onsite pyranometer data are unavailable. Similarly, residential load
+benchmarks frequently incorporate contemporaneous electrical
+metrology (It , Vt ) or unshifted rolling statistics [7], [25], [26],
+inverting Ohm’s law rather than forecasting future demand.
+Reliable edge deployment necessitates strictly non-circular
+feature spaces that isolate forecastable exogenous weather
+parameters and strictly backward-looking autoregressive lags.
+B. Uncertainty Quantification and Risk-Aware Dispatch
+Conventional HEMS controllers predominantly formulate scheduling decisions against deterministic point forecasts (P̂solar , P̂load ) [9], [10]. While classical optimization
+frameworks—including Mixed-Integer Linear Programming
+(MILP) [19], [27], Model Predictive Control (MPC) [27], [28],
+and Reinforcement Learning (RL) [9], [11]—achieve theoretical
+optimality under nominal conditions, unhedged point estimates
+leave systems vulnerable to unexpected solar dropouts from
+sudden cloud transients or unexpected baseload surges, resulting
+in severe grid import penalties.
+To mitigate forecast volatility, literature has explored probabilistic forecasting techniques, such as quantile regression with
+
+3
+
+pinball loss [18], [29], [30], adaptive conformal inference [31],
+and Conditional Value-at-Risk (CVaR) scenario trees [19],
+[28]. However, deep multi-quantile architectures suffer from
+quantile crossing anomalies, while scenario-based stochastic
+programming exhibits combinatorial computational complexity
+that exceeds the memory and processing budgets of low-cost
+microcontrollers. In contrast, closed-form condition-stratified
+heteroskedastic risk buffers (kσ) provide an efficient alternative:
+by partitioning prediction residuals across meteorological
+regimes, conservatism can be dynamically adapted in real
+time with O(1) complexity, enabling robust risk gating on
+embedded hardware.
+C. Explainable Artificial Intelligence in Energy Systems
+As machine learning transitions from offline analysis to
+autonomous cyber-physical control, algorithmic transparency
+is essential for user trust and operational validation [8], [12],
+[26]. Post-hoc explainability techniques deployed in smart
+energy environments primarily focus on Local Interpretable
+Model-agnostic Explanations (LIME) and Shapley Additive
+Explanations (SHAP) [8], [26], [34], [35]. Devanathan et
+al. [26] observed that perturbation-based LIME surrogates
+frequently generate inconsistent, non-monotonic feature attributions under collinear energy data. Conversely, TreeSHAP
+computes exact cooperative game-theoretic Shapley attributions
+in low polynomial time (O(T LD2 )), satisfying efficiency,
+symmetry, dummy, and additivity axioms.
+Nonetheless, existing energy management literature exhibits
+a fundamental conceptual gap: studies routinely conflate statistical feature attributions with system-level control causality [11],
+[26], [32]. Presenting high-dimensional Shapley vectors to
+residential end-users fails to convey actionable operational
+reasoning, such as why a specific appliance was scheduled or
+deferred. Dependable smart energy management requires decoupling mathematical model verification (Layer 1 TreeSHAP
+for engineering audit) from user-centric operational explanations (Layer 2 natural-language recommendations driven by
+deterministic net surplus headroom under strict read-only safety
+constraints).
+
+Furthermore, in hybrid dual-source domestic installations
+where off-grid solar inverters operate asynchronously with
+the commercial utility grid (230 V AC, 50 Hz), alternating
+domestic circuits between these sources introduces severe
+physical hazards. Simultaneous relay conduction across unsynchronized sources induces destructive phase-to-phase crossconduction and contact welding [14], [15]. Crucially, published
+HEMS dispatch literature universally treats source transfer
+as an instantaneous binary variable (xi,t ∈ {0, 1}) [9], [11],
+[13], entirely ignoring electromechanical relay armature transit
+delays (5–15 ms) and contact arcing. Safe physical operation
+mandates an explicit Break-Before-Make (BBM) topology featuring a software-enforced dead-time de-energization window
+prior to target contact closure.
+As synthesized in Table I, current literature remains sharply
+divided: theoretical optimization frameworks neglect edge
+hardware constraints, telemetry jitter, and physical transfer
+safety, whereas existing embedded prototypes lack statistical
+uncertainty quantification, explainability, or rigorous electrical
+protection. The proposed Solar-Aware HEMS framework
+bridges this cyber-physical divide through an integrated, riskaware, and explainable edge-cloud architecture.
+III. M ETHODOLOGY
+The Solar-Aware HEMS is formulated as an end-to-end
+cyber-physical architecture designed to decouple hard realtime edge metrology and physical transfer switching from
+cloud-hosted machine learning forecasting, risk dispatch, and
+explainable advisory reasoning. Fig. 1 illustrates the overall
+hardware-software subsystem integration across the physical
+electrical interconnects, embedded sensing, cloud predictive
+services, and user interfaces.
+A. Cyber-Physical System Architecture and Operational Flow
+
+As delineated in Fig. 1, the system coordinates physical
+energy management across three interconnected operational
+tiers comprising seven functional subsystems:
+1) Physical and Embedded Edge Tier: Interfaces a modeled
+2.115 kWp rooftop solar PV array and off-grid inverter with
+commercial utility grid mains (230 V AC, 50 Hz). Dual-bank
+electromechanical relays govern routing to four residential apD. Embedded Edge Metrology and Physical Transfer Switching pliance circuits: Load 1 (Washing Machine, 1.20 kW, shiftable),
+The deployment of Internet of Things (IoT) edge micro- Load 2 (Water Booster Pump, 0.75 kW, shiftable), Load 3
+controllers facilitates decentralized sensing and automated (Refrigerator/Baseload, 0.15 kW, continuous), and Load 4
+actuation in modern distribution networks [20], [27], [36]–[39], (Electric Cooker, 0.70 kW, shiftable). These appliances map
+while agentic language models have emerged as promising across synthetic evaluation tiers (0.10, 0.30, 0.50, 1.20 kW),
+interfaces for home automation and intent parsing [33], [40], while benchtop validation is conducted on an inductive 60 W
+[41]. However, implementing real-time metrology and physical fan. Edge metrology isolates voltage (ZMPT101B transformer)
+transfer switching on low-cost dual-core microcontrollers and circuit current (ACS712-20A Hall-effect IC) onto ESP32
+(such as the ESP32) presents critical silicon-level hardware ADC1 pins to prevent Wi-Fi SAR arbiter contention, while
+challenges [20], [36]. In particular, internal ADC2 multi- a DHT22 records ambient temperature and humidity. An
+plexing conflicts with the Wi-Fi baseband arbiter, corrupting Espressif ESP32 microcontroller executes under FreeRTOS,
+analog readings during radio activity, while unpinned single- dedicating Core 1 to analog sampling (1.5–2.0 kHz) and relay
+threaded loops induce sampling jitter and starve high-frequency actuation, while Core 0 manages network polling and telemetry.
+AC metrology [36], [37]. Robust edge metrology demands
+2) Cloud Predictive and Risk Intelligence Tier: Hosted
+dedicated FreeRTOS core pinning and strict ADC1 channel on an asynchronous FastAPI middleware layer that ingests
+allocation.
+real-time telemetry, orchestrates lookahead scheduling, and
+
+4
+
+TABLE I
+C OMPREHENSIVE TAXONOMY AND M ETHODOLOGICAL C OMPARISON OF R ESIDENTIAL H OME E NERGY M ANAGEMENT S YSTEMS (HEMS) ACROSS
+M ETHODOLOGICAL P ILLARS W ITHIN THE R EVIEWED L ITERATURE C ORPUS
+Study &
+Citation
+
+Optimization /
+Decision
+
+Nejati Amiri et al. PPO RL with battery
+(2026) [11]
+degradation penalty
+
+Solar
+Forecast
+
+Load
+Forecast
+
+Uncertainty
+(UQ)
+
+Explainable
+AI
+(XAI)
+
+Synthetic PV Simulated
+None
+TreeSHAP on
+profiles
+residential load (Deterministic) actor-critic
+policy
+
+Hardware /
+Testbed
+
+Observations
+
+Simulation only High compute
+(Python/Gym)
+complexity in continuous
+action space; linear
+battery degradation.
+
+Devanathan et al.
+(2025) [21]
+
+Greedy priority heuristic LSTM +
+scheduler
+Open-Meteo
+
+Deterministic
+multi-scale
+
+None (Point
+forecasts)
+
+None in
+scheduler
+
+Virtual web
+platform (No
+IoT)
+
+Lacks uncertainty
+margin; virtual web
+evaluation without
+physical sensing.
+
+Yuan et al.
+(2025) [27]
+
+Closed-loop MPC and
+MILP
+
+Not explicit
+
+Smart meter
+feedback
+
+Receding
+horizon buffer
+
+None
+
+Typhoon HIL
+402 + DSP
+
+Industrial HIL platform
+is cost-prohibitive; not
+deployable on low-cost
+MCUs.
+
+Huy et al.
+(2023) [13]
+
+Supervised ANN
+surrogate of MILP
+
+Historical PV Historical
+timeseries
+KEPCO load
+
+None (Point
+surrogate)
+
+None
+
+Raspberry Pi 4
+edge node
+
+Supervised surrogate
+risks suboptimal dispatch
+during extreme price
+spikes.
+
+Sesay et al.
+(2026) [18]
+
+Heuristic battery dispatch Not evaluated Quantile CNN- Pinball loss
+LSTM
+(q0.1 , q0.5 ,
+q0.9 )
+
+None
+
+Simulation only Pinball loss risks
+(MATLAB)
+quantile crossing;
+lacks explainability and
+physical actuation.
+
+Javadi et al.
+(2021) [19]
+
+CVaR-constrained MILP Static scenario Static scenario CVaR tail loss None
+tree
+tree
+bounding
+
+Simulation only Requires static scenario
+(GAMS/CPLEX) trees; lacks ML
+forecasting and edge
+MCU interface.
+
+Devanathan et al.
+(2025) [26]
+
+None (Forecasting
+benchmark)
+
+Not evaluated XGBoost /
+LightGBM
+
+None (Point
+forecasts)
+
+Dual
+TreeSHAP
+& LIME
+
+Simulation only Discrepancies between
+(UCI dataset)
+LIME and SHAP; lacks
+downstream control
+optimization.
+
+Teixeira et al.
+(2025) [32]
+
+Rule-based building
+automation
+
+Rooftop PV
+generation
+
+None (Point
+forecasts)
+
+TreeSHAP
+to natural
+language
+
+Commercial
+BMS (Siemens)
+
+de Sousa et al.
+(2026) [20]
+
+None (Telemetry alerts)
+
+Not integrated Autoregressive None (Point
+edge load
+estimation)
+
+None
+
+Custom ESP32- Forecasting limited to
+S3 + ADE7953 simple autoregression;
+lacks optimization and
+XAI.
+
+Rivkin et al.
+(2025) [33]
+
+Multi-agent LLM
+coordination
+
+Not integrated Device state
+parsing
+
+None
+(Heuristic
+loops)
+
+Prompt
+reasoning
+traces
+
+Home Assistant High token costs, LLM
++ Smart Plugs
+nondeterminism, and lack
+of numerical solar/load
+models.
+
+RF/XGBoost
+(Forecastoriented met
+features)
+
+Empirical kσ Dual-layer:
+buffer, error TreeSHAP
+bucketing
++ Natural
+(k = 0.5)
+Language
+Rules
+
+Proposed System Rule-based risk engine
+(Ssafe ) + deferral (t∗ )
+
+LightGBM
+building load
+
+RF/XGBoost
+(Lag
+features
+Pt−1 , Pt−24 )
+
+manages database transactions. The predictive engine executes
+non-circular machine learning regressors for solar generation
+and household load, coupled with a condition-stratified heteroskedastic uncertainty engine (kσ), deterministic surplus
+gating, and TreeSHAP attribution modules.
+3) Persistence and User Presentation Tier: Telemetry streams
+and historical dispatch logs are archived in a PostgreSQL
+database. A responsive React/Vite dashboard provides realtime metrology visualization, 24-hour lookahead trajectories,
+and manual overrides, complemented by SolarMate AI—an
+advisory conversational agent operating under a strict read-only
+boundary with zero physical actuation authority.
+
+Rigid text templates;
+lacks micro-level
+residential relay
+actuation.
+
+ESP32 +
+Synthetic cross-regional
+ZMPT101B
+dataset pairing; empirical
+Discrete RMS condition-stratified
+Metrology
+backtest (k = 0.5).
++ 300 ms DeadTime Relays
+
+Cross-Cutting Safety and Cyber-Physical Partitioning: The
+architecture partitions memory-intensive tree ensembles and
+TreeSHAP evaluations (O(T LD2 ) complexity) to the cloud tier,
+isolating the 520 KB SRAM microcontroller to deterministic
+sub-second tasks: discrete RMS integration and relay transfer
+switching on Core 1. To prevent cross-conduction and phaseto-phase short circuits during asynchronous AC transfers, the
+edge firmware enforces a non-preemptible 300 ms software
+break-before-make (BBM) blocking dead-time (∆tBBM ) and
+fails safe to Normally-Open (NO) contacts upon brownout or
+communications timeout (detailed in Section III-E).
+Physical Rooftop Solar PV Generation Modeling: To
+
+5
+
+Fig. 1. Overall cyber-physical system architecture and subsystem integration of the Solar-Aware HEMS. The framework partitions functionality across three
+operational tiers: (1) physical and embedded edge tier executing dual-core FreeRTOS discrete RMS metrology, sensor isolation on ADC1, and BBM relay
+transfer switching, (2) cloud predictive and risk intelligence tier executing non-circular solar/load ML forecasting, heteroskedastic uncertainty quantification,
+and TreeSHAP attribution, and (3) user presentation tier providing real-time telemetry dashboards and read-only SolarMate conversational advisory.
+
+model realistic residential solar generation, we consider
+Household Electrical Load Feature Formulation and Leakage
+an urban rooftop installation in Kaliakair, Bangladesh Prevention: In benchmark residential consumption datasets
+(24.07◦ N, 90.21◦ E), driven by hourly meteorological data from (such as UCI [44]), contemporaneous metrology (Vt , It , Subi )
+the ERA5-Land reanalysis archive via Open-Meteo [42]. The trivially reveals active power (P ≈ V ·I cos θ), yielding artificial
+array comprises five monocrystalline modules (Npanels = 5, R2 > 0.99. To ensure temporal non-anticipative validity, all
+Prated = 423 Wp, total peak capacity Ppeak = 2.115 kWp, col- contemporaneous electrical channels are purged. Historical
+lective surface area Atotal = 12.10 m2 , nominal cell efficiency rolling window statistics are evaluated with a strict one-step
+ηcell = 19.0%, and system performance ratio PR = 0.92). lag (k ≥ 1) over trailing windows W :
+Given Global Tilted Irradiance (GTI(t), in W/m2 ), theoretical
+W
+1 X
+active generation (PPV (t), in kW) follows from physical
+µW (t) =
+P (t − k),
+W
+conversion principles [43]:
+k=1
+v
+(3)
+u
+PPV (t) = GTI(t) × Atotal × ηcell × PR × 10−3
+W
+u
+X
+
+1
+2
+(1)
+P (t − k) − µW (t)
+σW (t) = t
+= GTI(t) × 0.00211508
+W
+k=1
+where constant scaling factor CPV = 0.00211508 kW/(W/m2 ).
+Quarantine of Global Tilted Irradiance: Because PPV (t) is The resulting non-circular residential load feature vector is
+derived directly from GTI(t) via (1), admitting contempora- formulated as:
+
+
+neous irradiance into the feature space allows regressors to
+xautoreg (t)
+ xrolling (t) 
+trivially learn CPV , inducing artificial R2 = 1.0 target leakage.
+16
+
+xload (t) = 
+(4)
+xcalendar (t) ∈ R
+To enforce methodological validity, GTI(t) and direct radiation
+variables are strictly quarantined. The solar feature space
+T2m (t)
+is restricted to non-circular meteorological and astronomical
+spanning 16 non-leaky variables structured into
+inputs:
+four distinct groups: (i) seven autoregressive lags
+xsolar (t) = [c(t), T (t), RH(t), vwind (t), ht , mt , DoYt ]T ∈ R7
+xautoreg (t) = [Pt−1 , Pt−2 , Pt−3 , Pt−12 , Pt−24 , Pt−48 , Pt−168 ]T
+(2) capturing immediate momentum, diurnal baselines, and
+where c(t) is cloud cover (%), T (t) is 2-m ambient temperature weekly periodicity; (ii) four shifted rolling window statistics
+(◦ C), RH(t) is relative humidity (%), vwind (t) is wind speed xrolling (t) = [µ3h , µ24h , σ24h , µ168h ]T reflecting consumption
+(km/h), ht ∈ [0, 23] is hour of the day, mt ∈ [1, 12] is month mean and volatility; (iii) four cyclical calendar indicators
+of the year, and DoYt ∈ [1, 366] is day of the year.
+xcalendar (t) = [ht , DoWt , mt , Iweekend ]T ; and (iv) exogenous
+
+6
+
+TABLE II
+B ENCHMARK M ODEL A RCHITECTURES AND H YPERPARAMETER
+C ONFIGURATIONS
+Model
+
+Tuned Hyperparameters
+
+Loss / Objective
+
+Random Forest Solar: B = 200, dmax = 15; Mean Squared Error
+Load: B = 300, dmax =
+20, nleaf = 3
+XGBoost
+Solar: M = 200, dmax = Second-Order Taylor Loss
+8, η = 0.10; Load: M =
+300, dmax = 10, η = 0.08
+SVR (RBF)
+Kernel = RBF, C = 10.0, ϵ = ϵ-Insensitive Loss
+0.01, γ = scale
+CART
+dmax = 12, nleaf = 10, greedy MSE Node Variance
+recursive splitting
+Intercept fit, SVD pseudo- Euclidean Residual Norm
+OLS Linear
+inverse, unpenalized
+
+ambient temperature T2m (t) from NASA POWER reanalysis
+capturing space and water heating thermal demand.
+End-to-End Operational Lifecycle: Fig. 2 details the operational lifecycle across three execution zones: Zone 1 (Embedded
+Edge) executes periodic discrete RMS metrology and handles
+physical BBM transfer switching under FreeRTOS Core 1;
+Zone 2 (Cloud Predictive Engine) ingests telemetry, updates
+24-hour ML forecasts, evaluates TreeSHAP attributions, and
+computes condition-stratified residual dispersions; and Zone 3
+(Deterministic Risk Gate) applies safe surplus thresholds,
+performs multi-hour lookahead deferral searches, and delivers
+advisory recommendations.
+
+training split spanning December 16, 2006 to January 27, 2010
+(Ntrain = 26,128) and a held-out test split spanning January 27,
+2010 to November 26, 2010 (Ntest = 6,532).
+Predictive accuracy is evaluated using standard regression
+metrics: Mean Absolute Error (MAE), Root Mean Squared
+Error (RMSE), coefficient of determination (R2 ), and Mean
+Absolute Percentage Error (MAPE, evaluated strictly across
+non-zero generation hours yt > 0) [45].
+C. Condition-Stratified Heteroskedastic Risk Engine
+To transition from vulnerable deterministic point forecasts
+to risk-hedged physical dispatch, forecast errors are modeled
+as condition-stratified heteroskedastic distributions.
+1) Condition-Stratified Heteroskedastic Dispersion: Let
+chronological predictions be P̂solar (t) and P̂load (t), with observed realizations Psolar, actual (t) and Pload, actual (t). The prediction residuals are:
+esolar (t) = Psolar, actual (t) − P̂solar (t),
+eload (t) = Pload, actual (t) − P̂load (t)
+
+(5)
+
+Rather than postulating homoskedastic Gaussian variance, empirical residuals are grouped across physical operating regimes.
+The dispersion parameters σsolar (ct ) and σload (ht ) parameterize
+an empirical risk lookup table, enabling lightweight O(1) realtime gating that dynamically scales safety buffers with physical
+volatility:
+1) Solar Cloud-Cover Stratification: Residual dispersion
+expands with atmospheric cloud volatility. Residuals are
+partitioned across three cloud-cover strata (ct ∈ [0, 100%]):
+
+
+if ct ∈ [0, 20%]
+σclear ,
+σsolar (ct ) = σpartly ,
+(6)
+if ct ∈ (20%, 60%]
+
+
+σovercast , if ct ∈ (60%, 100%]
+
+B. Leakage-Free Predictive Machine Learning Formulations
+Candidate Supervised Regression Architectures: To benchmark solar generation and electrical load forecasting without target leakage, five established regression paradigms and chronological persistence baselines were evaluated, implemented
+via scikit-learn [45] and XGBoost [46]: Random Forest [47]
+2) Load Diurnal Clock-Hour Stratification: Household
+(B = 200 for solar, B = 300 for load), XGBoost [46], CART,
+consumption
+volatility is governed by occupant diurnal routines,
+SVR (RBF kernel) [48], and OLS linear regression. Naive
+partitioned
+across
+four temporal quadrants (ht ∈ [0, 23]):
+persistence baselines include 24-hour seasonal persistence for
+
+solar (P̂solar (t) = Psolar (t − 24 h)) and 1-hour lag persistence
+σnight ,
+ht ∈ [0, 5] (Baseload)
+
+
+
+for load (P̂load (t) = Pload (t−1 h)). Table II contains the precise
+σ
+ht ∈ [6, 11] (Activity Rise)
+morning ,
+hyperparameter settings and loss functions of each candidate.
+σload (ht ) =
+
+σ
+,
+ht ∈ [12, 17] (Variable Midday)
+afternoon
+
+Chronological Partitioning Protocol and Evaluation Metrics:
+
+
+σevening , ht ∈ [18, 23] (Peak Spikes)
+In order to avoid temporal contamination, both datasets are
+(7)
+temporally split, with no shuffling (80% train, 20% test).
+3) Conservative Net Safe Surplus Evaluation: The dispatch
+To avoid synthesizing artificial consumption across outages,
+missing load timestamps were populated with NaN indica- engine hedges against renewable deficits by applying asymtors via hourly reindexing, and all rows contaminated by metric safety multipliers (k · σ) to generation and demand:
+
+
+missing values or boundary lags were strictly dropped prior
+Ssafe (t) = max 0, P̂solar (t) − k · σsolar (ct ) ,
+(8)
+to feature construction without interpolation. All stochastic
+estimators fix random_state = 42 across tree bootstrapping,
+Pcons (t) = P̂load (t) + k · σload (ht ),
+(9)
+gradient subsampling, and feature permutations to guarantee
+Snet,safe (t) = Ssafe (t) − Pcons (t)
+(10)
+deterministic reproducibility. Candidate hyperparameters were
+explored via chronological grid search on the training split where Ssafe (t) is the conservative generation lower bound
+(B ∈ [100, 300], dmax ∈ [8, 25], η ∈ [0.03, 0.15]). Specifically, (clamped at zero at night), Pcons (t) is the conservative demand
+the solar meteorological archive (58,056 records) partitions upper bound, and Snet,safe (t) represents net usable renewable
+into a training split spanning January 1, 2020 to April 19, headroom exclusively available for shiftable appliance transfer.
+2025 (Ntrain = 46,444) and a held-out test split spanning The aggregate proportion of forecasted generation preserved
+by the conservative solar
+April 19, 2025 to August 15, 2026 (Ntest = 11,612). The under risk factor k is quantified
+P
+ availP
+household load benchmark (32,660 records) partitions into a ability ratio: ηavail (k) =
+t Ssafe (t; k)/
+t P̂solar (t) × 100%.
+
+7
+
+Fig. 2. End-to-end operational flowchart and execution lifecycle across the three cyber-physical zones: Zone 1 (Embedded Edge) manages deterministic
+RMS sensor sampling and BBM transfer switching; Zone 2 (Cloud Predictive Engine) ingests telemetry, updates 24-hour solar/load forecasts, and evaluates
+condition-stratified residual dispersions (±kσ); and Zone 3 (Deterministic Risk Gate) enforces conservative surplus thresholds, executes multi-hour appliance
+deferral searches, and reconciles user actuation.
+
+2) Receding-Horizon Admission Control and Anti-Chattering
+Constraints: For an appliance request characterized by rated
+active power Pdevice (kW) and continuous operational cycle
+duration D (hours, rounded up to nhours = ⌈D⌉ discrete hourly
+blocks):
+(
+ALLOW, if Snet,safe (t) ≥ Pdevice
+Decision(t) =
+(11)
+DENY,
+otherwise
+When immediate transfer is denied (Snet,safe (t) < Pdevice ), the
+decision engine executes a lookahead search across the 24-hour
+horizon (H = 24) to identify the earliest continuous window
+satisfying:
+n
+t∗ = min τ ∈ [t + 1, t + H − nhours ]
+o
+(12)
+min
+Snet,safe (τ + j) ≥ Pdevice
+j∈[0,nhours −1]
+
+Under Receding Horizon Control (RHC), physical relay transfer
+is committed strictly for the immediate step (h = 1), while
+multi-hour trajectory t∗ serves as non-binding guidance reevaluated hourly, preventing multi-step recursive error compounding. Algorithm 1 synthesizes the complete admission and
+lookahead procedure.
+Operational Mechanics and Computational Complexity: Algorithm 1 operates with total time complexity O(H), executing
+three deterministic stages: (i) condition-stratified safe surplus
+evaluation via (10) requiring O(1) operations per hourly step;
+(ii) immediate threshold gating via (11) to commit transfers
+to edge Core 1; and (iii) a linear scan across H to locate
+the earliest continuous deferral window t∗ via (12) or safely
+enforce grid baseload retention.
+State Reconciliation Holdoff and Anti-Chattering Interlocks:
+To prevent telemetry race conditions across cloud networks,
+
+Algorithm 1 Risk-Aware Appliance Admission and Lookahead
+Scheduling Procedure
+Require: Forecast horizon H = 24, appliance rating Pdevice , operational duration nhours = ⌈D⌉, safety multiplier k, current hour t,
+cloud cover ct , hour quadrant ht .
+Ensure: Operational decision: ALLOW (immediate transfer), DEFER
+(to hour t∗ ), or DENY (grid retention).
+1: Retrieve point forecasts P̂solar (τ ), P̂load (τ ) for τ ∈ [t, t + H]
+2: for τ = t to t + H do
+3:
+Retrieve condition dispersion σsolar (cτ ) and σload (hτ ) via (6),
+(7)
+
+
+4:
+Ssafe (τ ) ← max 0, P̂solar (τ ) − k · σsolar (cτ )
+5:
+Pcons (τ ) ← P̂load (τ ) + k · σload (hτ )
+6:
+Snet,safe (τ ) ← Ssafe (τ ) − Pcons (τ )
+7: end for
+8: if Snet,safe (t) ≥ Pdevice then
+9:
+Dispatch transfer command to edge node (Core 1 executes
+
+BBM sequence (18))
+10:
+return ALLOW (Grant admission for solar transfer)
+11: else
+12:
+Search earliest
+n start hour satisfying continuous duration:
+n
+
+−1
+
+hours
+t∗ ← min τ ∈ [t+1, t+H −nhours ] minj=0
+Snet,safe (τ +
+o
+j) ≥ Pdevice
+14:
+if t∗ exists then
+15:
+return DEFER (Schedule deferral to hour t∗ )
+16:
+else
+17:
+return DENY (Retain on utility grid mains)
+18:
+end if
+19: end if
+
+13:
+
+a 15-second state-reconciliation holdoff is enforced following
+each actuation command. Furthermore, to eliminate rapid relay
+cycling under intermittent cloud shadows, the cyber-physical
+architecture enforces two hardware-level hysteresis constraints:
+Tdwell ≥ 180 s,
+
+∆Physt ≥ 50 W
+
+(13)
+
+8
+
+ensuring relays cannot toggle faster than once every 180 seconds, and state transitions require a surplus margin delta
+exceeding 50 Watts.
+D. Dual-Layer Explainable Artificial Intelligence Framework
+To establish audit-ready transparency while avoiding humanfacing causal confusion, the framework decouples explanation
+into two separate operational layers:
+1) Layer 1 (Mathematical Model Attribution via TreeSHAP):
+Rooted in cooperative game theory [49], TreeSHAP [50],
+[51] evaluates exact Shapley values (ϕ ∈ RM ) across all
+input features. The efficiency property guarantees exact
+additive reconstruction of the model output:
+f (x) = E[f (X)] +
+
+M
+X
+i=1
+
+ϕi (x)
+
+(14)
+
+1) Microcontroller Architecture and Analog Front-End Interfacing: The edge node is based on the Espressif ESP32 microcontroller, which features dual 32-bit Xtensa LX6 cores running
+at 240 MHz, 520 KB SRAM, and 4 MB external flash memory.
+Peripheral assignments are designed to avoid contention of
+hardware resources. The Analog-to-Digital Converter 2 (ADC2)
+is multiplexed with the Wi-Fi baseband silicon arbiter on ESP32
+silicon; active wireless packet transmissions block ADC2 and
+block continuous analog sampling. As a result, all analog
+metrology channels are isolated on ADC1: the terminal AC
+voltage is measured using GPIO 35 (ADC1 Channel 7), while
+the load current is measured using GPIO 34 (ADC1 Channel 6).
+The low active dual bank relay coils are actuated by dedicated
+GPIO 16–19 and 21–23/13, the manual SPDT source-selector
+inputs are debounced by GPIO 26, 27, 32, and 33 (3.3 V
+internal pull-down, 40 ms debounce filter), and GPIO 4 is for
+interfacing with the ambient DHT22 telemetry sensor.
+
+where E[f (X)] = ϕ0 is the dataset expected base
+a) FreeRTOS Dual-Core Concurrency and Task Partitionvalue. Layer 1 serves machine learning engineers and ing: To prevent non-deterministic cloud network latency from
+regulatory auditors, verifying numerical reconstruction corrupting periodic AC waveform sampling, task execution is
+fidelity and feature ranking consistency without asserting partitioned under FreeRTOS [52] across both processor cores:
+physical or causal ground truth. TreeSHAP evaluates
+• Core 1 (Metrology, Control, and Relay Actuation,
+exact conditional expectations by traversing tree ensemble
+loopTask): Priority 1. Executes continuous discrete AC
+structures in low polynomial time O(T LD2 ), where T
+integration over a 200 ms window (10 full 50 Hz AC
+is the ensemble tree count (T = 200 for solar, T = 300
+cycles at 1.5–2.0 kHz burst rate), handles SPDT switch
+for load, matching the trained architectures in Table II),
+debouncing (40 ms filter), and holds single-task write
+L is the maximum number of leaves, and D is maximum
+ownership of relay GPIO registers.
+tree depth.
+• Core 0 (Cloud Telemetry, Polling, and Provisioning,
+2) Layer 2 (Deterministic Physical-Deficit Operational
+networkTask):
+Priority
+1.
+Pushes
+JSON
+Explanations): Directed at residential occupants, Layer 2
+telemetry to /ingest every 3000 ms, polls
+translates physical power deficits (∆P = Snet,safe −Pdevice ,
+/api/device/status every 1500 ms, and manages
+expressed in Watts) and earliest feasible lookahead winWi-Fi reconnection state machines.
+dows (t∗ ) into deterministic natural-language guidance.
+• Thread-Safe Inter-Core Primitives: Synchronized via a
+Layer 2 does not cite regression weights or statistical
+FreeRTOS queue (remoteCommandQueue, depth 16)
+correlations, ensuring that occupants receive actionable,
+and binary mutex (telemetryMutex), preventing readfirst-principles physical transparency based on power
+after-write tearing during JSON serialization. Task pinning
+conservation without misleading statistical jargon or
+separates execution threads without silicon-level DMA
+unbacked causal DAG assertions.
+bus isolation.
+SolarMate Conversational AI Read-Only Advisory Boundary:
+The framework is augmented with SolarMate AI, an interactive
+b) Voltage and Current Transducer Front-End ConditionLLM conversational agent that can explain system states
+ing: Mains voltage (230 V AC, nominal per IEC 60038 [53])
+and deliver contextual recommendations in natural language.
+is stepped down and galvanically isolated (> 4000 V dielecSolarMate is confined to a read-only boundary with respect to
+tric rating) via an active ZMPT101B transformer, with an
+cyber-physical safety, with its tool schema strictly limited
+onboard LM358 op-amp injecting a 1.65 V DC midpoint
+to get_live_telemetry(), get_relay_status(),
+bias within the 0.5 V to 2.8 V linear span of the ESP32
+and evaluate_appliance_safety(). Relay actuation
+ADC (11 dB attenuation). The load current is measured with
+commands are prohibited within the LLM; all physical transfer
+an ACS712ELCTR-20A-T Hall-effect IC with a nominal
+switching is mediated deterministically by the rule-based safety
+sensitivity Snom = 0.100 V/A, a midpoint operating voltage
+engine or manual hardware override switches.
+Vzero, nom = 2.50 V, and a supply voltage of 5.0 V DC.
+Because sensor output swings up to 5.0 V (exceeding the
+E. Hardware Edge Implementation and Metrology Calibration 3.6 V ESP32 GPIO maximum), a precision resistive divider
+The cyber-physical interface is anchored by an embedded (R1 = 10 kΩ±1%, R2 = 15 kΩ±1%) attenuates the signal by
+IoT edge node deployed on an Espressif ESP32 DevKit αdivider = R2 /(R1 + R2 ) = 0.600, yielding a safe pin potential
+V1 microcontroller, interfaced with AC mains metrology Vpin, max = 5.00 V×0.600 = 3.00 V ≤ 3.30 V (0.30 V margin
+transducers and an 8-channel electromechanical relay board. below supply rail, 0.60 V below absolute maximum). This is
+Fig. 3 illustrates both the complete circuit wiring schematic an analytical circuit margin guaranteed within the specified
+and the commissioned physical benchtop prototype.
+divider tolerance.
+
+9
+
+(a) Electrical circuit wiring schematic.
+(b) Commissioned physical benchtop prototype.
+Fig. 3. Hardware testbed implementation: (a) electrical circuit wiring schematic, and (b) commissioned physical prototype.
+
+2) Discrete Sampled RMS Metrology and Calibration
+State Machine: During each 200 ms sampling burst, Core 1
+collects M ≈ 300–400 synchronized raw ADC pairs
+(ADCv [m], ADCi [m]). Defining zero-centered deviations as
+∆vm = ADCv [m]−Vzero and ∆im = ADCi [m]−Izero , discretetime RMS voltage and current are evaluated as:
+v
+v
+u
+u
+M
+M
+u 1 X
+u 1 X
+t
+2
+VRMS = KV
+∆vm , IRMS = KI t
+∆i2
+M m=1
+M m=1 m
+(15)
+where KV is the calibrated voltage scaling factor (V/count).
+The effective current conversion factor KI is derived analytically from the ADC reference voltage, 12-bit quantizer depth,
+divider attenuation ratio, and nominal sensor sensitivity:
+VADC REF
+KI =
+4095 × αdivider × Snom
+3.300 V
+=
+≈ 0.013431 A/count
+4095 × 0.600 × 0.100 V/A
+(16)
+Synchronized instantaneous active power, apparent power, and
+power factor are evaluated over the M discrete samples as:
+M
+
+Preal =
+
+1 X
+vinst [m] · iinst [m],
+M m=1
+
+Sapparent = VRMS · IRMS ,
+
+PF =
+
+(17)
+
+Preal
+Sapparent
+
+a) Four-Stage Metrology Calibration State Machine: To
+ensure reproducible metrology across power cycles, calibration
+parameters are managed through an on-chip four-stage calibration state machine and committed to ESP32 Non-Volatile
+Storage (NVS) flash under namespace "hems_cal":
+1) Stage 1: Quiescent Zero-Offset Calibration (CAL_ZERO):
+With all relay channels de-energized (I = 0.00 A) and an
+intentional settling delay of 400 ms per channel, Core 1
+samples continuous raw ADC pairs across a 3000 ms
+window to determine quiescent midpoint DC biases Vzero
+and Izero .
+2) Stage 2: Voltage Scale Factor Derivation (SET_VCAL):
+The linear voltage gain KV = Vref /ADCRMS swing is
+
+derived against an independent digital multimeter (DMM)
+AC RMS reference voltage (Vref ) across nominal mains
+swings.
+3) Stage 3: Current Sensitivity Configuration (SET_SENS):
+Initialized to datasheet nominal sensitivity (Snom =
+0.100 V/A), with a programmable noise-floor cutoff
+(Inoise cutoff = 50 mA) to suppress quiescent quantization
+flutter and phantom energy accumulation.
+4) Stage 4: Known-Load Bench Validation: Known residential appliance loads are energized to verify end-toend discrete integration and power telemetry. Empirical
+calibration coefficients, residuals, and benchtop load
+measurements are reported in Section IV.
+3) Relay Transfer Switching and Fail-Safe Firmware Execution: The physical testbed is organized as a dual-bank
+independent topology switching commercial grid power via
+Relays 1–4 to Loads 1–4, and solar inverter power via
+Relays 5–8 to Loads 1–4. This independent architecture
+permits concurrent dynamic routing, enabling the system to
+operate certain appliances on solar power while simultaneously
+maintaining other independent loads on utility mains.
+Simultaneous conduction between asynchronous AC sources
+presents a destructive short-circuit hazard, governed by transfer
+switch standards (e.g., UL 1008 [14] and IEEE 1547 [15]).
+Core 1 mitigates cross-conduction through a software BreakBefore-Make (BBM) sequence enforcing a 300 ms blocking
+dead-time (∆tBBM ). Using Active-LOW optocoupled drivers
+(energize LOW, de-energize HIGH), the sequence executes
+deterministically:
+∆t
+
+=300 ms
+
+Coilactive → HIGH −−−BBM
+−−−−−−→ Coiltarget → LOW
+
+(18)
+
+This 300 ms dead-time provides an operating buffer exceeding
+nominal relay armature release times (10 ms) by a factor of
+30, mitigating simultaneous contact conduction under nominal
+switching. However, because software de-energization cannot
+detect or overcome mechanically welded contacts caused by
+inductive arcing, this implementation serves as an exploratory
+benchtop safeguard rather than a certified mechanical Automatic Transfer Switch (ATS) or interlocked contactor assembly.
+
+10
+
+TABLE III
+S OLAR G ENERATION F ORECASTING B ENCHMARK C OMPARISON
+(NTEST = 11, 612)
+Model Architecture
+
+MAE [kW] RMSE [kW]
+
+TABLE IV
+H OUSEHOLD L OAD D EMAND F ORECASTING B ENCHMARK C OMPARISON
+(h = 1 H, NTEST = 6, 532)
+
+R2
+
+MAPE
+
+Model Architecture
+
+0.03%
+0.00%
+
+Disclosed Leakage & Persistence Baselines:
+RF Leaky (Vt , It , Subi )
+0.0159
+Lag-1 Naive Persistence
+0.3991
+
+0.0232
+0.6074
+
+0.9993 2.29%
+0.3584 45.28%
+
+Corrected Non-Circular Models:
+Random Forest
+0.3321
+XGBoost
+0.3424
+SVR (RBF Kernel)
+0.3453
+Linear Regression (OLS)
+0.3682
+CART Regressor
+0.3711
+
+0.4838
+0.4919
+0.5117
+0.5191
+0.5449
+
+0.5929 42.59%
+0.5792 44.04%
+0.5447 39.84%
+0.5313 48.00%
+0.4837 45.52%
+
+Disclosed Leakage & Theoretical Baselines:
+RF Leaky (GTI included)
+0.0001
+Physical PV Formula (1)
+0.0000
+
+0.0001
+0.0000
+
+1.0000
+1.0000
+
+Corrected Non-Circular Models:
+Random Forest
+0.0641
+XGBoost
+0.0697
+CART Regressor
+0.0684
+SVR (RBF Kernel)
+0.0922
+Linear Regression (OLS)
+0.3001
+
+0.1244
+0.1265
+0.1326
+0.1516
+0.3837
+
+0.9547 49.42%
+0.9532 53.67%
+0.9486 51.51%
+0.9327 93.71%
+0.5690 308.5%
+
+Note: MAPE is evaluated strictly over non-zero generation hours (yt > 0); elevated
+percentages reflect near-zero dawn/dusk denominators rather than large absolute errors
+(all-hours MAE is 0.0641 kW, daylight MAE is 0.1099 kW).
+
+a) Fail-Safe Firmware and Physical Scope Boundaries:
+To prevent hazardous states during power interruptions, all
+appliance circuits are routed through the Normally-Open (NO)
+relay terminals. Upon total DC power loss, microcontroller
+brownout, or reboot, the optocoupler LEDs remain unpowered
+and the high-impedance GPIO lines are pulled HIGH by
+the module’s pull-up resistors. Both relay banks immediately
+de-energize, physically isolating all appliance loads from
+both utility and inverter feeds. Furthermore, FreeRTOS task
+watchdog timers (esp_task_wdt) monitor both loopTask
+and networkTask; if either core hangs for > 5000 ms,
+a hardware reset is triggered to return all outputs to the
+de-energized fail-safe state. Finally, the prototype metrology
+(discrete-sampled ZMPT101B and ACS712-20A transducers)
+is designed as a functional proof-of-concept for telemetry and
+control validation rather than a revenue-grade utility meter
+(such as dedicated ADE7953 or STPM32 energy ICs).
+IV. R ESULTS AND D ISCUSSION
+This section presents the empirical evaluation and experimental validation of the Solar-Aware HEMS framework across
+four key operational dimensions: (i) non-circular predictive
+forecasting benchmarks for solar generation and domestic
+load, (ii) axiomatic TreeSHAP post-hoc interpretability, (iii)
+condition-stratified uncertainty quantification and risk-aware
+dispatch control, and (iv) physical edge metrology with fullstack embedded telemetry validation.
+A. Non-Circular Predictive Forecasting Benchmarks
+Solar Photovoltaic Generation Benchmarks: Candidate solar
+forecasting models were evaluated on the chronological heldout test partition (Ntest = 11, 612 hourly records spanning April
+19, 2025 to August 15, 2026). Input features consist strictly of
+the non-circular 7-variable meteorological vector xsolar ∈ R7 .
+Table III summarizes performance across candidate regression
+architectures alongside the disclosed leaky baseline, and Fig. 4
+visualizes representative 72-hour test rollouts against ground
+truth.
+Solar Forecasting Performance and Architectural Gains:
+Random Forest achieves the highest predictive fidelity across
+the chronological test partition (Ntest = 11, 612), recording
+
+MAE [kW] RMSE [kW]
+
+R2
+
+MAPE
+
+R2 = 0.9547, MAE = 0.0641 kW, and RMSE = 0.1244 kW
+over the 2.115 kWp modeled array (and R2 = 0.9247,
+MAE = 0.1099 kW evaluated strictly during daylight hours,
+06 : 00–18 : 00 local time where yt > 0). Compared to
+the linear OLS baseline (R2 = 0.5690, MAE = 0.3001 kW),
+Random Forest delivers a 78.64% reduction in MAE and an
+absolute R2 gain of +0.3857. This substantial performance
+gap highlights the necessity of non-linear tree ensembles over
+linear models in capturing non-monotonic atmospheric optical
+transitions induced by intermittent cloud cover. XGBoost
+performs competitively (R2 = 0.9532, MAE = 0.0697 kW),
+trailing Random Forest by only ∆R2 = 0.0015, confirming that
+both ensemble architectures effectively exploit meteorological
+tabular features while Random Forest achieves superior variance
+smoothing across volatile transitions.
+Twilight MAPE Denominator Distortion: The elevated nominal MAPE (49.42%) is an established mathematical artifact
+of near-zero solar denominators (0.01–0.02 kW) during dawn
+(05 : 00–06 : 00) and dusk (18 : 00–19 : 00), where an
+operationally inconsequential 10 W residual produces a 100%
+relative percentage error. Night hours are completely excluded
+from MAPE evaluation, and absolute metrics (MAE, RMSE)
+serve as the primary criteria for physical energy dispatch.
+Empirical Validation of Target Quarantine: The intentionally disclosed leaky baseline (MAE = 0.000068 kW, R2 =
+1.000000) exposes a widespread methodological flaw in
+smart energy literature: models trained with contemporaneous
+pyranometer irradiance learn trivial linear scaling factors
+rather than atmospheric forecasting. Enforcing strict GTI
+quarantine ensures authentic generalization based on exogenous
+meteorological inputs (R2 = 0.9547).
+Household Electrical Load Demand Benchmarks: Residential
+load models were evaluated on the chronological held-out test
+partition (Ntest = 6, 532 hourly records spanning January 27,
+2010 to November 26, 2010) using the 16 non-circular variables
+xload ∈ R16 . Table IV compares candidate regression algorithms
+under strictly one-step-ahead (h = 1 h) evaluation alongside
+persistence and leaky baselines.
+Load Forecasting Benchmarks and Persistence Gains: On
+residential demand, Random Forest achieves R2 = 0.5929,
+MAE = 0.3321 kW, and RMSE = 0.4838 kW (Table IV).
+Compared to naive Lag-1 persistence (R2 = 0.3584, MAE =
+0.3991 kW), Random Forest delivers a +65.41% relative
+improvement in R2 and a 16.79% reduction in MAE, demon-
+
+11
+
+Fig. 4. Held-out 72-hour chronological test forecasting trajectories versus ground truth for (a) solar PV generation and (b) household electrical load demand.
+Predictions track diurnal solar cycles, capture sudden cloudy depression troughs, and follow household morning/evening consumption peaks while maintaining
+non-negative bounds.
+
+strating that multi-lag autoregressive features and calendar autoregressive persistence (Pt−1 ) dominates with 52.67% of
+indicators effectively model occupant behavioral routines attribution, followed by diurnal clock hour (12.43%), weekly
+beyond naive momentum.
+seasonal lag Pt−168 (8.25%), and 24-hour lag Pt−24 (4.78%).
+Operational Multi-Step Rollout Boundary: While offline Autoregressive lags collectively account for 77.77% (82.37%
+benchmark metrics reflect one-step-ahead (h = 1 h) predic- including rolling statistics), confirming that the models exploit
+tions using ground-truth lags, operational 24-hour lookahead physical persistence and diurnal habit without relying on
+scheduling executes recursive multi-step rollouts: P̂t+k = spurious artifacts.
+f (P̂t+k−1 , . . . ). To mitigate compounding forecast errors, physical transfer switching is committed strictly on the immediate C. Condition-Stratified Uncertainty and Operational Decision
+step (h = 1), while multi-hour rollouts serve exclusively as Evaluation
+non-binding occupant guidance.
+Empirical test residuals reveal pronounced heteroskedastic
+variance amplification across operating regimes (Fig. 6a). Under
+B. TreeSHAP Axiomatic Additivity and Attribution Findings
+clear skies (ct ∈ [0, 20%]), the solar residual dispersion is
+To audit feature importance and rule out spurious correlations, σclear = 0.0851 kW, expanding by +62.87% to σovercast =
+the selected Random Forest models were audited via TreeSHAP 0.1386 kW under overcast conditions (ct ∈ (60, 100%]). Simi(shap.TreeExplainer).
+larly, load residual dispersion rises from σnight = 0.2662 kW
+Axiomatic Efficiency Audit: Evaluating the efficiency ax- during quiet baseload hours (00 : 00–05 : 00) by +128.21%
+iom (14) across all 18, 144 held-out test instances (11, 612 to σevening = 0.6075 kW during evening cooking and lighting
+solar, 6, 532 load) confirms exact double-precision additivity. spikes (18 : 00–23 : 00).
+The solar model (ϕ0 = 0.430116 kW) recorded a maxiCoverage versus Utilization Trade-off: Table V details the
+mum reconstruction discrepancy of 5.42 × 10−14 kW (mean empirical sensitivity sweep across k ∈ [0.0, 2.5], characterizing
+7.50 × 10−15 kW), while the household load model (ϕ0 = the inverse trade-off between electrical safety buffers and solar
+1.109232 kW) recorded a maximum error of 1.71 × 10−13 kW availability.
+(mean 1.16 × 10−14 kW). In 100.0% of test instances, |∆| ≪
+Operational Multiplier Selection (k = 0.5): As shown in
+10−6 kW, mathematically confirming exact additive attribution. Table V, unhedged dispatch (k = 0.0) exposes appliance
+Physical Interpretability and Diurnal Dynamics: Global transfers to significant generation shortfall risks. Conversely,
+TreeSHAP distributions (Fig. 5) align faithfully with atmo- setting k = 1.0 creates an overly restrictive gate (Precision
+spheric physics and residential consumption dynamics. For 0%, Recall 0%, MCC 0.00), collapsing into an Always-DENY
+solar forecasting, astronomical geometry (hour_of_day, barrier that rejects all loads ≥ 0.5 kW. Factor k = 0.5 emerges
+day_of_year) accounts for 51.62% of total attribution as an optimal operating trade-off, securing 89.12% solar and
+(> 10.2× the importance of cloud cover at 4.89%). Cloud 79.04% load empirical coverage while preserving 87.83%
+cover exhibits predominantly negative SHAP values during daytime renewable availability (ηavail ). For a 0.50 kW appliance,
+daylight hours, accurately capturing solar attenuation, while k = 0.5 achieves 88.89% precision and MCC 0.5362.
+relative humidity (29.99%) and ambient temperature (12.95%)
+Operational Decision Matrix Stress-Testing: To stress-test
+represent secondary atmospheric variables. For residential load, admission safety under volatile conditions, the decision engine
+
+12
+
+(a) Solar forecasting global TreeSHAP beeswarm distribution.
+
+(b) Household load global TreeSHAP beeswarm
+distribution.
+Fig. 5. Global TreeSHAP feature attributions on held-out test partitions for (a) solar PV generation and (b) household load demand. Features are ranked
+by mean absolute SHAP value, showing the physical dominance of astronomical solar geometry (51.62%) and negative cloud attributions for solar, and
+autoregressive persistence (Pt−1 , 52.67%) and seasonal lags (77.77% total) for load.
+
+(a) Condition-stratified residual error standard deviation (σ).
+
+(b) Synthetic decision confusion matrices across safety multipliers (k ∈ [0.5, 2.5]).
+Fig. 6. Uncertainty quantification and operational decision evaluation: (a) condition-stratified residual error standard deviation (σ) across meteorological
+and clock-hour regimes, and (b) synthetic decision confusion matrices across safety multipliers (k ∈ [0.5, 2.5]), demonstrating the systematic elimination of
+false-admission hazards under conservative risk buffering.
+
+was evaluated across 176 synthetically aligned test pairs unhedged dispatch (k = 0.0), the system grants 15 ALLOW despanning domestic appliance tiers (0.10 kW to 1.20 kW), cisions for the 0.50 kW appliance, but 3 of these are hazardous
+visualized via confusion matrices in Fig. 6b. The 176 scenarios Incorrect ALLOWs (false positives) that cause unscheduled
+represent the Cartesian product of the 16 available daytime solar grid imports during solar generation dips. Introducing k = 0.5
+strata and the 11 held-out load test months (16 × 11 = 176), constrains admissions to 9 ALLOWs with only 1 Incorrect
+sampling one deterministic test point per calendar key (seed 42). ALLOW, securing an empirical precision of 88.89% (95%
+Table VI reports the resulting admission metrics.
+Wilson CI [56.5, 98.0]%) and non-hazardous safety rate of
+99.43% (Table VI). Across all 176 test pairs, Safe Surplus at
+Safe Surplus Dynamics and False Positive Reduction: Under
+
+13
+
+TABLE V
+E MPIRICAL U NCERTAINTY Q UANTIFICATION k-S ENSITIVITY T RADE - OFF
+C URVE (I N -S AMPLE C OVERAGE )
+Factor (k) Solar Cov.
+
+ηavail
+
+Load Cov. Load Over. Operational
+Regime
+
+k = 0.0
+
+62.77%
+
+100.00%
+
+53.05%
+
+0.00%
+
+k = 0.5
+
+89.12%
+
+87.83%
+
+79.04%
+
+25.26%
+
+k = 1.0
+
+93.92%
+
+81.50%
+
+88.36%
+
+47.90%
+
+k = 1.5
+
+96.05%
+
+75.69%
+
+93.17%
+
+70.54%
+
+k = 2.0
+
+97.36%
+
+70.13%
+
+96.19%
+
+93.18%
+
+k = 2.5
+
+98.32%
+
+64.75%
+
+97.96%
+
+115.81%
+
+Unhedged
+baseline
+Selected
+Operating
+Point
+Always-DENY
+(≥ 0.5 kW)
+Conservative;
+diminishing
+Risk-averse
+(70.13%
+availability)
+Extreme overprovisioning
+
+Factor k: empirical uncertainty multiplier; Solar/Load Cov.: in-sample empirical
+coverage rate (% of observations within ±kσ̂ bounds); ηavail : daytime availability ratio
+where net safe surplus permits admission; Load Over.: mean overprovisioned margin
+relative to nominal rating.
+
+TABLE VI
+S YNTHETIC D ECISION M ATRIX E VALUATION ACROSS A PPLIANCE P OWER
+R ATINGS (N = 176 A LIGNED PAIRS )
+Appliance
+
+k
+
+0.10 kW Load
+
+0.0
+
+27
+
+(LED Lighting)
+
+0.5
+
+18
+
+1.0
+
+10
+
+0.30 kW Load
+
+0.0
+
+20
+
+(Desktop PC)
+
+0.5
+
+13
+
+1.0
+
+6
+
+0.50 kW Load
+
+Baseline
+
+0
+
+(Small Pump)
+
+0.0
+
+15
+
+ALLOW IA ID Safety
+
+Service Outcome
+
+4 10 97.72% 15.34% Unhedged
+(4 IA, 10
+ID)
+1 17 99.43% 10.23% Selected
+Trade-off
+(k = 0.5)
+0 24 100.00% 5.68% Conservative
+3 10 98.30% 11.36% Unhedged
+(3 IA, 10
+ID)
+2 15 98.86% 7.39% Selected
+Trade-off
+(k = 0.5)
+0 20 100.00% 3.41% Conservative
+0 22 100.00% 0.00% AlwaysDENY
+Trivial Gate
+3 10 98.30% 8.52% Unhedged
+(3 IA, 10
+ID)
+1 14 99.43% 5.11% Selected
+Trade-off
+(k = 0.5)
+0 22 100.00% 0.00% Equivalent
+to AlwaysDENY
+
+k = 1.0 ranges within Snet,safe ∈ [−3.2643, +0.4180] kW with
+0.5
+9
+a mean of −1.1287 kW; because peak surplus (0.418 kW)
+never reaches 0.500 kW, loads ≥ 0.5 kW are strictly denied
+≥ 1.0
+0
+at k ≥ 1.0.
+Physical Array Capacity Boundaries and Deficit Gating:
+Unhedged peak surplus (1.030 kW) cannot satisfy the contin0.5
+0
+0 5 100.00% 0.00% Capacity
+uous power demand of the 1.20 kW washing machine purely 1.20 kW Load
+limit (0
+from solar PV, resulting in zero ALLOW decisions across
+ALLOW, 5
+ID)
+all k ≥ 0. This outcome demonstrates that on a 2.115 kWp
+0
+0 5 100.00% 0.00% Capacity
+residential rooftop installation, heavy inductive appliances (Washing Machine) ≥ 1.0
+limit (0
+cannot be scheduled off-grid without concurrent battery storage
+ALLOW, 5
+ID)
+or grid blending. The decision engine correctly identifies and
+enforces this physical boundary, rejecting dispatches that would IA: Incorrect ALLOW (false positive); ID: Incorrect DENY (false negative hold); Safety:
+non-hazardous rate (1 − IA/N ); Service: admission rate (ALLOW/N ). For 1.20 kW,
+otherwise cause severe inverter overload or brownouts.
+zero admissions occur because peak array headroom cannot accommodate this rating
+Conservative Denial Recourse via Receding Lookahead: The
+without grid import.
+resulting false negatives (Incorrect DENYs: 14 for 0.50 kW,
+17 for 0.10 kW) represent conservative safety holds rather than Izero = 2537.18 counts (≈ 947 Hz mean sampling cadence).
+wasted energy, as appliances remain safely energized on utility Voltage calibration (SET_VCAL) against an external DMM
+mains. This deferral cost is addressed by the receding-horizon AC reference (Vref = 225.00 V) derived a linear gain
+lookahead scheduling policy (Algorithm 1), which searches for KV = 0.619060 V/count, exhibiting a 1.40% residual offset
+subsequent high-irradiance windows (t∗ ) as diurnal generation (0.96% relative error on an independent 226 V check). Current
+crests.
+sensing was clamped below Inoise cutoff = 50 mA to eliminate
+quantization noise. Under live AC mains testing with a Walton
+D. Embedded Hardware Testbed and Full-Stack Integration WTF9M3 table fan (60 W rated), discrete RMS integration
+on Core 1 recorded VRMS ≈ 226.00 V, IRMS ≈ 0.28 A, and
+Verification
+Automated Verification Suite Correctness: The end-to-end apparent power Sapparent = 63.28 VA under datasheet nominal
+software stack was validated using an automated test harness sensitivity (0.100 V/A).
+Continuous Cloud Telemetry Pipeline Ingestion: Continuous
+comprising 68 verification vectors, achieving a 100.0% pass
+rate. The suite covers 42 backend domain scenarios (telemetry data transport was verified during a 4.37 h bench run (≈ 4.4 h),
+validation, database contracts, mathematical gating), 22 opera- ingesting 5,244 consecutive telemetry packets into the cloud
+tional resilience tests (cooldown enforcement, communication database at a nominal 3000 ms reporting cadence without
+timeouts, cloud cover volatility), and 4 embedded firmware buffer overflows or network dropouts (Fig. 7). Numerical
+routines (discrete RMS sampling, phase-shift handling, and trapezoidal integration yielded an accumulated electrical energy
+of 0.3329 kWh (P̄ ≈ 75.7 W). This continuous benchrun
+ADC scaling).
+Physical Edge Metrology and Sensor Calibration: During demonstrates end-to-end telemetry transport robustness, timesthe four-stage on-chip calibration sequence, quiescent zero- tamp integrity, and database transaction throughput under realoffset calibration (CAL_ZERO) across 2,840 raw ADC pairs world embedded operation.
+established baseline biases of Vzero = 2539.65 counts and
+Cloud State Synchronization and Cyber-Physical Safeguards:
+
+14
+
+(a) Deployed edge-cloud telemetry pipeline and relay state monitoring.
+
+(b) Physical edge hardware telemetry stream and packet-level electrical audit
+log.
+Fig. 7. Full-stack IoT platform operational verification: (a) deployed edge-cloud telemetry dashboard displaying live electrical metrology, relay actuation states,
+and 24-hour predictive lookaheads, and (b) physical hardware telemetry audit log verifying real-time packet ingestion (5,244 packets) and electrical sensor
+streams from the ESP32 edge node.
+TABLE VII
+I NTEGRATED S YSTEM P ERFORMANCE AND V ERIFICATION M ETRICS
+Category
+
+Metric
+
+Automated Verification Suite
+Total test vectors
+Backend + firmware
+Pass rate
+All suites
+Backend domain tests
+6 pillars
+Boundary resilience tests Weather, TTL, cooldown
+Firmware metrology tests RMS, phase, scaling
+
+condition-stratified risk buffering with robust, real-time cyberphysical edge actuation.
+
+Value
+
+V. L IMITATIONS
+68
+100.0%
+42
+22
+4
+
+Edge Metrology & Sensing
+AC sampling rate
+Burst RMS (Core 1)
+Voltage calibration
+KV vs. DMM ref.
+Calibration residual
+Cross-session ∆V
+Noise-floor cutoff
+Imin clamping
+
+1.5–2.0 kHz
+0.619060 V/ct
+1.40%
+50 mA
+
+TreeSHAP Axiomatic Efficiency
+Solar max |∆|
+Reconstruction error
+Load max |∆|
+Reconstruction error
+Instances verified
+100.0% below 10−6
+
+5.42 × 10−14 kW
+1.71 × 10−13 kW
+18,144
+
+Transfer Switching Safety
+BBM dead-time
+Software interlock
+Relay banks
+Grid (4) + Solar (4)
+State reconciliation
+Optimistic lock holdoff
+Anti-chatter hysteresis
+Dwell / threshold
+
+300 ms
+8 ch
+15 s
+180 s / 50 W
+
+Cloud Telemetry Pipeline
+Live hardware packets
+Supabase ingestion
+Accumulated energy
+Trapezoidal integration
+Avoided grid cost
+Uncalibrated estimate
+
+5,244
+0.3329 kWh
+–
+
+A 15-second state-reconciliation holdoff on control updates was
+confirmed during dashboard toggling (Fig. 7a), preventing stale
+telemetry from overriding active occupant commands. Architectural anti-chattering hysteresis (Tdwell ≥ 180 s, ∆Physt ≥ 50 W)
+prevents rapid relay cycling under intermittent cloud shadows.
+Software break-before-make (BBM) switching enlists a 300 ms
+dead-time (∆tBBM = 300 ms) on Core 1, providing an
+operating safety factor 30× larger than nominal relay release
+times (10 ms) to prevent destructive source cross-conduction.
+Integrated System Performance and Verification Metrics:
+Table VII consolidates the quantitative performance, verification, and safety metrics achieved across all cyber-physical
+subsystems of the Solar-Aware HEMS prototype.
+This comprehensive empirical evaluation confirms that
+the Solar-Aware HEMS successfully unites non-circular machine learning forecasting, axiomatic model transparency, and
+
+Geographic Dataset Pairing and Atmospheric Reanalysis:
+The load demand dataset originates from Sceaux, France [44]
+(temperate climate, 2006–2010), while solar meteorology
+is for Kaliakair, Bangladesh [42] (monsoon climate, 2020–
+2026), combined across 176 common (hour, month) calendar
+keys (sampling one deterministic test point per strata key
+with fixed seed 42) to benchmark decision logic against
+realistic cross-feature volatility. While free of target electrical
+leakage, prospective deployments would observe localized
+thermodynamic couplings (e.g., cloudiness driving concurrent
+lighting and space conditioning). Furthermore, historical ERA5Land reanalysis exhibits smoother irradiance trajectories than
+live pyranometers during fast monsoon cloud passages.
+Predictive Horizon and Statistical Coverage Guarantees: Offline household load forecasting metrics (R2 =
+0.5929, MAE = 0.3321 kW) are evaluated strictly one-stepahead (h = 1 h) using ground-truth lags (Pt−1...168 ). While
+24-hour lookahead scheduling executes recursive multi-step rollouts for occupant deferral advice, physical transfer-switching
+commits only on the immediate horizon step (h = 1), avoiding
+multi-step compounding on actual relay actions. Notably,
+residual standard deviations (σ) and empirical coverage rates are
+computed as retrospective lookups on held-out test residuals
+(Ntest = 11, 612 solar, 6, 532 load); formal distribution-free
+finite-sample guarantees require an independent calibration
+split via inductive split-conformal prediction [31].
+Cyber-Physical Metrology and Relay Actuation Safety:
+There are four engineering boundaries of physical edge
+metrology and actuation. The voltage scale factor KV =
+0.619060 V/count was obtained from a single-point DMM
+reference of Vref = 225.00 V, with a residual offset of 1.40%
+on live mains with a delta of 0.96% compared with a subsequent
+check of the DMM with Vref = 226 V. The ACS712-20A
+current sensor is operating with a nominal sensitivity of
+Snom = 0.100 V/A, clamped by a 50 mA software cutoff,
+which means that the current is only coarsely quantized when
+the load current is below 50 mA, and the load power factor
+was not measured. Secondly, the software enforces a dead time
+
+15
+
+with a value of 300 ms on Core 1 (∆tBBM = 300 ms). This split-conformal prediction for distribution-free finite-sample
+is a software sequence that can be used as an exploratory coverage. Second, residential battery energy storage systems
+benchtop safety feature; while it safely exceeds nominal (BESS) and flexible time-of-use tariffs will be integrated into
+relay release times (10 ms), it cannot detect mechanically the risk-aware scheduling logic. At the edge, metrology will
+welded contacts, and therefore certified mechanical interlocks advance to dedicated SPI-interfaced silicon (e.g., ADE7953) for
+as per IEEE 1547 and UL 1008 are required in the utility synchronous phase-locked sampling of non-linear loads. Finally,
+environment. Third, FreeRTOS task pinning keeps the AC transfer actuation will transition from benchtop software deadsampling task on Core 1, where it will not be affected by times to utility-certified automatic transfer switchgear meeting
+Wi-Fi conflicts on ADC1, separating software threads but IEEE 1547 and UL 1008 standards.
+not guaranteeing DMA bus isolation at the silicon level. Data Availability: The processed generation datasets, synthetic
+Fourth, 5, 244 live packets (≈ 4.4 h) of a single inductive evaluation subsets, and code used to chronologically evaluate
+load (60 W fan, S = 63.28 VA) were tested on a benchtop, the models and decision matrices are publicly available at
+and the accumulated energy (0.3329 kWh, P̄ ≈ 75.7 W) https://github.com/Masud744/solar-aware-hems.
+represents raw uncalibrated telemetry. This persistent offset
+(P̄ > S) represents an unexplained discrepancy requiring
+further hardware investigation with dedicated metering silicon
+R EFERENCES
+(e.g., ADE7953) with synchronous voltage-current sampling;
+[1] P. Halder, N. Paul, M. Joardder, and M. Sarker, “Energy scarcity and
+this testbed run validates data pipeline throughput rather than
+potential of renewable energy in Bangladesh,” Renewable and Sustainable
+revenue-grade active power metering. IoT Protocols and
+Energy Reviews, vol. 51, pp. 1636–1649, 2015.
+Multi-Node Scalability: The prototype evaluates edge-to-cloud
+[2] M. A. H. Mondal, W. Boie, and M. Denich, “Future demand scenarios of
+Bangladesh power sector,” Energy Policy, vol. 38, no. 11, pp. 7416–7426,
+HTTP polling (3000 ms push, 1500 ms poll) on a single node.
+2010.
+Wide-area microgrid deployments would benefit from publish- [3] M. A. Hil Baky, M. M. Rahman, and A. S. Islam, “Development
+subscribe protocols (such as MQTT over TLS with QoS 1),
+of renewable energy sector in Bangladesh: Current status and future
+potentials,” Renewable and Sustainable Energy Reviews, vol. 73, pp.
+mitigating header overhead and supporting distributed peer
+1184–1197, 2017.
+coordination.
+[4] Bangladesh Power Development Board, “Annual Report 2022–2023,”
+VI. C ONCLUSION AND F UTURE W ORK
+This article introduced Solar-Aware HEMS, an explainable,
+risk-aware cyber-physical framework designed to address
+the intertwined challenges of weather uncertainty, forecast
+opacity, and the physical risks of dual-source residential
+transfer switching. By enforcing strict temporal data quarantine
+and removing contemporaneous metrology, our methodology
+established a foundation for leakage-free predictive modeling.
+Consequently, Random Forest estimators demonstrated robust
+generalization across both exogenous solar and household load
+forecasting, significantly outperforming persistence baselines.
+Rather than deploying these forecasts as absolute truths, the
+system utilized a condition-stratified uncertainty engine to
+dynamically gate appliance admissions based on physical risk
+margins, establishing empirical safety buffers while preserving
+daytime system availability across synthetic testbed stress
+scenarios.
+On the explainability front, a dual-layer approach unpacked
+the system’s decision-making. TreeSHAP auditing confirmed
+that the learned feature attributions aligned faithfully with
+known physical diurnal behaviors, while a proof-of-concept
+Large Language Model (LLM) agent implemented readable
+operational guidance bounded by strict read-only safety constraints. At the hardware level, the dual-core FreeRTOS ESP32
+edge prototype reliably executed continuous RMS metrology
+alongside a break-before-make relay dead-time sequence,
+validating the feasibility of the cyber-physical pipeline on an
+exploratory benchtop without observable AC cross-conduction.
+Future work will expand on this framework in several
+practical directions. First, to establish formal statistical bounds
+without parametric assumptions, we will investigate inductive
+
+Ministry of Power, Energy and Mineral Resources, Government of the
+People’s Republic of Bangladesh, Dhaka, Bangladesh, Tech. Rep., 2023.
+Available: http://www.bpdb.gov.bd/
+[5] Sustainable and Renewable Energy Development Authority, “Net
+Metering Guidelines-2018 (Amended 2019),” Power Division, Ministry
+of Power, Energy and Mineral Resources, Government of the
+People’s Republic of Bangladesh, Dhaka, Bangladesh, 2019. Available:
+http://www.sreda.gov.bd/
+[6] C. Brester, V. Kallio-Myers, A. V. Lindfors, M. Kolehmainen, and
+H. Niska, “Evaluating neural network models in site-specific solar
+PV forecasting using numerical weather prediction data and weather
+observations,” Renewable Energy, vol. 207, pp. 266–274, 2023.
+[7] H. G R, S. Sreedharan, and N. B. C, “Advanced short-term load
+forecasting for residential demand response: An XGBoost-ANN ensemble
+approach,” Electric Power Systems Research, vol. 242, p. 111476, 2025.
+[8] P. Aduama, A. S. Al-Sumaiti, V. K. Saini, and R. Kong, “Explainable
+optimized voting ensemble for photovoltaic power forecasting,” Energy
+and AI, vol. 24, p. 100690, 2026.
+[9] A. C. Real, G. P. Luz, J. Sousa, M. Brito, and S. Vieira, “Optimization
+of a photovoltaic-battery system using deep reinforcement learning and
+load forecasting,” Energy and AI, vol. 16, p. 100347, 2024.
+[10] C. Wang, J. Ji, and H. Yang, “Day-ahead schedule optimization of
+household appliances for demand flexibility: Case study on PV/T powered
+buildings,” Energy, vol. 289, p. 130042, 2024.
+[11] M. H. Nejati Amiri and F. Guéniat, “Explainable deep reinforcement
+learning for resilient and battery-aware microgrid control,” Energy
+Conversion and Management, vol. 353, p. 121215, 2026.
+[12] R. Machlev, L. Heistrene, M. Perl, K. Levy, J. Belikov, S. Mannor,
+and Y. Levron, “Explainable Artificial Intelligence (XAI) techniques
+for energy and power systems: Review, challenges and opportunities,”
+Energy and AI, vol. 9, p. 100169, 2022.
+[13] T. H. B. Huy, H. Truong Dinh, D. Ngoc Vo, and D. Kim, “Real-time
+energy scheduling for home energy management systems with an energy
+storage system and electric vehicle based on a supervised-learning-based
+strategy,” Energy Conversion and Management, vol. 292, p. 117340,
+2023.
+[14] Underwriters Laboratories, “UL 1008: Standard for Transfer Switch
+Equipment,” Underwriters Laboratories Standard for Safety, Northbrook,
+IL, 2014.
+[15] IEEE Standards Coordinating Committee 21, “IEEE Std 1547-2018:
+IEEE Standard for Interconnection and Interoperability of Distributed
+Energy Resources with Associated Electric Power Systems Interfaces,”
+IEEE Standards Association, 2018.
+
+16
+
+[16] L. Zhang and Z. Chen, “Opportunities of applying Large Language
+Models in building energy sector,” Renewable and Sustainable Energy
+Reviews, vol. 214, p. 115558, 2025.
+[17] Z. Rezaei, M. A. Amini, and Y. M. Banad, “From systematic evidence
+to agentic architectures: A systematic review and framework for large
+language model–driven smart grids,” Energy and AI, vol. 25, p. 100853,
+2026.
+[18] M. M. Sesay and A. Ngunyi, “Beyond point forecasting: Quantile CNNLSTM load forecasting with uncertainty-aware battery scheduling for
+residential energy management,” International Journal of Electrical
+Power & Energy Systems, vol. 181, p. 112076, 2026.
+[19] M. S. Javadi, A. E. Nezhad, M. Gough, M. Lotfi, A. Anvari-Moghaddam,
+P. H. Nardelli, S. Sahoo, and J. P. Catalão, “Conditional value-at-risk
+model for smart home energy management systems,” e-Prime – Advances
+in Electrical Engineering, Electronics and Energy, vol. 1, p. 100006,
+2021.
+[20] E. L. de Sousa, L. A. de Aquino Marques, I. da Silva Felix de Lima,
+A. J. V. Neto, E. N. Cunha, D. V. Conceição, and M. E. Kreutz, “ESP32S3-based single-phase smart meter with containerized IoT backend and
+residential consumption forecasting,” Annals of Telecommunications,
+2026.
+[21] B. Devanathan, A. Suyampulingam, P. Selvaraj, I. Karuppasamy, and
+T. Ilamparithi, “A Cloud-Integrated Virtual Framework for LSTM-Driven
+Solar Forecasting and Residential Energy Management,” IEEE Access,
+vol. 13, pp. 151 055–151 071, 2025.
+[22] M. S. Hossain and H. Mahmood, “Short-Term Photovoltaic Power
+Forecasting Using an LSTM Neural Network and Synthetic Weather
+Forecast,” IEEE Access, vol. 8, pp. 172 524–172 533, 2020.
+[23] N. Jannah, T. S. Gunawan, S. H. Yusoff, M. S. A. Hanifah, and S. N. M.
+Sapihie, “Recent Advances and Future Challenges of Solar Power
+Generation Forecasting,” IEEE Access, vol. 12, pp. 168 904–168 924,
+2024.
+[24] A. Irankhah, M. H. Yaghmaee, and S. Ershadi-Nasab, “Optimized shortterm load forecasting in residential buildings based on deep learning
+methods for different time horizons,” Journal of Building Engineering,
+vol. 84, p. 108505, 2024.
+[25] A. Forootani, M. Rastegar, and A. Sami, “Short-term individual residential
+load forecasting using an enhanced machine learning-based approach
+based on a feature engineering framework: A comparative study with
+deep learning methods,” Electric Power Systems Research, vol. 210, p.
+108119, 2022.
+[26] B. Devanathan, K. Jnana Varshitha, L. Pavan Kumar, S. A. Lakshmanan,
+and N. Krishna Prakash, “Explainable AI Framework Using XGBoost
+With SHAP and LIME for Multi-Scale Household Energy Forecasting,”
+IEEE Access, vol. 13, pp. 149 750–149 764, 2025.
+[27] X. Yuan, “Smart meter-driven home energy management using closedloop optimization: Real-time simulation with Typhoon hard-in-loop,”
+Journal of Building Engineering, vol. 112, p. 113767, 2025.
+[28] D. van der Meer, G. C. Wang, and J. Munkhammar, “An alternative
+optimal strategy for stochastic model predictive control of a residential
+battery energy management system with solar photovoltaic,” Applied
+Energy, vol. 283, p. 116289, 2021.
+[29] M. Ruas, A. Street, and C. Fernandes, “A multi-quantile regression time
+series model with interquantile lipschitz regularization for wind power
+probabilistic forecasting,” Electric Power Systems Research, vol. 209, p.
+107973, 2022.
+[30] A. Bracale, P. Caramia, P. De Falco, and T. Hong, “Multivariate
+Quantile Regression for Short-Term Probabilistic Load Forecasting,”
+IEEE Transactions on Power Systems, vol. 35, no. 1, pp. 628–638, 2020.
+[31] V. Suresh, B. S. Revathi, and J. M. Guerrero, “A non-parametric adaptive
+conformal inference based probabilistic hour-ahead solar PV power
+forecasting method,” Scientific Reports, vol. 16, no. 1, p. 11730, 2026.
+[32] B. Teixeira, L. Carvalhais, T. Pinto, and Z. Vale, “Explainable AI
+framework for reliable and transparent automated energy management
+in buildings,” Energy and Buildings, vol. 347, no. PA, p. 116246, 2025.
+[33] D. Rivkin, F. Hogan, A. Feriani, A. Konar, A. Sigal, X. Liu, and G. Dudek,
+“AIoT Smart Home via Autonomous LLM Agents,” IEEE Internet of
+Things Journal, vol. 12, no. 3, pp. 2458–2472, 2025.
+[34] C. van Zyl, X. Ye, and R. Naidoo, “Harnessing eXplainable artificial
+intelligence for feature selection in time series energy forecasting: A
+comparative analysis of Grad-CAM and SHAP,” Applied Energy, vol.
+353, p. 122079, 2024.
+[35] A. Bhandary, V. Dobariya, G. Yenduri, R. H. Jhaveri, S. Gochhait, and
+F. Benedetto, “Enhancing Household Energy Consumption Predictions
+Through Explainable AI Frameworks,” IEEE Access, vol. 12, pp. 36 764–
+36 777, 2024.
+
+[36] D. P. Pradhan, D. Tripathy, N. Singh, and D. Nayak, “IoT-Based Smart
+Energy Monitoring System with Using ESP32 and PZEM-004T,” in 2025
+2nd International Conference on Circuits, Power and Intelligent Systems
+(CCPIS). IEEE, 2025, pp. 1–5.
+[37] Y. Siregar and Y. R. P. Manurung, “Smart Energy Meter Design with
+Notifications and Over-Electric Energy Consumption Cut-off with ESP32
+MCU Node Using the Blynk IOT Application,” in 2023 7th International
+Conference on Electrical, Telecommunication and Computer Engineering
+(ELTICOM). IEEE, 2023, pp. 200–205.
+[38] P. Franco, J. M. Martinez, Y.-C. Kim, and M. A. Ahmed, “IoT Based
+Approach for Load Monitoring and Activity Recognition in Smart Homes,”
+IEEE Access, vol. 9, pp. 45 325–45 339, 2021.
+[39] B. Biswal, S. Deb, S. Datta, T. S. Ustun, and U. Cali, “Review on
+smart grid load forecasting for smart energy management using machine
+learning and deep learning techniques,” Energy Reports, vol. 12, pp.
+3654–3670, 2024.
+[40] R. El Makroum, S. Zwickl-Bernhard, and L. Kranzl, “Agentic AI home
+energy management system: A large language model framework for
+residential load scheduling,” Results in Engineering, vol. 29, p. 109857,
+2026.
+[41] D. Liu, X. Zhou, and Y. Li, “Lightweight large language models for
+intent recognition and action invocation in building energy management,”
+Journal of Building Engineering, vol. 125, p. 116170, 2026.
+[42] P. Zippenfenig, “Open-Meteo.com Weather API: Historical Weather and
+Solar Radiation API (ERA5 Land),” Open-Meteo Historical Archive,
+2026. Available: https://open-meteo.com/en/docs/historical-weather-api
+[43] J. A. Duffie and W. A. Beckman, Solar Engineering of Thermal Processes,
+4th ed. Hoboken, NJ: John Wiley & Sons, 2013.
+[44] G. Hébrail and A. Bérard, “Individual Household Electric Power
+Consumption Data Set,” UCI Machine Learning Repository, 2012.
+Available: https://archive.ics.uci.edu/dataset/235/individual+household+
+electric+power+consumption
+[45] F. Pedregosa, G. Varoquaux, A. Gramfort, V. Michel, B. Thirion, O. Grisel,
+M. Blondel, P. Prettenhofer, R. Weiss, V. Dubourg, J. Vanderplas,
+A. Passos, D. Cournapeau, M. Brucher, M. Perrot, and E. Duchesnay,
+“Scikit-learn: Machine Learning in Python,” Journal of Machine Learning
+Research, vol. 12, pp. 2825–2830, 2011.
+[46] T. Chen and C. Guestrin, “XGBoost: A Scalable Tree Boosting System,”
+in Proceedings of the 22nd ACM SIGKDD International Conference on
+Knowledge Discovery and Data Mining. ACM, 2016, pp. 785–794.
+[47] L. Breiman, “Random Forests,” Machine Learning, vol. 45, no. 1, pp.
+5–32, 2001.
+[48] H. Drucker, C. J. C. Burges, L. Kaufman, A. Smola, and V. Vapnik,
+“Support Vector Regression Machines,” in Advances in Neural Information
+Processing Systems (NeurIPS 1996), vol. 9. MIT Press, 1997, pp. 155–
+161.
+[49] L. S. Shapley, “A Value for n-Person Games,” in Contributions to the
+Theory of Games, Volume II, ser. Annals of Mathematics Studies, H. W.
+Kuhn and A. W. Tucker, Eds. Princeton, NJ: Princeton University Press,
+1953, vol. 28, pp. 307–317.
+[50] S. M. Lundberg and S.-I. Lee, “A Unified Approach to Interpreting Model
+Predictions,” in Advances in Neural Information Processing Systems
+(NeurIPS 2017), vol. 30, 2017, pp. 4765–4774.
+[51] S. M. Lundberg, G. Erion, H. Chen, A. DeGrave, J. M. Prutkin,
+B. Nair, R. Katz, J. Himmelfarb, N. Bansal, and S.-I. Lee, “From local
+explanations to global understanding with explainable AI for trees,”
+Nature Machine Intelligence, vol. 2, no. 1, pp. 56–67, 2020.
+[52] R. Barry, Mastering the FreeRTOS Real Time Kernel: A Practical Guide.
+Real Time Engineers Ltd., 2020.
+[53] International Electrotechnical Commission, “IEC 60038:2011: IEC
+Standard Voltages,” IEC International Standard, Geneva, Switzerland,
+2011.
+
+

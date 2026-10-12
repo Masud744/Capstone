@@ -1,0 +1,59 @@
+\chapter{Background Study}
+\label{Ch_Chapter2}
+%
+\label{ch:background} 
+\section{Existing Work}
+
+
+
+Table~\ref{tab:medplant_comparison} provides a comparative overview of recent studies on medicinal plant classification, focusing specifically on datasets collected from Bangladesh. The comparison emphasizes dataset size, species diversity, model architectures, and classification performance. This synthesis helps identify current limitations in dataset standardization and highlights the progress of deep learning-based approaches for Bangladeshi medicinal plant recognition.
+\begin{longtable}{|p{2.0cm}|p{2.3cm}|p{2.2cm}|p{2.6cm}|p{1.2cm}|p{2.8cm}|}
+\caption{Comparison of Recent Studies on Bangladeshi Medicinal Plant Classification}
+\label{tab:medplant_comparison} \\
+\hline
+\textbf{Study} & \textbf{Dataset} & \textbf{Size/Classes} & \textbf{Method} & \textbf{Acc.} & \textbf{Key Contribution} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Study} & \textbf{Dataset} & \textbf{Size/Classes} & \textbf{Method} & \textbf{Acc.} & \textbf{Key Contribution} \\
+\hline
+\endhead
+
+Dey et al.~\cite{dey2024assessing} & Mixed + BD plants & 5,878 / 30 & Multi-CNN (VGG, ResNet, DenseNet) & 99.64\% & Strong CNN benchmark \\
+\hline
+
+Bhoyan et al.~\cite{BHOYAN2025100533} & DS1 + BDMediLeaves & 7,029 / 20 & DenseNet121 + Attention + LIME & 99.50\% & Explainable attention CNN \\
+\hline
+
+Singh et al.~\cite{11325503} & BD leaf dataset (noisy) & 15,000 / -- & DenseNet-201 + GlobalMixPooling & 98\% & Robust noisy classification \\
+\hline
+
+Khandaker et al.~\cite{KHANDAKER2026101862} & BDHerbalPlants & 1,792 + aug / 8 & CNN + ViT + XAI & 99.5\% & Hybrid CNN–ViT + explainability \\
+\hline
+
+Rahman et al.~\cite{11171960} & Rare BD plants & Not specified & EfficientNetV2 + Attention + Grad-CAM & 99.80\% & Rare plant classification \\
+\hline
+
+Islam et al.~\cite{10.1007/978-3-032-15346-3_24} & BD medicinal plants & 2,285 / 11 & MediPlantNet CNN & 99.84\% & Lightweight high accuracy CNN \\
+\hline
+
+Sourov et al.~\cite{10441467} & BD plants & 5,000 / 10 & CNN + ANN Ensemble & 99\% & Ensemble voting improvement \\
+\hline
+
+Ferdous et al.~\cite{FERDOUS2025111945} & BD leaves & 10,858 (65k aug) / 13 & Dataset only & -- & Large-scale dataset creation \\
+\hline
+
+Borkatulla et al.~\cite{borkatulla2023bangladeshi} & BD medicinal plants & 5,000 / 10 & Dataset only & -- & Benchmark dataset \\
+\hline
+
+Habiba et al.~\cite{9036515} & BD plants & small / 8 & Transfer learning CNNs & 96\% & Early CNN baseline study \\
+\hline
+
+Bhuiyan et al.~\cite{10.1007/978-981-15-7394-1_35} & BD medicinal plants & small & CNN models (MobileNet etc.) & 84.58\% & Early CNN approach \\
+\hline
+
+Our Proposed Model ..... \\
+\hline
+
+\end{longtable}

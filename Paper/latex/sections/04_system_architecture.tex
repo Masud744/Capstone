@@ -1,0 +1,95 @@
+% =============================================================================
+% SECTION IV: METHODOLOGY
+% =============================================================================
+\section{Methodology}
+\label{sec:methodology}
+
+The Solar-Aware HEMS is structured as an end-to-end cyber-physical architecture designed to decouple high-speed edge metrology and physical transfer switching from cloud-hosted machine learning forecasting and advisory reasoning. Fig.~\ref{fig:system_architecture} illustrates the overall hardware-software system architecture and integration block diagram, detailing the physical electrical interconnects, embedded sensing and edge controller, cloud backend middleware, machine learning and explainable AI modules, persistent database, and user presentation interfaces.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.98\textwidth]{generated_diagrams/fig4_2_hardware_software_block_diagram.png}
+\caption{Overall system architecture and subsystem integration of the Solar-Aware HEMS.}
+\label{fig:system_architecture}
+\end{figure*}
+
+\subsection{Cyber-Physical System Architecture and Operational Flow}
+\label{sec:system_methodology}
+\label{sec:system_architecture}
+
+\textbf{Hardware-Software Subsystem Architecture:} As delineated in Fig.~\ref{fig:system_architecture}, the system coordinates physical energy management across seven functional subsystems:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textbf{Dual AC Power Sources and Transfer Switching:} Interfaces a modeled $2.115\text{ kWp}$ rooftop solar PV array and off-grid inverter with commercial utility grid mains ($230\text{ V AC}, 50\text{ Hz}$). Dual-bank electromechanical relays (\textit{Solar Relay} and \textit{Grid Relay}), individual circuit breakers, and a manual source selector govern routing to prevent cross-conduction.
+    \item \textbf{Sensors and Analog Metrology Stage:} Continuous sensing comprises a ZMPT101B transformer for AC mains voltage, an ACS712-20A Hall-effect transducer for circuit current metrology, and a DHT22 sensor for ambient temperature and humidity. Dedicated routing to ESP32 ADC1 pins prevents Wi-Fi DMA interference during sampling.
+    \item \textbf{Edge Microcontroller (ESP32):} Anchored by an ESP32 dual-core microcontroller running FreeRTOS. Core~1 is dedicated exclusively to high-speed analog sampling ($1.5\text{--}2.0\text{ kHz}$) and relay actuation, while Core~0 manages wireless networking, executing periodic HTTP telemetry pushes every $3000\text{ ms}$ and relay command polling every $1500\text{ ms}$.
+    \item \textbf{Prioritized Household Loads:} The relay matrix routes AC power to four representative domestic load circuits: Load~1 (Washing Machine, $1.20\text{ kW}$, shiftable), Load~2 (Water Booster Pump, $0.75\text{ kW}$, shiftable), Load~3 (Refrigerator, $0.15\text{ kW}$, continuous baseload), and Load~4 (Electric Rice Cooker, $0.70\text{ kW}$, shiftable).
+    \item \textbf{Cloud Backend Server (FastAPI):} An asynchronous FastAPI middleware layer serves RESTful endpoints for real-time edge telemetry ingestion, relay actuation command dispatch, and predictive inference orchestration.
+    \item \textbf{Machine Learning and Explainable AI (ML \& XAI) Modules:} Houses the predictive models (solar NWP and one-step-ahead load), condition-stratified uncertainty engine ($k\sigma$), safe surplus evaluation, double-precision TreeSHAP attribution, and a deterministic risk admission gate.
+    \item \textbf{Database and User Presentation Layer:} A cloud-hosted Supabase PostgreSQL database maintains persistent time-series telemetry packets and energy-accounting records. The user interacts through a responsive React/Vite dashboard displaying real-time metrology, 24-hour lookahead curves, and manual override switches, complemented by SolarMate AI---a strictly read-only conversational assistant with zero relay actuation authority.
+\end{enumerate}
+
+\textbf{Cross-Cutting Safety and Interlock Architecture:} To mitigate short-circuit and backfeed risks during asynchronous transfers between utility mains and rooftop solar inverter, the platform enforces single-authority control (the SolarMate assistant operates in a strictly sandboxed, read-only advisory capacity with zero relay execution permissions) and a software-enforced $300\text{ ms}$ Break-Before-Make (BBM) blocking dead-time on Core~1 prior to contact closure (serving as an exploratory software safeguard rather than a certified mechanical ATS).
+
+\textbf{Physical Rooftop Solar PV Generation Modeling:} To evaluate solar generation under realistic residential geometry, we model a domestic rooftop solar installation representative of urban residential rooftops in Kaliakair, Bangladesh. Hourly meteorological variables are sourced from the ERA5-Land reanalysis archive via Open-Meteo~\cite{dataset_openmeteo_era5_solar}. The physical PV array comprises five series-parallel monocrystalline modules ($N_{\text{panels}} = 5$, per-panel rated $P_{\text{rated, panel}} = 423\text{ Wp}$, total peak capacity $P_{\text{peak}} = 2.115\text{ kWp}$, per-panel area $A_{\text{panel}} = 2.42\text{ m}^2$, total area $A_{\text{total}} = 12.10\text{ m}^2$, nominal cell conversion efficiency $\eta_{\text{cell}} = 19.0\%$, and system performance ratio $\mathrm{PR} = 0.92$ capturing inverter losses and wiring impedance).
+
+Given Global Tilted Irradiance ($\text{GTI}(t)$, in $\text{W/m}^2$) incident on the panel surface at hour $t$, the theoretical active AC electrical power generated by the array ($P_{\text{PV}}(t)$, in kilowatts) is governed by the physical photovoltaic conversion equation~\cite{duffie2013solar}:
+\begin{equation}
+\begin{aligned}
+P_{\text{PV}}(t) &= \text{GTI}(t) \times A_{\text{total}} \times \eta_{\text{cell}} \times \mathrm{PR} \times 10^{-3} \\
+&= \text{GTI}(t) \times 0.00211508
+\end{aligned}
+\label{eq:solar_target_equation}
+\end{equation}
+where constant scaling factor $C_{\text{PV}} = 12.10\text{ m}^2 \times 0.190 \times 0.92 \times 10^{-3} = 0.00211508\text{ kW}/(\text{W/m}^2)$.
+
+\textbf{Strict Quarantine of Global Tilted Irradiance:} Because $P_{\text{PV}}(t)$ is derived directly from $\text{GTI}(t)$ via (\ref{eq:solar_target_equation}), admitting contemporaneous irradiance into the feature space allows regressors to trivially learn the physical scaling factor $C_{\text{PV}} \approx 0.002115$, incurring severe target leakage. To enforce absolute methodological validity, $\text{GTI}(t)$ and all derived direct irradiance variables are strictly quarantined. The predictive model is restricted to non-circular meteorological and astronomical variables:
+\begin{equation}
+\begin{aligned}
+\mathbf{x}_{\text{solar}}(t) = [ & c(t), T(t), \text{RH}(t), v_{\text{wind}}(t), \\
+& h_t, m_t, \text{DoY}_t ]^T \in \mathbb{R}^7
+\end{aligned}
+\label{eq:solar_feature_vector}
+\end{equation}
+where $c(t) \in [0, 100\%]$ is total cloud cover, $T(t)$ is ambient temperature at 2~meters ($^\circ\text{C}$), $\text{RH}(t)$ is relative humidity ($\%$), $v_{\text{wind}}(t)$ is wind speed ($10\text{ m}$, $\text{km/h}$), $h_t \in [0, 23]$ is hour of the day, $m_t \in [1, 12]$ is month of the year, and $\text{DoY}_t \in [1, 366]$ is day of the year.
+
+\textbf{Household Electrical Load Feature Engineering and Temporal Non-Anticipative Filtering:} Household electrical load exhibits multi-scale temporal periodicity combined with abrupt occupant-driven spikes. To forecast active load without leaking contemporaneous metrology, we formulate an authoritative 16-dimensional non-circular feature vector $\mathbf{x}_{\text{load}}(t) \in \mathbb{R}^{16}$.
+
+\textbf{Purging Contemporaneous Metrology and Lookahead Contamination:} In the UCI Individual Household Electric Power Consumption benchmark dataset~\cite{dataset_uci_household_load}, each observation contains instantaneous physical metrology: terminal active power ($P_t$), reactive power ($Q_t$), RMS voltage ($V_t$), total current intensity ($I_t$), and appliance sub-meterings ($\text{Sub}_i$). Admitting contemporaneous $V_t, I_t$, or sub-meterings allows models to exploit physical relations ($P \approx V \cdot I \cdot \cos\theta$) or active appliance status, yielding trivial $R^2 > 0.99$. Furthermore, unshifted rolling windows over $[t-W+1, t]$ incorporate contemporaneous demand $P_t$, leaking target information. To prevent lookahead target leakage, all contemporaneous physical measurements ($V_t, I_t, \text{Sub}_i$) are purged, and historical rolling window statistics are evaluated with a strict one-step lag ($k \ge 1$) over trailing intervals of length $W$:
+\begin{equation}
+\begin{aligned}
+\mu_W(t) &= \frac{1}{W}\sum_{k=1}^W P(t-k), \\
+\sigma_W(t) &= \sqrt{\frac{1}{W}\sum_{k=1}^W \bigl(P(t-k) - \mu_W(t)\bigr)^2}
+\end{aligned}
+\label{eq:rolling_statistics}
+\end{equation}
+enforcing zero lookahead leakage in the defined feature-construction procedure.
+
+\textbf{Authoritative Load Feature Vector:} The resulting non-circular feature vector is formulated as:
+\begin{equation}
+\mathbf{x}_{\text{load}}(t) = \begin{bmatrix}
+\mathbf{x}_{\text{autoreg}}(t) \\
+\mathbf{x}_{\text{rolling}}(t) \\
+\mathbf{x}_{\text{calendar}}(t) \\
+T_{2\text{m}}(t)
+\end{bmatrix} \in \mathbb{R}^{16}
+\label{eq:load_feature_vector}
+\end{equation}
+spanning 16 non-leaky variables structured into four distinct groups:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textbf{Autoregressive Lags (7 features):} $\mathbf{x}_{\text{autoreg}}(t) = [P_{t-1}, P_{t-2}, P_{t-3}, P_{t-12}, P_{t-24}, P_{t-48}, P_{t-168}]^T$, capturing immediate momentum ($t-1 \dots t-3$), intra-day diurnal baselines ($t-12 \dots t-48$), and weekly seasonal repetition ($t-168$).
+    \item \textbf{Shifted Rolling Window Statistics (4 features):} $\mathbf{x}_{\text{rolling}}(t) = [\mu_{3\text{h}}(t), \mu_{24\text{h}}(t), \sigma_{24\text{h}}(t), \mu_{168\text{h}}(t)]^T$, capturing short-term volatility, daily mean power, daily variance, and weekly average consumption.
+    \item \textbf{Cyclical Calendar Indicators (4 features):} $\mathbf{x}_{\text{calendar}}(t) = [h_t, \text{DoW}_t, m_t, \mathbb{I}_{\text{weekend}}(t)]^T$, where $\text{DoW}_t \in [0, 6]$ is day of the week, and $\mathbb{I}_{\text{weekend}}(t) \in \{0, 1\}$ is a binary indicator distinguishing weekends from weekdays.
+    \item \textbf{Exogenous Ambient Temperature (1 feature):} $T_{2\text{m}}(t)$ ($^\circ\text{C}$), sourced from NASA POWER reanalysis to capture thermodynamic space and water heating demand. While free of target electrical leakage (containing no voltage, current, or power variables), $T_{2\text{m}}(t)$ serves as a historical exogenous reanalysis variable in this retrospective benchmark; prospective live deployment would require a weather forecast available at prediction time.
+\end{enumerate}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{generated_diagrams/HEMS.drawio.png}
+\caption{End-to-end operational flowchart across the three cyber-physical execution zones.}
+\label{fig:operational_flowchart}
+\end{figure*}
+
+\textbf{End-to-End Operational Lifecycle:} Fig.~\ref{fig:operational_flowchart} details the operational lifecycle across three functional execution zones: \textbf{Zone~1 (Embedded Edge)} handles boot-time SmartProv provisioning, dual-core FreeRTOS task scheduling, continuous $200\text{ ms}$ discrete RMS sampling on Core~1, and BBM relay actuation. \textbf{Zone~2 (Cloud Predictive Engine)} ingests telemetry into Supabase PostgreSQL, executes 24-hour non-circular forecasts, evaluates exact TreeSHAP attributions, and stratifies residual variances. \textbf{Zone~3 (Deterministic Risk Gate)} enforces instantaneous surplus gating, evaluates multi-hour lookahead feasibility, and persists verified state decisions.
+

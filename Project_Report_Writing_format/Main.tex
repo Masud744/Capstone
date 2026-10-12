@@ -1,0 +1,260 @@
+\documentclass[a4paper,11pt, oneside]{phdthesis}
+%
+% for customizing the page size
+\usepackage[vcentering,dvips]{geometry}
+\geometry{papersize={190mm,260mm},left = 20mm, right=15mm, top=15mm, bottom=15mm}
+%
+\usepackage{ragged2e}
+\usepackage{enumitem} 
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{float}
+%using fancy header for customizing the page header
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancypagestyle{plain}{
+   \fancyhf{} % empty header and footer
+   \renewcommand{\headrulewidth}{0pt} % ho header line
+   \renewcommand{\footrulewidth}{0pt}% not footer line
+   \fancyfoot[C]{\thepage}% like fancy style
+}
+\usepackage[multiple]{footmisc}
+
+\usepackage{amsthm,amsmath}
+\usepackage{amssymb}
+\usepackage{bbding} % checkmark symbol
+\usepackage{pdflscape}
+%\usepackage{rotating}
+%\RequirePackage{natbib}
+%\RequirePackage[authoryear]{natbib}% uncomment this for author-year bibliography
+%\RequirePackage{hyperref}
+\usepackage[utf8]{inputenc} %unicode support
+\usepackage{lipsum}
+\usepackage{ragged2e}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+%\usepackage{algorithm,algpseudocode}
+\usepackage[T1]{fontenc}
+\usepackage{array}
+\usepackage{parskip}
+%\usepackage{subfig}
+\usepackage{subfigure}
+%\usepackage{refstyle}
+%\usepackage{sectsty}
+%\includegraphics[]{}
+%\usepackage{graphicx}
+%\usepackage[labelfont=bf,compatibility=false, justification=raggedright]{caption}
+\usepackage{hyperref} 
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
+\usepackage{caption}
+\usepackage{longtable}
+%\usepackage{subcaption}
+\usepackage{textcomp}
+\usepackage{footnote}
+\usepackage{tablefootnote}
+\usepackage{comment}
+\usepackage[normalem]{ulem}
+\usepackage{authblk}
+
+%
+\renewcommand{\chaptermark}[1]{\markboth{\MakeUppercase{#1}}{}}
+\renewcommand{\sectionmark}[1]{\markright{\MakeUppercase{#1}}{}}
+\renewcommand{\headrulewidth}{3.0pt}
+%
+\mainmatter{}
+\fancyhead[RE,LO]{{\footnotesize\rightmark} }
+\renewcommand{\headrulewidth}{0.5pt}
+%
+\setlength{\headsep}{20pt}
+%\setlength{\parskip}{.6cm}
+\renewcommand{\baselinestretch}{1.5}
+%
+\usepackage{longtable}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{latexsym}
+\usepackage[tight,footnotesize]{subfigure}
+\usepackage{fancyhdr}                    % Fancy Header and Footer 
+
+\usepackage{lastpage}
+\usepackage{fancyhdr}
+\fancyfoot[C]{\thepage\ }
+% Uncomment to remove the header rule
+% \renewcommand{\headrulewidth}{0pt} 
+\pagestyle{fancy}
+\usepackage{algorithmic}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+
+\usepackage{multirow}
+\usepackage{longtable} 
+\usepackage{comment}
+%\usepackage{algorithmic}
+\usepackage{multirow}
+\SetKwInput{KwInput}{Input}                % Set the Input
+\SetKwInput{KwOutput}{Output}
+%\usepackage{algorithm}
+\usepackage{tipa}
+%\usepackage[ruled,lined,commentsnumbered]{algorithm2e}
+\usepackage{csquotes}
+\usepackage[utf8]{inputenc}
+%\usepackage{setspace}
+%\usepackage{txfonts}
+%\usepackage{algorithmicx}
+%\usepackage{algpseudocode}
+\usepackage{cite}
+\DeclareGraphicsExtensions{.eps}
+\usepackage[fleqn]{amsmath}
+%\DeclareMathOperator*{\argmax}{arg\,max}
+%\usepackage{amssymb}
+%\usepackage{titletoc}
+%\usepackage[table]{xcolor}
+%\usepackage{amsfonts,amssymb, txfonts, dsfont}
+%\usepackage{amsmath,amsthm,txfonts}
+%changing the font
+%\usepackage{mathptmx}
+%\usepackage{pslatex}
+%\usepackage{palatino}
+%\newtheorem{definition}{Definition}
+%\newtheorem{mypro}{Property}
+%\newtheorem{proposition}{Proposition}
+%\newtheorem{proof}{Proof}
+%\newtheorem{corollary}{Corollary}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+%
+% following commands add the word chapter in table of contents
+\makeatletter 
+\newcommand*\stdl@chapter{} 
+\let\stdl@chapter\l@chapter 
+\newcommand*\realchapter{% 
+  \renewcommand*\l@chapter[2]{% 
+    \stdl@chapter{\chaptername\space##1}{##2}}} 
+\newcommand*\fakechapter{\let\l@chapter\stdl@chapter} 
+\makeatother 
+\newcommand*\switchchapter[1]{\addtocontents{toc}{\expandafter\protect\csname #1chapter\endcsname}}
+%
+\newenvironment{xlist}[1]{%
+\begin{list}{}{%
+    \settowidth{\labelwidth}{#1}
+    \setlength{\labelsep}{0.5cm}
+    \setlength{\leftmargin}{\labelwidth}
+    \addtolength{\leftmargin}{\labelsep}
+    \setlength{\rightmargin}{0pt}
+    \setlength{\parsep}{0.5ex plus0.2ex minus0.1ex}
+    \setlength{\itemsep}{0ex plus0.2ex}
+    }
+  }
+{\end{list}}
+%
+\definecolor{MyBlack}{cmyk}{1,1,1,1}
+\color{MyBlack}
+%\color{black}
+%
+
+%%===================Document Starts here========================================
+\begin{document}
+
+\include{titlePages/Cover1}
+\include{titlePages/Cover2}
+\include{titlePages/InnerCover}
+\include{titlePages/TitlePage}
+\include{titlePages/approval}
+\include{titlePages/Dedication}
+\include{titlePages/Publications}
+
+\frontmatter{}
+
+\include{titlePages/Abstract}
+\include{titlePages/Acknowledgment}
+%
+%: ----------------------- contents ------------------------
+%
+\setcounter{secnumdepth}{3} % organisational level that receives a numbers
+\setcounter{tocdepth}{3}    % print table of contents for level 3
+\switchchapter{fake} 
+\renewcommand\contentsname{Table of Contents}
+%\addcontentsline{toc}{chapter}{Table of Contents} 
+\tableofcontents            % print the table of contents
+\cleardoublepage
+% levels are: 0 - chapter, 1 - section, 2 - subsection, 3 - subsection
+%
+%: ----------------------- list of figures ------------------------
+\switchchapter{fake} 
+%\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures	% print list of figures
+\cleardoublepage
+%
+%: ----------------------- list of tables ------------------------
+\switchchapter{fake} 
+%\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables  % print list of tables
+\switchchapter{real}
+\newpage
+%
+%: ----------------------- list of algorithms ------------------------
+\switchchapter{fake} 
+%\addcontentsline{toc}{chapter}{List of Algorithms}
+% \listofalgorithms
+\switchchapter{real}
+\newpage
+%
+\mainmatter{}
+\fancyhead[RE,LO]{{\thesection}\hspace{0.5em} {\footnotesize\rightmark} }
+\renewcommand{\headrulewidth}{0.5pt}
+%
+% start the arabic page numbering
+\pagenumbering{arabic} \setcounter{page}{1} 
+%
+% now switch to real chapters
+%
+
+\include{chapters/Chapter1}
+\include{chapters/Chapter2}
+\include{chapters/Chapter3}
+\include{chapters/Chapter4}
+\include{chapters/Chapter5}
+\include{chapters/Chapter6}
+\include{chapters/Chapter7}
+\include{chapters/Chapter8}
+%\include{chapters/Ch-Conclusions}
+\appendix
+%\chapter{Appendix }
+
+
+
+
+
+%
+\fancyhead[RE,LO]{{\footnotesize\rightmark} }
+
+
+\renewcommand{\headrulewidth}{0.5pt}
+%
+\bibliographystyle{IEEEtran}
+\switchchapter{fake} 
+\addcontentsline{toc}{chapter}{Bibliography}
+\bibliography{BibTex}								%%reference.bib file contains all the references
+%\bibliography{BibTex}
+%
+\fancyhead[RE,LO]{{\footnotesize\rightmark} }
+\renewcommand{\headrulewidth}{0.5pt}
+%
+\appendix 
+\titlecontents{chapter}[6pc] 
+  {\bfseries} 
+  {\contentslabel[\appendixname\ \thecontentslabel]{6pc}} 
+  {}{\hfill\contentspage} 
+  
+  \include{chapters/Appendix/appendix1}
+  \include{chapters/Appendix/appendix2}
+  \include{chapters/Appendix/appendix3}
+
+%\input{./Appendix/appendix1}
+%\input{./Appendix/appendix2}
+
+\end{document}
+%

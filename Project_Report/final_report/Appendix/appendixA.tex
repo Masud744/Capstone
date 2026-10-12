@@ -1,0 +1,54 @@
+\chapter{Mathematical Formulations and Physical Derivations}
+\label{app:mathematics}
+
+\section{Solar Photovoltaic Physical Generation Model}
+\label{sec:app_solar_model}
+
+The physical AC active power generation $P_{\text{solar}}(t)$ (in kW) produced by the residential rooftop photovoltaic installation is parameterized as:
+\begin{equation}
+P_{\text{solar}}(t) = \frac{\text{GTI}(t) \times A_{\text{panel}} \times \eta_{\text{panel}} \times PR \times N_{\text{panels}}}{1000}
+\end{equation}
+where $\text{GTI}(t)$ is Global Tilted Irradiance ($\text{W/m}^2$, $23.5^\circ$ tilt, South), $A_{\text{panel}} = 2.42\text{ m}^2$, $\eta_{\text{panel}} = 0.19$ ($19.0\%$), $PR = 0.92$ ($92.0\%$), and $N_{\text{panels}} = 5$. Under STC ($1000\text{ W/m}^2$), nominal peak generation is $P_{\text{peak}} = 2.115\text{ kWp}$.
+
+\section{Discrete RMS Electrical Metrology Formulations}
+\label{sec:app_metrology_formulations}
+
+For a discrete sampling window containing $M$ samples across $N_{\text{cycles}} = 10$ full cycles of a $50\text{ Hz}$ AC line ($200\text{ ms}$ at $f_s \approx 1.5\text{--}2.0\text{ kHz}$):
+\begin{align}
+V_{\text{RMS}} &= K_V \sqrt{\frac{1}{M}\sum_{m=1}^M \left(\text{ADC}_V[m] - V_{\text{zero}}\right)^2}, \quad
+I_{\text{RMS}} = \frac{V_{\text{ref}}}{4096 S_{\text{sensor}} K_{\text{div}}} \sqrt{\frac{1}{M}\sum_{m=1}^M \left(\text{ADC}_I[m] - I_{\text{zero}}\right)^2} \\
+P_{\text{active}} &= \frac{1}{M}\sum_{m=1}^M K_V (\text{ADC}_V[m] - V_{\text{zero}}) \, K_I (\text{ADC}_I[m] - I_{\text{zero}}) \\
+\text{PF} &= \frac{P_{\text{active}}}{V_{\text{RMS}} I_{\text{RMS}}} = \cos\phi
+\end{align}
+where $\text{ADC}_V[m]$ is the 12-bit ZMPT101B reading, $V_{\text{zero}} = 2539.65$, $K_V = 0.619060\text{ V/count}$, $\text{ADC}_I[m]$ is the ACS712-20A reading on GPIO~34, $I_{\text{zero}} = 2537.18$, $V_{\text{ref}} = 3.300\text{ V}$, $S_{\text{sensor}} = 0.100\text{ V/A}$, and $K_{\text{div}} = 0.600$.
+
+\section{TreeSHAP Game-Theoretic Additive Formulation}
+\label{sec:app_shap_formulation}
+
+For a supervised model $f(\mathbf{x})$ on feature vector $\mathbf{x} = (x_1, \dots, x_M)$, exact Shapley attribution $\phi_i(x)$ is defined as:
+\begin{equation}
+\phi_i(x) = \sum_{S \subseteq F \setminus \{i\}} \frac{|S|!(|F| - |S| - 1)!}{|F|!} \left[ f_x(S \cup \{i\}) - f_x(S) \right]
+\end{equation}
+The efficiency axiom guarantees exact additivity: $f(x) = \phi_0 + \sum_{i=1}^M \phi_i(x)$, where $\phi_0 = \mathbb{E}[f(X)]$.
+
+\section{Statistical Uncertainty Quantification and Safe Surplus}
+\label{sec:app_uncertainty_surplus}
+
+Given point forecasts $\hat{P}_{\text{solar}}(t)$ and $\hat{P}_{\text{load}}(t)$, bucketed errors $\sigma_{\text{solar}}(t)$ and $\sigma_{\text{load}}(t)$, and multiplier $k$:
+\begin{align}
+P_{\text{solar, safe}}(t) &= \max\left(0, \, \hat{P}_{\text{solar}}(t) - k \cdot \sigma_{\text{solar}}(t)\right), \quad P_{\text{load, cons}}(t) = \hat{P}_{\text{load}}(t) + k \cdot \sigma_{\text{load}}(t) \\
+S_{\text{safe}}(t) &= P_{\text{solar, safe}}(t) - P_{\text{load, cons}}(t) \\
+S_{\text{window}}(t, n_{\text{hours}}) &= \min_{\tau \in [t, \; t+n_{\text{hours}}-1]} S_{\text{safe}}(\tau) \ge P_{\text{device}}
+\end{align}
+Instantaneous admission requires $S_{\text{safe}}(t) \ge P_{\text{device}}$, and multi-hour scheduling cycles evaluate $n_{\text{hours}} = \max(1, \lceil D \rceil)$.
+
+\section{Economic Self-Consumption and Savings Integration}
+\label{sec:app_economic_integration}
+
+Continuous energy quantities over $[t_0, t_1]$ are evaluated via trapezoidal numerical integration:
+\begin{equation}
+E = \int_{t_0}^{t_1} P(t)\,dt \approx \sum_{j=1}^{N_t - 1} \frac{P(t_j) + P(t_{j+1})}{2} \Delta t_j, \quad \text{Savings (BDT)} = \min(E_{\text{load}}, E_{\text{solar}}) \times \text{Tk }7.50
+\end{equation}
+
+
+

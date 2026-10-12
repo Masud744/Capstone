@@ -1,0 +1,828 @@
+@article{baky2017development,
+  author       = {Hil Baky, Md. Abdullah and Rahman, Md. Mustafizur and Islam, A.K.M. Sadrul},
+  title        = {{Development of renewable energy sector in Bangladesh: Current status and future potentials}},
+  journal      = {{Renewable and Sustainable Energy Reviews}},
+  year         = {2017},
+  volume       = {73},
+  pages        = {1184-1197},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.rser.2017.02.047}
+}
+
+@techreport{bpdb_annual_report_2023,
+  author       = {{Bangladesh Power Development Board}},
+  title        = {{Annual Report 2022--2023}},
+  institution  = {{Ministry of Power, Energy and Mineral Resources, Government of the People's Republic of Bangladesh}},
+  year         = {2023},
+  address      = {Dhaka, Bangladesh},
+  url          = {http://www.bpdb.gov.bd/}
+}
+
+@misc{dataset_openmeteo_era5_solar,
+  author       = {Zippenfenig, Patrick},
+  title        = {{Open-Meteo.com Weather API: Historical Weather and Solar Radiation API (ERA5 Land)}},
+  year         = {2026},
+  howpublished = {Open-Meteo Historical Archive},
+  doi          = {10.5281/zenodo.7970649},
+  url          = {https://open-meteo.com/en/docs/historical-weather-api}
+}
+
+@misc{dataset_uci_household_load,
+  author       = {H{\'e}brail, Georges and B{\'e}rard, Alice},
+  title        = {{Individual Household Electric Power Consumption Data Set}},
+  year         = {2012},
+  howpublished = {UCI Machine Learning Repository},
+  doi          = {10.24432/C58K5F},
+  url          = {https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption}
+}
+
+@article{halder2015energy,
+  author       = {Halder, P.K. and Paul, N. and Joardder, M.U.H. and Sarker, M.},
+  title        = {{Energy scarcity and potential of renewable energy in Bangladesh}},
+  journal      = {{Renewable and Sustainable Energy Reviews}},
+  year         = {2015},
+  volume       = {51},
+  pages        = {1636-1649},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.rser.2015.07.069}
+}
+
+@article{mondal2010future,
+  author       = {Mondal, Md. Alam Hossain and Boie, Wulf and Denich, Manfred},
+  title        = {{Future demand scenarios of Bangladesh power sector}},
+  journal      = {{Energy Policy}},
+  year         = {2010},
+  volume       = {38},
+  number       = {11},
+  pages        = {7416-7426},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.enpol.2010.08.017}
+}
+
+@article{p01_nejati2026explainable,
+  author       = {Nejati Amiri, Mohammad Hossein and Gu{\'e}niat, Florimond},
+  title        = {{Explainable deep reinforcement learning for resilient and battery-aware microgrid control}},
+  journal      = {{Energy Conversion and Management}},
+  year         = {2026},
+  volume       = {353},
+  pages        = {121215},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.enconman.2026.121215}
+}
+
+@article{p02_devanathan2025cloudintegrated,
+  author       = {Devanathan, B. and Suyampulingam, A. and Selvaraj, P. and Karuppasamy, Ilango and Ilamparithi, T.},
+  title        = {{A Cloud-Integrated Virtual Framework for LSTM-Driven Solar Forecasting and Residential Energy Management}},
+  journal      = {{IEEE Access}},
+  year         = {2025},
+  volume       = {13},
+  pages        = {151055-151071},
+  publisher    = {{Institute of Electrical and Electronics Engineers (IEEE)}},
+  doi          = {10.1109/access.2025.3601722}
+}
+
+@article{p03_yuan2025smart,
+  author       = {Yuan, Xiaoxi},
+  title        = {{Smart meter-driven home energy management using closed-loop optimization: Real-time simulation with Typhoon hard-in-loop}},
+  journal      = {{Journal of Building Engineering}},
+  year         = {2025},
+  volume       = {112},
+  pages        = {113767},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.jobe.2025.113767}
+}
+
+@article{p04_real2024optimization,
+  author       = {Real, Ant{\'o}nio Corte and Luz, G. Pontes and Sousa, J.M.C. and Brito, M.C. and Vieira, S.M.},
+  title        = {{Optimization of a photovoltaic-battery system using deep reinforcement learning and load forecasting}},
+  journal      = {{Energy and AI}},
+  year         = {2024},
+  volume       = {16},
+  pages        = {100347},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.egyai.2024.100347}
+}
+
+@article{p05_zhang2024preoptimizationassisted,
+  author       = {Zhang, Yahui and Wang, Zimeng and Tian, Yang and Wang, Zhong and Kang, Mingxin and Xie, Fangxi and Wen, Guilin},
+  title        = {{Pre-optimization-assisted deep reinforcement learning-based energy management strategy for a series--parallel hybrid electric truck}},
+  journal      = {{Energy}},
+  year         = {2024},
+  volume       = {302},
+  pages        = {131628},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.energy.2024.131628}
+}
+
+@article{p06_wang2024dayahead,
+  author       = {Wang, Chuyao and Ji, Jie and Yang, Hongxing},
+  title        = {{Day-ahead schedule optimization of household appliances for demand flexibility: Case study on PV/T powered buildings}},
+  journal      = {{Energy}},
+  year         = {2024},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.energy.2023.130042},
+  volume       = {289},
+  pages        = {130042}
+}
+
+@article{p07_nakp2023renewable,
+  author       = {Nak{\i}p, Mert and {\c{C}}opur, Onur and Biyik, Emrah and G{\"u}zeli{\c{s}}, C{\"u}neyt},
+  title        = {{Renewable energy management in smart home environment via forecast embedded scheduling based on Recurrent Trend Predictive Neural Network}},
+  journal      = {{Applied Energy}},
+  year         = {2023},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.apenergy.2023.121014},
+  volume       = {340},
+  pages        = {121014}
+}
+
+@article{p08_huy2023realtime,
+  author       = {Huy, Truong Hoang Bao and Truong Dinh, Huy and Ngoc Vo, Dieu and Kim, Daehee},
+  title        = {{Real-time energy scheduling for home energy management systems with an energy storage system and electric vehicle based on a supervised-learning-based strategy}},
+  journal      = {{Energy Conversion and Management}},
+  year         = {2023},
+  volume       = {292},
+  pages        = {117340},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.enconman.2023.117340}
+}
+
+@article{p09_langer2022reinforcement,
+  author       = {Langer, Lissy and Volling, Thomas},
+  title        = {{A reinforcement learning approach to home energy management for modulating heat pumps and photovoltaic systems}},
+  journal      = {{Applied Energy}},
+  year         = {2022},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.apenergy.2022.120020},
+  volume       = {327},
+  pages        = {120020}
+}
+
+@article{p10_liu2022home,
+  author       = {Liu, Yinyan and Ma, Jin and Xing, Xinjie and Liu, Xinglu and Wang, Wei},
+  title        = {{A home energy management system incorporating data-driven uncertainty-aware user preference}},
+  journal      = {{Applied Energy}},
+  year         = {2022},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.apenergy.2022.119911},
+  volume       = {326},
+  pages        = {119911}
+}
+
+@article{p11_dinh2022supervisedlearningbased,
+  author       = {Dinh, Huy Truong and Lee, Kyu-haeng and Kim, Daehee},
+  title        = {{Supervised-learning-based hour-ahead demand response for a behavior-based home energy management system approximating MILP optimization}},
+  journal      = {{Applied Energy}},
+  year         = {2022},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.apenergy.2022.119382},
+  volume       = {321},
+  pages        = {119382}
+}
+
+@article{p12_zhou2026improved,
+  author       = {Zhou, Luming and Zhao, Yunlong and Wu, Kai},
+  title        = {{Improved secondary decomposition and deep error correction for photovoltaic power forecasting}},
+  journal      = {{Solar Energy}},
+  year         = {2026},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.solener.2026.114786},
+  volume       = {315},
+  pages        = {114786}
+}
+
+@article{p13_lakshmaiya2026adaptive,
+  author       = {Lakshmaiya, Natrayan},
+  title        = {{Adaptive metaheuristic stacked deep learning for high-fidelity photovoltaic power forecasting}},
+  journal      = {{Solar Energy}},
+  year         = {2026},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.solener.2026.114978},
+  volume       = {317},
+  pages        = {114978}
+}
+
+@article{p14_verdone2025review,
+  author       = {Verdone, Alessio and Panella, Massimo and De Santis, Enrico and Rizzi, Antonello},
+  title        = {{A review of solar and wind energy forecasting: From single-site to multi-site paradigm}},
+  journal      = {{Applied Energy}},
+  year         = {2025},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.apenergy.2025.126016},
+  volume       = {392},
+  pages        = {126016}
+}
+
+@article{p15_perera2024dayahead,
+  author       = {Perera, Maneesha and De Hoog, Julian and Bandara, Kasun and Senanayake, Damith and Halgamuge, Saman},
+  title        = {{Day-ahead regional solar power forecasting with hierarchical temporal convolutional neural networks using historical power generation and weather data}},
+  journal      = {{Applied Energy}},
+  year         = {2024},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.apenergy.2024.122971},
+  volume       = {361},
+  pages        = {122971}
+}
+
+@article{p16_jannah2024recent,
+  author       = {Jannah, Nurul and Gunawan, Teddy Surya and Yusoff, Siti Hajar and Hanifah, Mohd Shahrin Abu and Sapihie, Siti Nadiah Mohd},
+  title        = {{Recent Advances and Future Challenges of Solar Power Generation Forecasting}},
+  journal      = {{IEEE Access}},
+  year         = {2024},
+  publisher    = {{Institute of Electrical and Electronics Engineers (IEEE)}},
+  doi          = {10.1109/access.2024.3496120},
+  volume       = {12},
+  pages        = {168904-168924}
+}
+
+@article{p17_liu2023innovative,
+  author       = {Liu, Yunfei and Liu, Yan and Cai, Hanhu and Zhang, Junran},
+  title        = {{An innovative short-term multihorizon photovoltaic power output forecasting method based on variational mode decomposition and a capsule convolutional neural network}},
+  journal      = {{Applied Energy}},
+  year         = {2023},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.apenergy.2023.121139},
+  volume       = {343},
+  pages        = {121139}
+}
+
+@article{p18_brester2023evaluating,
+  author       = {Brester, Christina and Kallio-Myers, Viivi and Lindfors, Anders V. and Kolehmainen, Mikko and Niska, Harri},
+  title        = {{Evaluating neural network models in site-specific solar PV forecasting using numerical weather prediction data and weather observations}},
+  journal      = {{Renewable Energy}},
+  year         = {2023},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.renene.2023.02.130},
+  volume       = {207},
+  pages        = {266-274}
+}
+
+@article{p19_hossain2020shortterm,
+  author       = {Hossain, Mohammad Safayet and Mahmood, Hisham},
+  title        = {{Short-Term Photovoltaic Power Forecasting Using an LSTM Neural Network and Synthetic Weather Forecast}},
+  journal      = {{IEEE Access}},
+  year         = {2020},
+  volume       = {8},
+  pages        = {172524-172533},
+  publisher    = {{Institute of Electrical and Electronics Engineers (IEEE)}},
+  doi          = {10.1109/access.2020.3024901}
+}
+
+@article{p20_g2025advanced,
+  author       = {G R, Harikrishnan and Sreedharan, Sasidharan and C, Nikhil Binoy},
+  title        = {{Advanced short-term load forecasting for residential demand response: An XGBoost-ANN ensemble approach}},
+  journal      = {{Electric Power Systems Research}},
+  year         = {2025},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.epsr.2025.111476},
+  volume       = {242},
+  pages        = {111476}
+}
+
+@article{p21_panda2025electrical,
+  author       = {Panda, Saroj Kumar},
+  title        = {{Electrical load and solar power forecasting using machine learning techniques}},
+  journal      = {{Journal of King Saud University – Engineering Sciences}},
+  year         = {2025},
+  publisher    = {{Springer Science and Business Media LLC}},
+  doi          = {10.1007/s44444-025-00012-y},
+  volume       = {37},
+  number       = {4},
+  pages        = {11}
+}
+
+@article{p22_irankhah2024optimized,
+  author       = {Irankhah, Arghavan and Yaghmaee, Mohammad Hossein and Ershadi-Nasab, Sara},
+  title        = {{Optimized short-term load forecasting in residential buildings based on deep learning methods for different time horizons}},
+  journal      = {{Journal of Building Engineering}},
+  year         = {2024},
+  volume       = {84},
+  pages        = {108505},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.jobe.2024.108505}
+}
+
+@article{p23_yang2023dynamic,
+  author       = {Yang, Yu and Jinfu, Fan and Zhongjie, Wang and Zheng, Zhu and Yukun, Xu},
+  title        = {{A dynamic ensemble method for residential short-term load forecasting}},
+  journal      = {{Alexandria Engineering Journal}},
+  year         = {2023},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.aej.2022.07.050},
+  volume       = {63},
+  pages        = {75-88}
+}
+
+@article{p24_shaqour2022electrical,
+  author       = {Shaqour, Ayas and Ono, Tetsushi and Hagishima, Aya and Farzaneh, Hooman},
+  title        = {{Electrical demand aggregation effects on the performance of deep learning-based short-term load forecasting of a residential building}},
+  journal      = {{Energy and AI}},
+  year         = {2022},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.egyai.2022.100141},
+  volume       = {8},
+  pages        = {100141}
+}
+
+@article{p25_forootani2022shortterm,
+  author       = {Forootani, Ali and Rastegar, Mohammad and Sami, Ashkan},
+  title        = {{Short-term individual residential load forecasting using an enhanced machine learning-based approach based on a feature engineering framework: A comparative study with deep learning methods}},
+  journal      = {{Electric Power Systems Research}},
+  year         = {2022},
+  volume       = {210},
+  pages        = {108119},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.epsr.2022.108119}
+}
+
+@article{p26_sesay2026beyond,
+  author       = {Sesay, Michael Marko and Ngunyi, Antony},
+  title        = {{Beyond point forecasting: Quantile CNN-LSTM load forecasting with uncertainty-aware battery scheduling for residential energy management}},
+  journal      = {{International Journal of Electrical Power \& Energy Systems}},
+  year         = {2026},
+  volume       = {181},
+  pages        = {112076},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.ijepes.2026.112076}
+}
+
+@article{p27_suresh2026nonparametric,
+  author       = {Suresh, Vishnu and Revathi, B. Sri and Guerrero, Josep M.},
+  title        = {{A non-parametric adaptive conformal inference based probabilistic hour-ahead solar PV power forecasting method}},
+  journal      = {{Scientific Reports}},
+  year         = {2026},
+  publisher    = {{Springer Science and Business Media LLC}},
+  doi          = {10.1038/s41598-026-40911-x},
+  volume       = {16},
+  number       = {1},
+  pages        = {11730}
+}
+
+@article{p28_cai2025wasserstein,
+  author       = {Cai, Pengcheng and Wen, Chuanbo and Cao, Baosen and Qiao, Jinpeng},
+  title        = {{A Wasserstein metric distributionally robust chance-constrained peer aggregation energy sharing mechanism for hydrogen-based microgrids considering low-carbon drivers}},
+  journal      = {{Energy}},
+  year         = {2025},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.energy.2025.136178},
+  volume       = {325},
+  pages        = {136178}
+}
+
+@article{p29_yang2024novel,
+  author       = {Yang, Yi and Xing, Qianyi and Wang, Kang and Li, Caihong and Wang, Jianzhou and Huang, Xiaojia},
+  title        = {{A novel combined probabilistic load forecasting system integrating hybrid quantile regression and knee improved multi-objective optimization strategy}},
+  journal      = {{Applied Energy}},
+  year         = {2024},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.apenergy.2023.122341},
+  volume       = {356},
+  pages        = {122341}
+}
+
+@article{p30_ruas2022multiquantile,
+  author       = {Ruas, Marcelo and Street, Alexandre and Fernandes, Cristiano},
+  title        = {{A multi-quantile regression time series model with interquantile lipschitz regularization for wind power probabilistic forecasting}},
+  journal      = {{Electric Power Systems Research}},
+  year         = {2022},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.epsr.2022.107973},
+  volume       = {209},
+  pages        = {107973}
+}
+
+@article{p31_javadi2021conditional,
+  author       = {Javadi, Mohammad Sadegh and Nezhad, Ali Esmaeel and Gough, Matthew and Lotfi, Mohamed and Anvari-Moghaddam, Amjad and Nardelli, Pedro H.J. and Sahoo, Subham and Catal{\~a}o, Jo{\~a}o P.S.},
+  title        = {{Conditional value-at-risk model for smart home energy management systems}},
+  journal      = {{e-Prime -- Advances in Electrical Engineering, Electronics and Energy}},
+  year         = {2021},
+  volume       = {1},
+  pages        = {100006},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.prime.2021.100006}
+}
+
+@article{p32_van2021alternative,
+  author       = {van der Meer, Dennis and Wang, Guang Chao and Munkhammar, Joakim},
+  title        = {{An alternative optimal strategy for stochastic model predictive control of a residential battery energy management system with solar photovoltaic}},
+  journal      = {{Applied Energy}},
+  year         = {2021},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.apenergy.2020.116289},
+  volume       = {283},
+  pages        = {116289}
+}
+
+@article{p33_bracale2020multivariate,
+  author       = {Bracale, Antonio and Caramia, Pierluigi and De Falco, Pasquale and Hong, Tao},
+  title        = {{Multivariate Quantile Regression for Short-Term Probabilistic Load Forecasting}},
+  journal      = {{IEEE Transactions on Power Systems}},
+  year         = {2020},
+  publisher    = {{Institute of Electrical and Electronics Engineers (IEEE)}},
+  doi          = {10.1109/tpwrs.2019.2924224},
+  volume       = {35},
+  number       = {1},
+  pages        = {628-638}
+}
+
+@article{p34_neubauer2026transfer,
+  author       = {Neubauer, Alexander and Yu, Mengbo and Babakhani, Pedram and Brandt, Stefan and Kriegel, Martin},
+  title        = {{Transfer learning and explainable AI for heating load forecasting: A large-scale benchmark with SHAP-based static features}},
+  journal      = {{Energy and AI}},
+  year         = {2026},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.egyai.2026.100722},
+  volume       = {24},
+  pages        = {100722}
+}
+
+@article{p35_aduama2026explainable,
+  author       = {Aduama, Prince and Al-Sumaiti, Ameena S. and Saini, Vikash Kumar and Kong, Ruosi},
+  title        = {{Explainable optimized voting ensemble for photovoltaic power forecasting}},
+  journal      = {{Energy and AI}},
+  year         = {2026},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.egyai.2026.100690},
+  volume       = {24},
+  pages        = {100690}
+}
+
+@article{p36_devanathan2025explainable,
+  author       = {Devanathan, B. and Jnana Varshitha, K. and Pavan Kumar, L. and Lakshmanan, S. A. and Krishna Prakash, N.},
+  title        = {{Explainable AI Framework Using XGBoost With SHAP and LIME for Multi-Scale Household Energy Forecasting}},
+  journal      = {{IEEE Access}},
+  year         = {2025},
+  volume       = {13},
+  pages        = {149750-149764},
+  publisher    = {{Institute of Electrical and Electronics Engineers (IEEE)}},
+  doi          = {10.1109/access.2025.3602673}
+}
+
+@article{p37_neubauer2025explainable,
+  author       = {Neubauer, Alexander and Brandt, Stefan and Kriegel, Martin},
+  title        = {{Explainable multi-step heating load forecasting: Using SHAP values and temporal attention mechanisms for enhanced interpretability}},
+  journal      = {{Energy and AI}},
+  year         = {2025},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.egyai.2025.100480},
+  volume       = {20},
+  pages        = {100480}
+}
+
+@article{p38_haghighat2025applications,
+  author       = {Haghighat, Mohammadreza and MohammadiSavadkoohi, Ehsan and Shafiabady, Niusha},
+  title        = {{Applications of Explainable Artificial Intelligence (XAI) and interpretable Artificial Intelligence (AI) in smart buildings and energy savings in buildings: A systematic review}},
+  journal      = {{Journal of Building Engineering}},
+  year         = {2025},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.jobe.2025.112542},
+  volume       = {107},
+  pages        = {112542}
+}
+
+@article{p39_teixeira2025explainable,
+  author       = {Teixeira, Br{\'{\i}}gida and Carvalhais, Leonor and Pinto, Tiago and Vale, Zita},
+  title        = {{Explainable AI framework for reliable and transparent automated energy management in buildings}},
+  journal      = {{Energy and Buildings}},
+  year         = {2025},
+  volume       = {347},
+  number       = {PA},
+  pages        = {116246},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.enbuild.2025.116246}
+}
+
+@article{p40_van2024harnessing,
+  author       = {van Zyl, Corne and Ye, Xianming and Naidoo, Raj},
+  title        = {{Harnessing eXplainable artificial intelligence for feature selection in time series energy forecasting: A comparative analysis of Grad-CAM and SHAP}},
+  journal      = {{Applied Energy}},
+  year         = {2024},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.apenergy.2023.122079},
+  volume       = {353},
+  pages        = {122079}
+}
+
+@article{p41_bhandary2024enhancing,
+  author       = {Bhandary, Aakash and Dobariya, Vruti and Yenduri, Gokul and Jhaveri, Rutvij H. and Gochhait, Saikat and Benedetto, Francesco},
+  title        = {{Enhancing Household Energy Consumption Predictions Through Explainable AI Frameworks}},
+  journal      = {{IEEE Access}},
+  year         = {2024},
+  publisher    = {{Institute of Electrical and Electronics Engineers (IEEE)}},
+  doi          = {10.1109/ACCESS.2024.3373552},
+  volume       = {12},
+  pages        = {36764-36777}
+}
+
+@article{p42_de2026espsbased,
+  author       = {de Sousa, Ewerton Leandro and de Aquino Marques, Leonardo Augusto and da Silva Felix de Lima, Israel and Neto, Augusto Jos{\'e} Venâncio and Cunha, Eduardo Nogueira and Concei{\c{c}}{\~a}o, Dario Vieira and Kreutz, Marcio Eduardo},
+  title        = {{ESP32-S3-based single-phase smart meter with containerized IoT backend and residential consumption forecasting}},
+  journal      = {{Annals of Telecommunications}},
+  year         = {2026},
+  publisher    = {{Springer Science and Business Media LLC}},
+  doi          = {10.1007/s12243-026-01199-0}
+}
+
+@inproceedings{p43_pradhan2025iotbased,
+  author       = {Pradhan, Debi Prasad and Tripathy, Dhananjaya and Singh, Nalini and Nayak, Debasish},
+  title        = {{IoT-Based Smart Energy Monitoring System with Using ESP32 and PZEM-004T}},
+  booktitle    = {{2025 2nd International Conference on Circuits, Power and Intelligent Systems (CCPIS)}},
+  year         = {2025},
+  publisher    = {{IEEE}},
+  doi          = {10.1109/ccpis65231.2025.11233978},
+  pages        = {1-5}
+}
+
+@inproceedings{p44_singh2025iotbased,
+  author       = {Singh, Sukhwinder and Singh, Gurwinder and Singh, Yuvraj and Singh, Nidhi},
+  title        = {{IoT-Based Smart Energy Meter with Theft Detection Using ESP32}},
+  booktitle    = {{2025 13th International Conference on Intelligent Embedded, MicroElectronics, Communication and Optical Networks (IEMECON)}},
+  year         = {2025},
+  publisher    = {{IEEE}},
+  doi          = {10.1109/iemecon69302.2025.11365845},
+  pages        = {1-6}
+}
+
+@inproceedings{p45_siregar2023smart,
+  author       = {Siregar, Yulianta and Manurung, Yohanes Rinaldy Putra},
+  title        = {{Smart Energy Meter Design with Notifications and Over-Electric Energy Consumption Cut-off with ESP32 MCU Node Using the Blynk IOT Application}},
+  booktitle    = {{2023 7th International Conference on Electrical, Telecommunication and Computer Engineering (ELTICOM)}},
+  year         = {2023},
+  publisher    = {{IEEE}},
+  doi          = {10.1109/elticom61905.2023.10443168},
+  pages        = {200-205}
+}
+
+@article{p46_solatidehkordi2023iot,
+  author       = {Solatidehkordi, Zahra and Ramesh, Jayroop and Al-Ali, A.R. and Osman, Ahmed and Shaaban, Mostafa},
+  title        = {{An IoT deep learning-based home appliances management and classification system}},
+  journal      = {{Energy Reports}},
+  year         = {2023},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.egyr.2023.01.071},
+  volume       = {9},
+  pages        = {503-509}
+}
+
+@article{p47_franco2021iot,
+  author       = {Franco, Patricia and Martinez, Jose Manuel and Kim, Young-Chon and Ahmed, Mohamed A.},
+  title        = {{IoT Based Approach for Load Monitoring and Activity Recognition in Smart Homes}},
+  journal      = {{IEEE Access}},
+  year         = {2021},
+  publisher    = {{Institute of Electrical and Electronics Engineers (IEEE)}},
+  doi          = {10.1109/access.2021.3067029},
+  volume       = {9},
+  pages        = {45325-45339}
+}
+
+@article{p48_el2026agentic,
+  author       = {El Makroum, Reda and Zwickl-Bernhard, Sebastian and Kranzl, Lukas},
+  title        = {{Agentic AI home energy management system: A large language model framework for residential load scheduling}},
+  journal      = {{Results in Engineering}},
+  year         = {2026},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.rineng.2026.109857},
+  volume       = {29},
+  pages        = {109857}
+}
+
+@article{p49_liu2026lightweight,
+  author       = {Liu, Deli and Zhou, Xiaoping and Li, Yu},
+  title        = {{Lightweight large language models for intent recognition and action invocation in building energy management}},
+  journal      = {{Journal of Building Engineering}},
+  year         = {2026},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.jobe.2026.116170},
+  volume       = {125},
+  pages        = {116170}
+}
+
+@article{p50_arslan2026large,
+  author       = {Arslan, Muhammad and Munawar, Saba},
+  title        = {{Large language models in building energy applications: a survey}},
+  journal      = {{Energy and Buildings}},
+  year         = {2026},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.enbuild.2025.116800},
+  volume       = {352},
+  pages        = {116800}
+}
+
+@article{p51_rivkin2025aiot,
+  author       = {Rivkin, Dmitriy and Hogan, Francois and Feriani, Amal and Konar, Abhisek and Sigal, Adam and Liu, Xue and Dudek, Gregory},
+  title        = {{AIoT Smart Home via Autonomous LLM Agents}},
+  journal      = {{IEEE Internet of Things Journal}},
+  year         = {2025},
+  volume       = {12},
+  number       = {3},
+  pages        = {2458-2472},
+  publisher    = {{Institute of Electrical and Electronics Engineers (IEEE)}},
+  doi          = {10.1109/jiot.2024.3471904}
+}
+
+@article{p52_zhang2025opportunities,
+  author       = {Zhang, Liang and Chen, Zhelun},
+  title        = {{Opportunities of applying Large Language Models in building energy sector}},
+  journal      = {{Renewable and Sustainable Energy Reviews}},
+  year         = {2025},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.rser.2025.115558},
+  volume       = {214},
+  pages        = {115558}
+}
+
+@article{p53_zhang2024advancing,
+  author       = {Zhang, Liang and Chen, Zhelun and Ford, Vitaly},
+  title        = {{Advancing building energy modeling with large language models: Exploration and case studies}},
+  journal      = {{Energy and Buildings}},
+  year         = {2024},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.enbuild.2024.114788},
+  volume       = {323},
+  pages        = {114788}
+}
+
+@article{p54_rezaei2026from,
+  author       = {Rezaei, Zahra and Amini, Mohammad Amin and Banad, Yaser Mike},
+  title        = {{From systematic evidence to agentic architectures: A systematic review and framework for large language model–driven smart grids}},
+  journal      = {{Energy and AI}},
+  year         = {2026},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.egyai.2026.100853},
+  volume       = {25},
+  pages        = {100853}
+}
+
+@article{p55_biswal2024review,
+  author       = {Biswal, Biswajit and Deb, Subhasish and Datta, Subir and Ustun, Taha Selim and Cali, Umit},
+  title        = {{Review on smart grid load forecasting for smart energy management using machine learning and deep learning techniques}},
+  journal      = {{Energy Reports}},
+  year         = {2024},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.egyr.2024.09.056},
+  volume       = {12},
+  pages        = {3654-3670}
+}
+
+@article{p56_chandel2023review,
+  author       = {Chandel, Shyam Singh and Gupta, Ankit and Chandel, Rahul and Tajjour, Salwan},
+  title        = {{Review of deep learning techniques for power generation prediction of industrial solar photovoltaic plants}},
+  journal      = {{Solar Compass}},
+  year         = {2023},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.solcom.2023.100061},
+  volume       = {8},
+  pages        = {100061}
+}
+
+@article{p57_ren2022review,
+  author       = {Ren, Fukang and Wei, Ziqing and Zhai, Xiaoqiang},
+  title        = {{A review on the integration and optimization of distributed energy systems}},
+  journal      = {{Renewable and Sustainable Energy Reviews}},
+  year         = {2022},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.rser.2022.112440},
+  volume       = {162},
+  pages        = {112440}
+}
+
+@article{p58_machlev2022explainable,
+  author       = {Machlev, R. and Heistrene, L. and Perl, M. and Levy, K.Y. and Belikov, J. and Mannor, S. and Levron, Y.},
+  title        = {{Explainable Artificial Intelligence (XAI) techniques for energy and power systems: Review, challenges and opportunities}},
+  journal      = {{Energy and AI}},
+  year         = {2022},
+  publisher    = {{Elsevier BV}},
+  doi          = {10.1016/j.egyai.2022.100169},
+  volume       = {9},
+  pages        = {100169}
+}
+
+@misc{sreda_net_metering_2019,
+  author       = {{Sustainable and Renewable Energy Development Authority}},
+  title        = {{Net Metering Guidelines-2018 (Amended 2019)}},
+  howpublished = {{Power Division, Ministry of Power, Energy and Mineral Resources, Government of the People's Republic of Bangladesh}},
+  year         = {2019},
+  address      = {Dhaka, Bangladesh},
+  url          = {http://www.sreda.gov.bd/}
+}
+
+% =============================================================================
+% FOUNDATIONAL ALGORITHMS, STANDARDS, AND METHODOLOGICAL REFERENCES
+% =============================================================================
+
+@article{lundberg2020local,
+  author       = {Lundberg, Scott M. and Erion, Gabriel and Chen, Hugh and DeGrave, Alex and Prutkin, Jordan M. and Nair, Balamurali and Katz, Ronit and Himmelfarb, Jonathan and Bansal, Nisha and Lee, Su-In},
+  title        = {{From local explanations to global understanding with explainable AI for trees}},
+  journal      = {{Nature Machine Intelligence}},
+  year         = {2020},
+  volume       = {2},
+  number       = {1},
+  pages        = {56--67},
+  publisher    = {{Nature Publishing Group}},
+  doi          = {10.1038/s42256-019-0138-9}
+}
+
+@inproceedings{lundberg2017unified,
+  author       = {Lundberg, Scott M. and Lee, Su-In},
+  title        = {{A Unified Approach to Interpreting Model Predictions}},
+  booktitle    = {{Advances in Neural Information Processing Systems (NeurIPS 2017)}},
+  volume       = {30},
+  pages        = {4765--4774},
+  year         = {2017}
+}
+
+@incollection{shapley1953value,
+  author       = {Shapley, Lloyd S.},
+  title        = {{A Value for $n$-Person Games}},
+  booktitle    = {{Contributions to the Theory of Games, Volume II}},
+  editor       = {Kuhn, H. W. and Tucker, A. W.},
+  series       = {{Annals of Mathematics Studies}},
+  volume       = {28},
+  pages        = {307--317},
+  year         = {1953},
+  publisher    = {{Princeton University Press}},
+  address      = {Princeton, NJ}
+}
+
+@article{breiman2001random,
+  author       = {Breiman, Leo},
+  title        = {{Random Forests}},
+  journal      = {{Machine Learning}},
+  year         = {2001},
+  volume       = {45},
+  number       = {1},
+  pages        = {5--32},
+  publisher    = {{Springer}},
+  doi          = {10.1023/A:1010933404324}
+}
+
+@inproceedings{chen2016xgboost,
+  author       = {Chen, Tianqi and Guestrin, Carlos},
+  title        = {{XGBoost: A Scalable Tree Boosting System}},
+  booktitle    = {{Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}},
+  pages        = {785--794},
+  year         = {2016},
+  publisher    = {{ACM}},
+  doi          = {10.1145/2939672.2939785}
+}
+
+@inproceedings{drucker1997support,
+  author       = {Drucker, Harris and Burges, Christopher J. C. and Kaufman, Linda and Smola, Alex and Vapnik, Vladimir},
+  title        = {{Support Vector Regression Machines}},
+  booktitle    = {{Advances in Neural Information Processing Systems (NeurIPS 1996)}},
+  volume       = {9},
+  pages        = {155--161},
+  year         = {1997},
+  publisher    = {{MIT Press}}
+}
+
+@book{duffie2013solar,
+  author       = {Duffie, John A. and Beckman, William A.},
+  title        = {{Solar Engineering of Thermal Processes}},
+  edition      = {4th},
+  publisher    = {{John Wiley \& Sons}},
+  address      = {Hoboken, NJ},
+  year         = {2013}
+}
+
+@misc{ul1008_standard,
+  author       = {{Underwriters Laboratories}},
+  title        = {{UL 1008: Standard for Transfer Switch Equipment}},
+  howpublished = {{Underwriters Laboratories Standard for Safety}},
+  edition      = {8th},
+  address      = {Northbrook, IL},
+  year         = {2014}
+}
+
+@misc{ieee1547_standard,
+  author       = {{IEEE Standards Coordinating Committee 21}},
+  title        = {{IEEE Std 1547-2018: IEEE Standard for Interconnection and Interoperability of Distributed Energy Resources with Associated Electric Power Systems Interfaces}},
+  howpublished = {{IEEE Standards Association}},
+  year         = {2018},
+  doi          = {10.1109/IEEESTD.2018.8332112}
+}
+
+@misc{iec60038_standard,
+  author       = {{International Electrotechnical Commission}},
+  title        = {{IEC 60038:2011: IEC Standard Voltages}},
+  howpublished = {{IEC International Standard}},
+  edition      = {7.0},
+  address      = {Geneva, Switzerland},
+  year         = {2011}
+}
+
+@article{pedregosa2011scikit,
+  author       = {Pedregosa, Fabian and Varoquaux, Ga{"e}l and Gramfort, Alexandre and Michel, Vincent and Thirion, Bertrand and Grisel, Olivier and Blondel, Mathieu and Prettenhofer, Peter and Weiss, Ron and Dubourg, Vincent and Vanderplas, Jake and Passos, Alexandre and Cournapeau, David and Brucher, Matthieu and Perrot, Matthieu and Duchesnay, {'E}douard},
+  title        = {{Scikit-learn: Machine Learning in Python}},
+  journal      = {{Journal of Machine Learning Research}},
+  volume       = {12},
+  pages        = {2825--2830},
+  year         = {2011}
+}
+
+@book{barry2020freertos,
+  author       = {Barry, Richard},
+  title        = {{Mastering the FreeRTOS Real Time Kernel: A Practical Guide}},
+  publisher    = {{Real Time Engineers Ltd.}},
+  year         = {2020}
+}

@@ -1,0 +1,78 @@
+% =============================================================================
+% SECTION VIII: HARDWARE EDGE IMPLEMENTATION AND METROLOGY CALIBRATION
+% =============================================================================
+\subsection{Hardware Edge Implementation and Metrology Calibration}
+\label{sec:hardware_implementation}
+
+The physical interface is anchored by an embedded IoT edge node deployed on an Espressif ESP32 DevKit V1 microcontroller, interfaced with AC mains metrology transducers and an 8-channel electromechanical relay board. Fig.~\ref{fig:hardware_system} illustrates both the complete circuit wiring schematic and the commissioned physical benchtop prototype.
+
+\begin{figure*}[!t]
+\centering
+\subfloat[Electrical circuit wiring schematic.\label{fig:circuit_schematic}]{\includegraphics[height=6.0cm,keepaspectratio]{hardware/circuit_design.png}}
+\hspace{0.5cm}
+\subfloat[Commissioned physical benchtop prototype.\label{fig:physical_prototype}]{\includegraphics[height=6.0cm,keepaspectratio]{hardware/updated_prototype.jpeg}}
+\caption{Hardware testbed implementation: (a) electrical circuit wiring schematic, and (b) commissioned physical prototype.}
+\label{fig:hardware_system}
+\end{figure*}
+
+\subsubsection{Microcontroller Architecture and Analog Front-End Interfacing}
+The edge node uses an Espressif ESP32 microcontroller, featuring dual 32-bit Xtensa LX6 cores running at $240\text{ MHz}$, $520\text{ KB}$ SRAM, and $4\text{ MB}$ external flash memory. Peripheral pin assignments were chosen specifically to avoid silicon-level hardware contention. On the ESP32 chip, Analog-to-Digital Converter~2 (ADC2) shares internal circuitry with the Wi-Fi baseband arbiter; active wireless transmissions inevitably block ADC2 channels and interrupt analog sampling. Consequently, all analog metrology channels are isolated strictly on ADC1: terminal AC voltage is sampled using GPIO~35 (ADC1 Channel~7), while load current is sampled using GPIO~34 (ADC1 Channel~6). Dual-bank relay coils are controlled using active-LOW GPIOs (GPIO~16--19 and 21--23/13), manual SPDT source-selector toggle switches are debounced on GPIO~26, 27, 32, and 33 ($3.3\text{ V}$ internal pull-down, $40\text{ ms}$ software debounce filter), and ambient room temperature and humidity are read from a DHT22 sensor via GPIO~4.
+
+\paragraph{FreeRTOS Dual-Core Concurrency and Task Partitioning}
+To prevent non-deterministic cloud network latency from corrupting periodic AC waveform sampling, task execution is partitioned under FreeRTOS~\cite{barry2020freertos} across both processor cores:
+
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textit{Core 1 (Metrology, Control, and Relay Actuation, \texttt{loopTask}):} Priority 1. Executes continuous discrete AC integration over a $200\text{ ms}$ sampling window (capturing 10 complete $50\text{ Hz}$ AC cycles at a burst rate of $1.5\text{--}2.0\text{ kHz}$), handles physical switch debouncing ($40\text{ ms}$ filter), and holds exclusive write access to relay GPIO registers.
+    \item \textit{Core 0 (Cloud Telemetry, Polling, and Provisioning, \texttt{networkTask}):} Priority 1. Transmits JSON telemetry to \texttt{/ingest} every $3000\text{ ms}$, polls \texttt{/api/device/status} every $1500\text{ ms}$, and manages automatic Wi-Fi reconnection state machines.
+    \item \textit{Thread-Safe Inter-Core Primitives:} Synchronized safely via a FreeRTOS queue (\texttt{remoteCommandQueue}, depth 16) and a binary mutex (\texttt{telemetryMutex}), preventing read-after-write tearing during JSON serialization without silicon-level DMA bus isolation.
+\end{itemize}
+
+\paragraph{Voltage and Current Transducer Front-End Conditioning}
+Mains voltage ($230\text{ V AC}$, nominal per IEC~60038~\cite{iec60038_standard}) is stepped down and galvanically isolated ($>4000\text{ V}$ dielectric rating) using an active ZMPT101B potential transformer, with an onboard LM358 op-amp conditioning circuit providing DC midpoint biasing within the $0.5\text{ V}$ to $2.8\text{ V}$ linear span of the ESP32 ADC ($11\text{ dB}$ attenuation). The load current is measured with an ACS712ELCTR-20A-T Hall-effect IC with nominal sensitivity $S_{\text{nom}} = 0.100\text{ V/A}$, midpoint operating voltage $V_{\text{zero, nom}} = 2.50\text{ V}$, and $5.0\text{ V DC}$ supply. Because sensor output swings up to $5.0\text{ V}$ (exceeding the $3.6\text{ V}$ ESP32 GPIO maximum), a precision resistive divider ($R_1 = 10\text{ k}\Omega \pm 1\%$, $R_2 = 15\text{ k}\Omega \pm 1\%$) attenuates the signal by $\alpha_{\text{divider}} = R_2 / (R_1 + R_2) = 0.600$, capping maximum pin potential at $V_{\text{pin, max}} = 5.00\text{ V} \times 0.600 = 3.00\text{ V} \le 3.30\text{ V}$ ($0.30\text{ V}$ operating margin below the supply rail).
+
+\subsubsection{Discrete Sampled RMS Metrology and Calibration State Machine}
+During each $200\text{ ms}$ sampling burst, Core~1 collects $M \approx 300\text{--}400$ synchronized raw ADC pairs $(\text{ADC}_v[m], \text{ADC}_i[m])$. Defining zero-centered deviations as $\Delta v_m = \text{ADC}_v[m] - V_{\text{zero}}$ and $\Delta i_m = \text{ADC}_i[m] - I_{\text{zero}}$, discrete-time RMS voltage and current are evaluated as:
+\begin{equation}
+V_{\text{RMS}} = K_V \sqrt{\frac{1}{M} \sum_{m=1}^M \Delta v_m^2}, \quad I_{\text{RMS}} = K_I \sqrt{\frac{1}{M} \sum_{m=1}^M \Delta i_m^2}
+\label{eq:rms_metrology}
+\end{equation}
+where $K_V$ is the calibrated voltage scaling factor ($\text{V/count}$). The effective current conversion factor $K_I$ is derived analytically from the ADC reference voltage, 12-bit quantizer depth, divider attenuation ratio, and nominal sensor sensitivity:
+\begin{equation}
+\begin{aligned}
+K_I &= \frac{V_{\text{ADC\_REF}}}{4095 \times \alpha_{\text{divider}} \times S_{\text{nom}}} \\
+&= \frac{3.300\text{ V}}{4095 \times 0.600 \times 0.100\text{ V/A}} \approx 0.013431\text{ A/count}
+\end{aligned}
+\label{eq:current_scale_factor}
+\end{equation}
+Synchronized instantaneous active power, apparent power, and power factor are evaluated over the $M$ discrete samples as:
+\begin{equation}
+\begin{aligned}
+P_{\text{real}} &= \frac{1}{M} \sum_{m=1}^M v_{\text{inst}}[m] \cdot i_{\text{inst}}[m], \\
+S_{\text{apparent}} &= V_{\text{RMS}} \cdot I_{\text{RMS}}, \quad \text{PF} = \frac{P_{\text{real}}}{S_{\text{apparent}}}
+\end{aligned}
+\label{eq:power_calculations}
+\end{equation}
+
+\paragraph{Four-Stage Metrology Calibration State Machine}
+To ensure reproducible metrology across power cycles, calibration parameters are managed through an on-chip four-stage calibration state machine and committed to ESP32 Non-Volatile Storage (NVS) flash under namespace \texttt{"hems\_cal"}:
+
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textit{Stage 1: Quiescent Zero-Offset Calibration (\texttt{CAL\_ZERO}):} With all relay channels de-energized ($I = 0.00\text{ A}$) and a settling delay of $400\text{ ms}$, Core~1 samples continuous raw ADC pairs across a $3000\text{ ms}$ window to determine empirical quiescent midpoint DC biases $V_{\text{zero}}$ and $I_{\text{zero}}$ ($V_{\text{zero}} \approx 2539\text{ counts}, I_{\text{zero}} \approx 2537\text{ counts}$). These empirical operating points (equivalent to an observed $\approx 2.04\text{ V}$ quiescent quantizer bias) capture the physical analog front-end baseline at rest, centering bidirectional AC swings within the active linear span of the ESP32 ADC ($0.5\text{ V}$ to $2.8\text{ V}$ at $11\text{ dB}$) and avoiding quantizer non-linearities below $0.15\text{ V}$.
+    \item \textit{Stage 2: Voltage Scale Factor Derivation (\texttt{SET\_VCAL}):} The linear voltage gain $K_V = V_{\text{ref}} / \text{ADC}_{\text{RMS\_swing}}$ is derived against an independent digital multimeter (DMM) AC RMS reference voltage ($V_{\text{ref}}$) across nominal mains swings.
+    \item \textit{Stage 3: Current Sensitivity Configuration (\texttt{SET\_SENS}):} Initialized to datasheet nominal sensitivity ($S_{\text{nom}} = 0.100\text{ V/A}$), with a programmable noise-floor cutoff ($I_{\text{noise\_cutoff}} = 50\text{ mA}$) to suppress quiescent quantization flutter and phantom energy accumulation.
+    \item \textit{Stage 4: Known-Load Bench Validation:} Known residential appliance loads are energized to verify end-to-end discrete integration and power telemetry. Empirical calibration coefficients, residuals, and benchtop load measurements are reported in Section~\ref{sec:results_and_discussion}.
+\end{enumerate}
+
+\subsubsection{Relay Transfer Switching and Fail-Safe Firmware Execution}
+The physical testbed is organized as a dual-bank independent topology switching commercial grid power via Relays 1--4 to Loads 1--4, and solar inverter power via Relays 5--8 to Loads 1--4. This independent architecture permits concurrent dynamic routing, enabling the system to operate certain appliances on solar power while simultaneously maintaining other independent loads on utility mains.
+
+Simultaneous conduction between asynchronous AC sources presents a destructive short-circuit hazard, governed by automatic transfer switch standards (e.g., UL~1008~\cite{ul1008_standard} and IEC~60947-6-1) and distributed energy resource interconnection guidelines (IEEE~1547~\cite{ieee1547_standard}). Core~1 mitigates cross-conduction through a software \textit{Break-Before-Make (BBM)} sequence enforcing a $300\text{ ms}$ blocking dead-time ($\Delta t_{\text{BBM}}$). Using Active-LOW optocoupled drivers (energize LOW, de-energize HIGH), the sequence executes deterministically:
+\begin{equation}
+\mathrm{Coil}_{\text{active}} \to \text{HIGH} \;\xrightarrow{\Delta t_{\text{BBM}} = 300\text{ ms}}\; \mathrm{Coil}_{\text{target}} \to \text{LOW}
+\label{eq:bbm_sequence}
+\end{equation}
+This $300\text{ ms}$ dead-time provides an operating buffer exceeding nominal relay armature release times ($10\text{ ms}$) by a factor of 30, mitigating simultaneous contact conduction under nominal switching. However, because software de-energization cannot detect or overcome mechanically welded contacts caused by inductive arcing, this implementation serves as an exploratory benchtop safeguard rather than a certified mechanical Automatic Transfer Switch (ATS) or interlocked contactor assembly.
+
+\paragraph{Fail-Safe Firmware and Physical Scope Boundaries}
+To prevent hazardous states during power interruptions, all appliance circuits are routed through the Normally-Open (NO) relay terminals. Upon total DC power loss, microcontroller brownout, or reboot, the optocoupler LEDs remain unpowered and the high-impedance GPIO lines are pulled HIGH by the module's pull-up resistors. Both relay banks immediately de-energize, physically isolating all appliance loads from both utility and inverter feeds. Furthermore, FreeRTOS task watchdog timers (\texttt{esp\_task\_wdt}) monitor both \texttt{loopTask} and \texttt{networkTask}; if either core hangs for $>5000\text{ ms}$, a hardware reset is triggered to return all outputs to the de-energized fail-safe state. Finally, the prototype metrology (discrete-sampled ZMPT101B and ACS712-20A transducers) is designed as a functional proof-of-concept for telemetry and control validation rather than a revenue-grade utility meter (such as dedicated ADE7953 or STPM32 energy ICs).

@@ -1,0 +1,97 @@
+{\let\clearpage\relax\let\cleardoublepage\relax
+\vspace{15pt}
+\chapter{Hardware Schematics, Pinouts, and FreeRTOS Task Architecture}
+\label{app:hardware}
+}
+
+\section{FreeRTOS Dual-Core Execution Schedule}
+\label{sec:app_freertos_schedule}
+
+The ESP32 firmware leverages symmetric multiprocessing (SMP) under FreeRTOS to decouple high-frequency metrology from network latency:
+
+\par\vspace{4pt}\noindent
+\begin{minipage}{\textwidth}
+\centering
+\captionsetup{type=table, skip=3pt}
+\caption{FreeRTOS Task Allocation, Prioritization, and Core Pinning}
+\label{tab:freertos_tasks_detailed}
+\renewcommand{\arraystretch}{0.95}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|c|c|p{8.5cm}|}
+\hline
+\textbf{Task Identifier} & \textbf{Core} & \textbf{Priority} & \textbf{Stack (Bytes)} & \textbf{Functional Responsibilities} \\
+\hline
+\texttt{TaskMetrology} & Core 1 & 2 (High) & 4096 & Executes $1.5\text{--}2.0\text{ kHz}$ discrete RMS ADC sampling across 10 AC cycles ($200\text{ ms}$), applies NVS calibration scaling, updates thread-safe RMS registers, and scans manual switches. \\
+\hline
+\texttt{TaskRelayControl} & Core 1 & 3 (Highest) & 2048 & Single-owner state machine processing relay transition queues, enforcing $300\text{ ms}$ break-before-make software dead-time interlocks between Grid and Solar coils. \\
+\hline
+\texttt{TaskNetworkPush} & Core 0 & 1 (Normal) & 8192 & Manages Wi-Fi station connectivity, constructs JSON telemetry payloads, executes outbound HTTPS POST to FastAPI \texttt{/ingest} endpoint at 3000~ms intervals. \\
+\hline
+\texttt{TaskCommandPoll} & Core 0 & 1 (Normal) & 4096 & Polls cloud backend for pending relay actuation commands at 1500~ms intervals, enqueuing verified actions to Core~1 control queues. \\
+\hline
+\texttt{TaskSmartProv} & Core 0 & 1 (Normal) & 4096 & Services SoftAP captive portal for secure Wi-Fi credential provisioning during boot initialization. \\
+\hline
+\end{tabular}%
+}
+\end{minipage}
+
+\clearpage
+\section{ESP32 GPIO Pinout and Peripheral Signal Mapping}
+\label{sec:app_esp32_pinout}
+
+The cyber-physical hardware interface for the ESP32 microcontroller edge node is mapped in Table~\ref{tab:esp32_pinout_detailed}.
+
+\par\vspace{4pt}\noindent
+\begin{minipage}{\textwidth}
+\centering
+\captionsetup{type=table, skip=3pt}
+\caption{Complete ESP32 GPIO Pin Assignment and Peripheral Signal Mapping}
+\label{tab:esp32_pinout_detailed}
+\renewcommand{\arraystretch}{0.92}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|l|l|p{7.5cm}|}
+\hline
+\textbf{GPIO Pin} & \textbf{Peripheral Function} & \textbf{Signal Direction} & \textbf{Electrical Mode} & \textbf{Operational Circuit Description} \\
+\hline
+GPIO 34 & ACS712-20A Current Output & Input (ADC1\_CH6) & Analog AC In & Hall-effect AC current signal via $10\text{k}\Omega / 15\text{k}\Omega$ voltage divider ($K=0.600$). \\
+\hline
+GPIO 35 & ZMPT101B Voltage Output & Input (ADC1\_CH7) & Analog AC In & Micro-PT AC mains voltage conditioning module ($230\text{V AC} \to 3.3\text{V}_{\text{p-p}}$). \\
+\hline
+GPIO 4  & DHT22 Sensor Bus & Bidirectional & Digital 1-Wire & Ambient room temperature and relative humidity telemetry bus. \\
+\hline
+GPIO 2  & Onboard Status LED & Output & Digital Out & System heartbeat and SoftAP SmartProv provisioning state indicator. \\
+\hline
+GPIO 0  & Factory Reset Button & Input & Active-LOW & Long-press ($>5\text{ s}$) clears NVS credentials and resets provisioning. \\
+\hline
+GPIO 16 & Relay Ch 1 (Grid Main) & Output & Active-LOW & Drives relay module input/coil interface for Load 1 Grid-source AC connection. \\
+\hline
+GPIO 17 & Relay Ch 2 (Grid Aux) & Output & Active-LOW & Drives relay module input/coil interface for Load 2 Grid-source AC connection. \\
+\hline
+GPIO 18 & Relay Ch 3 (Grid Heavy) & Output & Active-LOW & Drives relay module input/coil interface for Load 3 Grid-source AC connection. \\
+\hline
+GPIO 19 & Relay Ch 4 (Grid Spare) & Output & Active-LOW & Drives relay module input/coil interface for Load 4 Grid-source AC connection. \\
+\hline
+GPIO 21 & Relay Ch 5 (Solar Main) & Output & Active-LOW & Drives relay module input/coil interface for Load 1 Solar-source AC connection. \\
+\hline
+GPIO 22 & Relay Ch 6 (Solar Aux) & Output & Active-LOW & Drives relay module input/coil interface for Load 2 Solar-source AC connection. \\
+\hline
+GPIO 23 & Relay Ch 7 (Solar Heavy) & Output & Active-LOW & Drives relay module input/coil interface for Load 3 Solar-source AC connection. \\
+\hline
+GPIO 13 & Relay Ch 8 (Solar Spare) & Output & Active-LOW & Drives relay module input/coil interface for Load 4 Solar-source AC connection. \\
+\hline
+GPIO 26 & Manual Switch Load 1 & Input & Pullup Active-LOW & Physical toggle switch with 40~ms software debouncing. \\
+\hline
+GPIO 27 & Manual Switch Load 2 & Input & Pullup Active-LOW & Physical toggle switch with 40~ms software debouncing. \\
+\hline
+GPIO 32 & Manual Switch Load 3 & Input & Pullup Active-LOW & Physical toggle switch with 40~ms software debouncing. \\
+\hline
+GPIO 33 & Manual Switch Load 4 & Input & Pullup Active-LOW & Physical toggle switch with 40~ms software debouncing. \\
+\hline
+\end{tabular}%
+}
+\end{minipage}
+

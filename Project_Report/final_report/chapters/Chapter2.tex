@@ -1,0 +1,116 @@
+\chapter{Literature Review}
+\label{chap:literature_review}
+
+\section{Introduction and Thematic Scope}
+\label{sec:introduction_thematic_scope_of_the_literature_review}
+
+Residential energy management has evolved from static timer-based appliance scheduling into intelligent Home Energy Management Systems (HEMS) integrating renewable generation, predictive optimization, and IoT actuation \cite{p52_zhang2025opportunities, p53_zhang2024advancing, p54_rezaei2026from}. However, effective solar self-consumption remains challenged by PV intermittency, volatile occupant-driven demand \cite{p54_rezaei2026from, p58_machlev2022explainable}, deterministic controllers that neglect forecast uncertainty \cite{p26_sesay2026beyond, p31_javadi2021conditional}, and the absence of embedded microcontroller implementations with verified safety interlocks \cite{p01_nejati2026explainable, p42_de2026espsbased}. While individual sub-domains---such as time-series forecasting, mathematical dispatch, and IoT metering---have advanced independently, existing literature remains heavily fragmented. Academic studies frequently evaluate complex optimization algorithms in idealized offline simulations without real-time sensing constraints, or conversely, deploy microcontroller testbeds that lack predictive intelligence and statistical risk bounding \cite{p02_devanathan2025cloudintegrated, p42_de2026espsbased, p52_zhang2025opportunities}.
+
+To bridge these disconnected disciplines, this chapter conducts an evidence-based thematic review across \textbf{58 peer-reviewed publications}: (1)~25 Primary Core Studies \cite{p01_nejati2026explainable, p02_devanathan2025cloudintegrated, p03_yuan2025smart, p08_huy2023realtime, p14_verdone2025review, p18_brester2023evaluating, p19_hossain2020shortterm, p20_g2025advanced, p22_irankhah2024optimized, p25_forootani2022shortterm, p26_sesay2026beyond, p27_suresh2026nonparametric, p29_yang2024novel, p31_javadi2021conditional, p32_van2021alternative, p35_aduama2026explainable, p36_devanathan2025explainable, p39_teixeira2025explainable, p41_bhandary2024enhancing, p42_de2026espsbased, p43_pradhan2025iotbased, p44_singh2025iotbased, p45_siregar2023smart, p47_franco2021iot, p51_rivkin2025aiot}; (2)~8 Foundational Reviews \cite{p50_arslan2026large, p52_zhang2025opportunities, p53_zhang2024advancing, p54_rezaei2026from, p55_biswal2024review, p56_chandel2023review, p57_ren2022review, p58_machlev2022explainable}; and (3)~25 Supporting Studies \cite{p04_real2024optimization, p05_zhang2024preoptimizationassisted, p06_wang2024dayahead, p07_nakp2023renewable, p09_langer2022reinforcement, p10_liu2022home, p11_dinh2022supervisedlearningbased, p12_zhou2026improved, p13_lakshmaiya2026adaptive, p15_perera2024dayahead, p16_jannah2024recent, p17_liu2023innovative, p21_panda2025electrical, p23_yang2023dynamic, p24_shaqour2022electrical, p28_cai2025wasserstein, p30_ruas2022multiquantile, p33_bracale2020multivariate, p34_neubauer2026transfer, p37_neubauer2025explainable, p38_haghighat2025applications, p40_van2024harnessing, p46_solatidehkordi2023iot, p48_el2026agentic, p49_liu2026lightweight}. The corpus is systematically analyzed across six interdependent thematic pillars: (i)~HEMS optimization frameworks; (ii)~solar generation forecasting; (iii)~household load demand forecasting; (iv)~uncertainty quantification; (v)~explainable AI (XAI) for user trust; and (vi)~embedded IoT hardware architectures.
+
+Methodologically, the reviewed literature is examined through the lens of deployment viability and scientific rigor, focusing on recurring failure modes in prior work: target data leakage in predictive models, the computational intractability of mathematical programming on embedded edge nodes, opacity in deep reinforcement learning policies, and the omission of hardware transfer dead-time delays. By systematically auditing these limitations, this chapter establishes the academic foundation and practical design requirements for the unified Solar-Aware HEMS framework developed in subsequent chapters. The datasets employed in this study are disclosed in Chapter~\ref{chap:dataset_architecture}, Section~\ref{subsec:data_synthetic_cross_regional_disclosure}.
+
+\section{HEMS Architecture \& Optimization Paradigms}
+\label{sec:hems_architecture_optimization_paradigms}
+
+HEMS serve as the central decision-making layer coordinating generation, storage, flexible loads, and grid interactions \cite{p52_zhang2025opportunities, p53_zhang2024advancing}. Optimization frameworks in the literature fall into four paradigms (Table~\ref{tab:hems_landscape}).
+
+\input{tables/literature/table_a_hems_landscape.tex}
+
+\subsection{Classical Mathematical Optimization (MILP \& MINLP)}
+\label{subsec:classical_mathematical_optimization_milp_minlp}
+
+MILP/MINLP formulations minimize cost functions under ToU tariffs and appliance constraints \cite{p03_yuan2025smart, p31_javadi2021conditional, p52_zhang2025opportunities}. While MILP guarantees global optimality within modeled bounds, it exhibits high combinatorial complexity, heavy solver dependencies (CPLEX, Gurobi), and severe sensitivity to forecast deviations \cite{p31_javadi2021conditional, p32_van2021alternative}.
+
+\subsection{Model Predictive Control (MPC)}
+\label{subsec:model_predictive_control_mpc}
+
+To mitigate open-loop vulnerabilities, MPC implements a receding horizon framework, applying only the first control action before re-evaluating with updated feedback \cite{p03_yuan2025smart, p32_van2021alternative}. Yuan et al. (2025) \cite{p03_yuan2025smart} demonstrated MPC coupled with MILP on a Typhoon HIL 402 emulator. However, continuous online matrix inversions remain computationally demanding for low-cost microcontrollers.
+
+\subsection{Deep Reinforcement Learning (DRL)}
+\label{subsec:deep_reinforcement_learning_drl}
+
+DRL maps environmental states to control actions via deep neural policies \cite{p01_nejati2026explainable, p58_machlev2022explainable}. Nejati Amiri et al. (2026) \cite{p01_nejati2026explainable} implemented DDPG for microgrid battery management, while Huy et al. (2023) \cite{p08_huy2023realtime} trained a neural surrogate on pre-computed MILP schedules for a Raspberry Pi 4. Despite low online latency, DRL suffers from high sample inefficiency and black-box opacity without formal constraint guarantees \cite{p01_nejati2026explainable, p58_machlev2022explainable}.
+
+\subsection{Rule-Based Risk-Aware Decision Heuristics}
+\label{subsec:rule_based_risk_aware_decision_heuristics}
+
+Deterministic rule-based engines provide practical alternatives for consumer IoT systems \cite{p02_devanathan2025cloudintegrated, p39_teixeira2025explainable, p45_siregar2023smart}, as demonstrated by Devanathan et al. (2025) \cite{p02_devanathan2025cloudintegrated} using a greedy LSTM-driven scheduler. However, existing rule-based literature frequently lacks \textbf{statistical uncertainty margins} \cite{p02_devanathan2025cloudintegrated, p45_siregar2023smart}: unhedged point forecasts cause immediate unbudgeted grid imports when solar output is overestimated. This project addresses this gap by formulating an algebraic, risk-bounded decision engine governed by condition-bucketed safety margins (formally derived in Chapter~\ref{chap:methodology}, Section~\ref{subsec:meth_safe_surplus_formulation}).
+
+\input{tables/literature/table_b_forecasting_frameworks.tex}
+
+\section{Residential Solar PV Generation Forecasting}
+\label{sec:residential_solar_pv_generation_forecasting}
+
+Accurate solar PV forecasting is essential for proactive load shifting \cite{p18_brester2023evaluating, p19_hossain2020shortterm, p54_rezaei2026from}. Physical models apply deterministic thermodynamic equations but require precise on-site metadata rarely accessible in residential setups \cite{p14_verdone2025review, p18_brester2023evaluating}. Data-driven ML models learn non-linear mappings from historical weather features; Brester et al. (2023) \cite{p18_brester2023evaluating} showed neural networks trained on NWP data outperform physical baselines, while Hossain et al. (2020) \cite{p19_hossain2020shortterm} used LSTM networks for intra-day temporal dependencies.
+
+\subsection{Non-Circular Feature Engineering vs. Target Data Leakage}
+\label{subsec:non_circular_feature_engineering_vs_target_data_leakage}
+
+A critical methodological vulnerability is \textbf{target circularity}: since $P_{\text{PV}} \propto \text{GTI}$, feeding concurrent irradiance as a predictive feature produces artificially inflated $R^2 \approx 1.0$ \cite{p18_brester2023evaluating, p35_aduama2026explainable}. In real-world deployments, concurrent pyranometer measurements are unavailable in advance. This study eliminates target circularity by developing a corrected non-circular forecasting pipeline using only forecastable atmospheric variables, formally described in Chapter~\ref{chap:dataset_architecture}, Section~\ref{subsec:data_solar_circularity_remediation}.
+
+\section{Residential Household Load Forecasting}
+\label{sec:residential_household_load_forecasting}
+
+Individual household load forecasting is substantially more challenging than aggregate grid forecasting due to extreme volatility and non-periodic spikes \cite{p20_g2025advanced, p25_forootani2022shortterm, p57_ren2022review}. G~R et al. (2025) \cite{p20_g2025advanced} evaluated hybrid XGBoost-ANN models on the UCI benchmark, while Forootani et al. (2022) \cite{p25_forootani2022shortterm} demonstrated that \textbf{tree-based ensembles consistently match or outperform deep recurrent networks} for single-household forecasting.
+
+\subsection{Non-Leaky Autoregressive Lag Structures}
+\label{subsec:non_leaky_autoregressive_lag_structures}
+
+A prevalent form of data leakage arises from including contemporaneous electrical variables ($I_t, V_t$) as inputs \cite{p20_g2025advanced, p36_devanathan2025explainable}, which reduces the task to trivial contemporaneous regression ($R^2 > 0.999$). This study's load pipeline relies exclusively on historical autoregressive lags and cyclical temporal encodings, as detailed in Chapter~\ref{chap:dataset_architecture}, Section~\ref{subsec:data_load_feature_engineering}.
+
+\input{tables/literature/table_c_uncertainty_risk.tex}
+
+\section{Uncertainty Quantification \& Risk-Aware Decision Systems}
+\label{sec:uncertainty_quantification_risk_aware_decision_systems}
+
+Deterministic point forecasts provide an incomplete basis for risk-critical energy management \cite{p26_sesay2026beyond, p27_suresh2026nonparametric, p31_javadi2021conditional}. Three major UQ approaches appear in the literature: (1)~\textbf{Quantile Regression \& Pinball Loss:} Sesay et al. (2026) \cite{p26_sesay2026beyond} and Yang et al. (2024) \cite{p29_yang2024novel} implemented deep quantile networks, which can suffer from quantile crossing anomalies \cite{p26_sesay2026beyond}; (2)~\textbf{Conformal Prediction:} Suresh et al. (2026) \cite{p27_suresh2026nonparametric} explored Adaptive Conformal Inference with finite-sample coverage guarantees, though edge relay mapping remains unaddressed; and (3)~\textbf{Scenario Trees \& CVaR Bounding:} Javadi et al. (2021) \cite{p31_javadi2021conditional} and van der Meer et al. (2021) \cite{p32_van2021alternative} applied CVaR and Stochastic MPC, where scenario trees scale exponentially with horizon length and require desktop solvers \cite{p31_javadi2021conditional, p32_van2021alternative}. To bridge statistical rigor and edge feasibility, this project develops an empirical heteroskedastic residual margin partitioning errors into conditional meteorological and diurnal buckets (Chapter~\ref{chap:methodology}, Section~\ref{sec:meth_risk_module}; Chapter~\ref{chap:results}, Section~\ref{sec:res_risk}).
+
+\input{tables/literature/table_d_xai_methods.tex}
+
+\section{Explainable AI in Energy Management Systems}
+\label{sec:explainable_ai_in_energy_management_systems}
+
+As ML models assume greater operational authority, interpretability has become a prerequisite for user trust and system debugging \cite{p35_aduama2026explainable, p36_devanathan2025explainable, p58_machlev2022explainable}.
+
+\subsection{Attribution Methods (SHAP vs. LIME)}
+\label{subsec:attribution_methods_shap_vs_lime}
+
+Post-hoc XAI techniques include perturbation-based local surrogates (LIME) and game-theoretic Shapley frameworks (SHAP) \cite{p35_aduama2026explainable, p36_devanathan2025explainable}. Devanathan et al. (2025) \cite{p36_devanathan2025explainable} showed that LIME's perturbations yield inconsistent rankings, while TreeSHAP guarantees exact additivity ($\hat{f}(x) = E[f(x)] + \sum \phi_i$) and satisfies classical Shapley axioms (efficiency, symmetry, additivity, dummy) \cite{p35_aduama2026explainable}.
+
+\subsection{The Need for Decoupled Model-Level vs. System-Level XAI}
+\label{subsec:the_need_for_decoupled_model_level_vs_system_level_xai}
+
+A critical gap is the \textbf{conflation of model-level forecast attributions with system-level control causality} \cite{p01_nejati2026explainable, p36_devanathan2025explainable, p39_teixeira2025explainable}. Prior studies either apply SHAP solely to forecasts without linking to relay actions \cite{p35_aduama2026explainable, p41_bhandary2024enhancing}, or to black-box DRL policies presenting raw Shapley vectors \cite{p01_nejati2026explainable}. We resolve this via a decoupled dual-layer architecture: Layer~1 computes TreeSHAP attributions, while Layer~2 generates deterministic causal explanations for relay admission decisions (Chapter~\ref{chap:methodology}, Section~\ref{sec:meth_xai_framework}).
+
+\input{tables/literature/table_e_hardware_iot.tex}
+
+\section{Embedded Hardware Platforms \& Real-Time IoT Implementation}
+\label{sec:embedded_hardware_platforms_real_time_iot_implementation}
+
+Physical realization requires deploying energy management logic onto embedded hardware \cite{p03_yuan2025smart, p08_huy2023realtime, p42_de2026espsbased}.
+
+\subsection{Hardware Review Across Literature}
+\label{subsec:hardware_review_across_literature}
+
+Hardware implementations in the literature fall into three categories: (1)~\textbf{Hardware-in-the-Loop Emulation:} Yuan et al. (2025) \cite{p03_yuan2025smart} deployed DSP control on a Typhoon HIL 402 emulator, though equipment costs preclude residential deployment; (2)~\textbf{Single-Board Computer Gateways:} Huy et al. (2023) \cite{p08_huy2023realtime} and Rivkin et al. (2025) \cite{p51_rivkin2025aiot} used Raspberry Pi Linux nodes, where full OS overhead incurs high quiescent power ($3\text{--}7\text{ W}$) and scheduling jitter; and (3)~\textbf{Microcontroller Implementations:} de Sousa et al. (2026) \cite{p42_de2026espsbased}, Pradhan et al. (2025) \cite{p43_pradhan2025iotbased}, Singh et al. (2025) \cite{p44_singh2025iotbased}, and Siregar et al. (2023) \cite{p45_siregar2023smart} deployed ESP32 nodes with modular sensors (ADE7953, PZEM-004T, SCT-013) and cloud telemetry.
+
+\subsection{Safety Interlocks \& Dual-Core FreeRTOS Decoupling}
+\label{subsec:safety_interlocks_dual_core_freertos_task_decoupling}
+
+Prior microcontroller literature exhibits two critical vulnerabilities: (1)~\textbf{single-threaded blocking loops} freezing metrology during network routines \cite{p43_pradhan2025iotbased, p45_siregar2023smart}, and (2)~\textbf{absence of break-before-make transfer interlocks} risking AC cross-conduction \cite{p42_de2026espsbased, p44_singh2025iotbased}. We resolve both via dual-core FreeRTOS task partitioning and a $300\text{ ms}$ software dead-time interlock (Chapter~\ref{chap:methodology}, Section~\ref{sec:meth_firmware_hardware}).
+
+\section{Synthesis, Critical Research Gaps, and Project Motivation}
+\label{sec:synthesis_critical_research_gaps_and_thesis_motivation}
+
+While individual disciplines have advanced, existing research remains fragmented across isolated domains (Table~\ref{tab:synthesis_gap_mapping}). Six critical gaps persist: (1)~optimization solver overhead and DRL policy opacity; (2)~target circularity in solar forecasting; (3)~target leakage in load forecasting; (4)~edge infeasibility of complex probabilistic UQ; (5)~XAI conflation of feature attributions with control causality; and (6)~firmware blocking loops without physical safety interlocks. This project resolves these through an integrated cyber-physical architecture combining non-circular ML forecasting, empirical heteroskedastic safety buffers, decoupled dual-layer XAI, and dual-core FreeRTOS firmware.
+
+\clearpage
+\input{tables/literature/table_f_synthesis_gap_mapping.tex}
+
+\section{Chapter Summary}
+\label{sec:chapter_summary}
+
+This chapter reviewed 58 peer-reviewed publications across six core residential HEMS pillars: optimization, solar forecasting, load forecasting, uncertainty quantification, explainable AI, and embedded hardware. Six prevailing limitations were identified: (1)~combinatorial solver overhead and opaque DRL policies; (2)~target circularity from simultaneous GTI in solar modeling; (3)~autoregressive data leakage from contemporaneous features in load forecasting; (4)~reliance on deterministic point forecasts neglecting heteroskedastic error bounds; (5)~conflation of model feature importance with control causality; and (6)~single-threaded firmware loops lacking break-before-make phase isolation.
+
+These convergent limitations motivate the cyber-physical Solar-Aware HEMS framework. The subsequent chapter (Chapter~\ref{chap:dataset_architecture}: Dataset and Feature Engineering) details the dual-dataset architecture, target leakage remediation protocols, and non-circular feature pipelines designed to overcome these empirical vulnerabilities.

@@ -1,0 +1,65 @@
+\chapter{Database Schemas and REST API Specifications}
+\label{app:database_api}
+
+\section{PostgreSQL Relational Database Schema Matrix}
+\label{sec:app_db_schema_matrix}
+
+\begin{table}[!htbp]\renewcommand{\arraystretch}{0.92}\footnotesize\setlength{\tabcolsep}{3pt}
+\centering
+\caption{Supabase PostgreSQL Relational Schema Architecture and Entity Constraints}
+\label{tab:db_schema_matrix}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|l|l|p{6.8cm}|}
+\hline
+\textbf{Entity Name} & \textbf{Primary Key} & \textbf{Foreign Keys / References} & \textbf{Key Column Fields} & \textbf{Integrity Constraints \& Security / RLS Purpose} \\
+\hline
+\texttt{sensor\_readings} & \texttt{id} (BIGSERIAL) & -- & \texttt{voltage\_v}, \texttt{current\_a}, \texttt{power\_w}, \texttt{energy\_accum\_kwh}, \texttt{cal\_status} & High-throughput 3s telemetry and calibration stream; RLS allows authenticated edge ingestion. \\
+\hline
+\texttt{device\_controls} & \texttt{device\_id} (TEXT) & -- & \texttt{load\_1}, \texttt{load\_2}, \texttt{load\_3}, \texttt{load\_4}, \texttt{cal\_command}, \texttt{updated\_at} & Desired relay source state; 15s optimistic concurrency locking and edge command polling. \\
+\hline
+\texttt{solar\_predictions} & \texttt{id} (BIGSERIAL) & -- & \texttt{ts}, \texttt{predicted\_kw}, \texttt{safe\_kw}, \texttt{sigma}, \texttt{model\_version} & 24-hour non-circular solar forecasts; authenticated API read access for decision scheduling. \\
+\hline
+\texttt{load\_predictions} & \texttt{id} (BIGSERIAL) & -- & \texttt{ts}, \texttt{predicted\_kw}, \texttt{conservative\_kw}, \texttt{sigma}, \texttt{model\_version} & 24-hour shifted autoregressive load forecasts; authenticated API read access for scheduling. \\
+\hline
+\texttt{device\_requests} & \texttt{id} (BIGSERIAL) & -- & \texttt{device\_name}, \texttt{rated\_power\_kw}, \texttt{duration\_hours}, \texttt{decision}, \texttt{reason} & Tracks user admission queries; records duration ceiling evaluation and safe surplus margins. \\
+\hline
+\texttt{user\_actions} & \texttt{id} (BIGSERIAL) & -- & \texttt{device\_id}, \texttt{load\_key}, \texttt{target\_source}, \texttt{triggered\_by}, \texttt{created\_at} & Audit trail of manual vs scheduled relay actions; provenance tracking across operational modes. \\
+\hline
+\texttt{profiles} & \texttt{id} (UUID) & \texttt{id} $\to$ \texttt{auth.users(id)} & \texttt{email}, \texttt{role}, \texttt{status}, \texttt{created\_at}, \texttt{approved\_at} & \texttt{CHECK(role IN ('admin', 'user'))}, \texttt{CHECK(status IN ('pending', 'approved', 'rejected'))}; Admin approval workflow. \\
+\hline
+\texttt{chat\_messages} & \texttt{id} (UUID) & \texttt{user\_id} $\to$ \texttt{auth.users(id)} & \texttt{session\_id}, \texttt{role}, \texttt{content}, \texttt{tool\_calls}, \texttt{created\_at} & \texttt{CHECK(role IN ('user', 'assistant'))}; Per-user isolated conversational history with SolarMate AI. \\
+\hline
+\texttt{user\_solar\_estimates} & \texttt{id} (BIGSERIAL) & \texttt{user\_id} $\to$ \texttt{auth.users(id)} & \texttt{capacity\_kw}, \texttt{panel\_count}, \texttt{tilt\_deg}, \texttt{estimated\_kwh}, \texttt{created\_at} & User-configured rooftop PV capacity parameters and manual baseline generation estimates. \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\section{FastAPI REST Endpoints Specification}
+\label{sec:app_api_spec}
+
+\begin{table}[!htbp]\renewcommand{\arraystretch}{0.92}\footnotesize\setlength{\tabcolsep}{3pt}
+\centering
+\caption{FastAPI Microservices REST Interface Specification}
+\label{tab:api_endpoints_summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|p{3.2cm}|p{3.5cm}|p{4.5cm}|}
+\hline
+\textbf{HTTP Method} & \textbf{Endpoint Route} & \textbf{Request Payload} & \textbf{Response Payload} & \textbf{Functional Responsibilities} \\
+\hline
+\texttt{POST} & \texttt{/ingest} & JSON ($V_{\text{RMS}}, I_{\text{RMS}},$ \linebreak $P, E, T, H, R$) & \texttt{\{"status": "ok"\}} & High-throughput edge telemetry ingestion at 3-second cadence. \\
+\hline
+\texttt{GET} & \texttt{/api/device/status} & Query (\texttt{device\_id}) & JSON (Relay target states, lock window) & Low-latency edge command polling endpoint (1.5-second cadence). \\
+\hline
+\texttt{POST} & \texttt{/predict} & JSON (Start timestamp, horizon) & JSON (24-hour solar \& load vectors) & Executes non-circular ML forecasting across 24-hour horizon. \\
+\hline
+\texttt{POST} & \texttt{/risk} & JSON ($\hat{P}_{\text{pv}}, \hat{P}_{\text{load}},$ \linebreak $c_t, h_t, k$) & JSON ($S_{\text{safe}}$, lower/upper bounds) & Computes heteroskedastic safe surplus and evaluates admission. \\
+\hline
+\texttt{POST} & \texttt{/xai/explain} & JSON (Prediction timestamp, model) & JSON (TreeSHAP $\phi_i$ attributions) & Generates on-demand local feature attributions and waterfall data. \\
+\hline
+\texttt{POST} & \texttt{/chat} & JSON (User query, history) & JSON (Assistant response, tool actions) & Services SolarMate conversational assistant with tool-calling. \\
+\hline
+\end{tabular}%
+}
+\end{table}
+

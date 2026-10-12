@@ -1,0 +1,108 @@
+\chapter{Study Area and Dataset Collection} 
+\label{Ch_Chapter3}
+
+\section{Dataset Design}
+\subsection{Data Description} 
+
+\subsubsection{Plant Disease Description}
+
+Table~ 3.1 presents the symptoms and representative sample images of selected diseases included in the dataset.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Sample Disease Image.pdf}
+    % \caption{Plant Disease Description}
+    \label{fig:pdf_image}
+\end{figure}
+
+
+
+
+
+
+\subsection{Image Acquisition and Annotation} 
+\
+\subsection{Data Annotation and Labeling} 
+\subsection{Image Pre-processing} Pre-processing includes:
+
+\subsubsection{Image Resizing (224 × 224 pixels):} In the pre-processing stage, all captured leaf images are resized to \textbf{240$\times$240} pixels to reduce computation while maintaining feature integrity to match the input requirements of the Swin Transformer model. We also remove the background of each image to minimize irrelevant information and facilitate the deep learning model so that it can extract features more accurately. 
+\subsubsection{Normalization of pixel values} We normalize the pixel intensity values using min-max normalization. Here, each pixel value is  divided by 255 to keep it in the range of \textbf{[0,1]}. It ensures stable and efficient model training.
+\subsubsection{Label Encoding: } Categorical disease labels were transformed into numerical representations so that they could be processed by the deep learning model. 
+
+
+\subsection{Data Augmentation} To improve model generalization and reduce overfitting, several augmentation techniques were applied to the training dataset.
+\begin{itemize}
+
+\item \textbf{Random Resized Crop:}
+Images were randomly cropped and resized to $224 \times 224$ pixels with a scale range of 0.8--1.0, enabling the model to learn disease symptoms at different scales.
+
+\item \textbf{Horizontal Flip:}
+A random horizontal flip with a probability of 0.5 was applied to improve the model's ability to recognize disease patterns regardless of leaf orientation.
+
+\item \textbf{Random Rotation:}
+Images were randomly rotated within a range of $\pm20^\circ$ to simulate variations in camera angles during image acquisition.
+
+\item \textbf{Random Affine Transformation:}
+Affine transformations including rotation ($\pm10^\circ$), translation ($\pm10\%$), and scaling (0.9--1.1) were applied to enhance robustness against positional and geometric variations.
+
+\item \textbf{Color Jitter:}
+Brightness, contrast, and saturation were randomly adjusted within a range of $\pm0.2$ to improve performance under varying lighting conditions.
+
+\end{itemize}
+
+\subsection{Sampling Strategy} The dataset was divided into training, validation, and test sets using a stratified sampling strategy with a ratio of 70:15:15. This ensured that each disease category maintained approximately the same class distribution across all subsets, facilitating unbiased model training and reliable performance evaluation.
+
+\begin{itemize}
+
+\item \textbf{Training Set:}
+Used for learning model parameters and feature representations from the leaf images.
+
+\item \textbf{Validation Set:}
+Used during training to monitor model performance and optimize hyperparameters.
+
+\item \textbf{Test Set:}
+Used for the final evaluation of the trained model on unseen data.
+
+\item \textbf{Stratified Sampling:}
+Stratification ensured that each disease category maintained approximately the same proportion across the training, validation, and test subsets, helping to:
+    \begin{itemize}
+        \item Reduce sampling bias,
+        \item Prevent data leakage,
+        \item Provide reliable performance estimation.
+    \end{itemize}
+
+\end{itemize}
+
+\subsection{Hyperparameter Tuning}
+
+To identify the optimal training configuration, multiple experiments were conducted by varying key hyperparameters and evaluating their impact on model performance. The final hyperparameter settings were selected based on validation accuracy and overall model generalization.
+
+\subsubsection{Final Hyperparameter Configuration}
+
+\begin{table}[h]
+\centering
+\caption{Final Hyperparameter Settings}
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Parameter} & \textbf{Value} \\
+\hline
+Image Size & $224 \times 224$ \\
+Batch Size & 16 \\
+Learning Rate & $1 \times 10^{-4}$ \\
+Optimizer & AdamW \\
+Learning Rate Scheduler & Cosine Annealing \\
+Loss Function & Weighted Cross-Entropy Loss \\
+\hline
+\end{tabular}
+\label{tab:hyperparameters}
+\end{table}
+
+\subsubsection{Learning Rate Scheduler}
+
+A Cosine Annealing learning rate scheduler was employed to gradually decrease the learning rate throughout the training process. This strategy facilitates smoother convergence, improves optimization stability, and helps the model avoid poor local minima.
+
+\subsubsection{Loss Function}
+
+Weighted Cross-Entropy Loss was utilized to address class imbalance within the dataset. By assigning higher weights to underrepresented disease categories, the loss function encourages the model to learn minority classes more effectively and reduces bias toward dominant classes.
+

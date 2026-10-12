@@ -1,0 +1,69 @@
+\chapter{Algorithm Pseudo-Code Listings}
+\label{app:algorithms}
+
+\section{Duration-Aware Safe Surplus Admission Engine}
+\label{sec:app_alg_admission}
+
+\noindent\textit{Algorithmic Scope Note:} Algorithm~1 formalizes the single-window duration-aware feasibility verification primitive for a supplied candidate start time $t_0$. In the 24-hour advisory scheduler (\texttt{POST /schedule/recommend}), this primitive is invoked iteratively across candidate hourly start slots to identify the recommended start time $t^*$.
+
+\begin{algorithm}[H]
+\small
+\DontPrintSemicolon
+\KwInput{Device power $P_{\text{req}}$ (kW), duration $D$ (hours), start hour $t_0$, risk multiplier $k$}
+\KwOutput{Decision $\in \{\text{ALLOW}, \text{DENY}\}$, minimum safe surplus $S_{\min}$, decision rationale}
+
+$n_{\text{hours}} \leftarrow \max(1, \, \lceil D \rceil)$\;
+$S_{\min} \leftarrow +\infty$\;
+\For{$h \leftarrow 0$ \KwTo $n_{\text{hours}}-1$}{
+    $t \leftarrow t_0 + h$\;
+    $\hat{P}_{\text{solar}}(t) \leftarrow \text{PredictSolar}(t)$, \quad $\hat{P}_{\text{load}}(t) \leftarrow \text{PredictLoad}(t)$\;
+    $\sigma_{\text{solar}}(t) \leftarrow \text{GetSolarSigma}(\text{CloudCover}(t))$, \quad $\sigma_{\text{load}}(t) \leftarrow \text{GetLoadSigma}(\text{Hour}(t))$\;
+    
+    $P_{\text{safe\_solar}}(t) \leftarrow \max(0, \, \hat{P}_{\text{solar}}(t) - k \cdot \sigma_{\text{solar}}(t))$\;
+    $P_{\text{cons\_load}}(t) \leftarrow \hat{P}_{\text{load}}(t) + k \cdot \sigma_{\text{load}}(t)$\;
+    $S(t) \leftarrow P_{\text{safe\_solar}}(t) - P_{\text{cons\_load}}(t)$\;
+    \If{$S(t) < S_{\min}$}{$S_{\min} \leftarrow S(t)$\;}
+}
+
+\eIf{$S_{\min} \ge P_{\text{req}}$}{
+    $\text{Decision} \leftarrow \text{ALLOW}$, \quad $\text{Reason} \leftarrow \text{Format}(\text{"Safe surplus satisfies device rating."})$\;
+}{
+    $\text{Decision} \leftarrow \text{DENY}$\;
+    $\text{Deficit} \leftarrow P_{\text{req}} - S_{\min}$, \quad $\text{Reason} \leftarrow \text{Format}(\text{"Surplus deficit: \%.3f kW."}, \text{Deficit})$\;
+}
+\Return{$\text{Decision}, S_{\min}, \text{Reason}$}\;
+\caption{Duration-Aware Risk-Quantified Appliance Admission Engine}
+\label{alg:duration_aware_engine}
+\end{algorithm}
+
+\section{Single-Owner Interlocked Break-Before-Make Relay State Machine}
+\label{sec:app_alg_relay_statemachine}
+
+\begin{algorithm}[H]
+\small
+\DontPrintSemicolon
+\KwInput{Channel $c \in \{1, 2, 3, 4\}$, target source $S_{\text{target}} \in \{\text{GRID}, \text{SOLAR}\}$, dead-time $T_{\text{dead}} = 300\text{ ms}$}
+\KwOutput{Hardware relay state update status $\in \{\text{SUCCESS}, \text{UNCHANGED}\}$}
+
+$S_{\text{current}} \leftarrow \text{GetChannelState}(c)$\;
+\If{$S_{\text{target}} == S_{\text{current}}$}{\Return{$\text{UNCHANGED}$}\;}
+
+\tcp{Step 1: Acquire exclusive relay ownership mutex}
+$\text{xSemaphoreTake}(\text{RelayMutex}, \text{portMAX\_DELAY})$\;
+
+\tcp{Step 2: De-energize active source coil (Break)}
+\If{$S_{\text{current}} == \text{GRID}$}{$\text{digitalWrite}(\text{PIN\_GRID}[c], \text{COIL\_OFF})$\;}
+\ElseIf{$S_{\text{current}} == \text{SOLAR}$}{$\text{digitalWrite}(\text{PIN\_SOLAR}[c], \text{COIL\_OFF})$\;}
+
+\tcp{Step 3: Enforce break-before-make software dead-time}
+$\text{vTaskDelay}(\text{pdMS\_TO\_TICKS}(T_{\text{dead}}))$\;
+
+\tcp{Step 4: Energize target source coil (Make)}
+\If{$S_{\text{target}} == \text{GRID}$}{$\text{digitalWrite}(\text{PIN\_GRID}[c], \text{COIL\_ON})$\;}
+\ElseIf{$S_{\text{target}} == \text{SOLAR}$}{$\text{digitalWrite}(\text{PIN\_SOLAR}[c], \text{COIL\_ON})$\;}
+
+$\text{SetChannelState}(c, S_{\text{target}})$, \quad $\text{xSemaphoreGive}(\text{RelayMutex})$\;
+\Return{$\text{SUCCESS}$}\;
+\caption{Single-Owner Interlocked Break-Before-Make Relay State Machine}
+\label{alg:relay_interlock_statemachine}
+\end{algorithm}

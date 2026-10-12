@@ -1,0 +1,104 @@
+% =============================================================================
+% SECTION VI: UNCERTAINTY QUANTIFICATION AND RISK-AWARE DECISION ENGINE
+% =============================================================================
+\subsection{Condition-Stratified Heteroskedastic Risk Engine}
+\label{sec:uncertainty_risk}
+
+To transition from vulnerable deterministic point forecasts to risk-hedged physical dispatch, forecast errors are modeled as condition-stratified heteroskedastic distributions rather than uniform noise.
+
+\subsubsection{Condition-Stratified Heteroskedastic Dispersion}
+Let chronological predictions be $\hat{P}_{\text{solar}}(t)$ and $\hat{P}_{\text{load}}(t)$, with observed realizations $P_{\text{solar, actual}}(t)$ and $P_{\text{load, actual}}(t)$. The prediction residuals are:
+\begin{equation}
+\begin{aligned}
+e_{\text{solar}}(t) &= P_{\text{solar, actual}}(t) - \hat{P}_{\text{solar}}(t), \\
+e_{\text{load}}(t) &= P_{\text{load, actual}}(t) - \hat{P}_{\text{load}}(t)
+\end{aligned}
+\label{eq:residuals}
+\end{equation}
+Rather than assuming constant Gaussian variance across all operating conditions, empirical residuals are grouped according to physical operating regimes. The dispersion parameters $\sigma_{\text{solar}}(c_t)$ and $\sigma_{\text{load}}(h_t)$ parameterize an empirical risk lookup table, enabling fast $\mathcal{O}(1)$ real-time gating that dynamically scales safety buffers with physical volatility:
+
+\textit{1) Solar Cloud-Cover Stratification:} Residual dispersion expands significantly under turbulent cloud movement. Residuals are partitioned across three cloud-cover strata ($c_t \in [0, 100\%]$):
+\begin{equation}
+\sigma_{\text{solar}}(c_t) = \begin{cases}
+\sigma_{\text{clear}}, & \text{if } c_t \in [0, 20\%] \\
+\sigma_{\text{partly}}, & \text{if } c_t \in (20\%, 60\%] \\
+\sigma_{\text{overcast}}, & \text{if } c_t \in (60\%, 100\%]
+\end{cases}
+\label{eq:solar_stratification}
+\end{equation}
+
+\textit{2) Load Diurnal Clock-Hour Stratification:} Household consumption volatility is governed by occupant diurnal routines rather than weather variations, partitioned across four temporal quadrants ($h_t \in [0, 23]$):
+\begin{equation}
+\sigma_{\text{load}}(h_t) = \begin{cases}
+\sigma_{\text{night}}, & h_t \in [0, 5] \quad (\text{Baseload}) \\
+\sigma_{\text{morning}}, & h_t \in [6, 11] \quad (\text{Activity Rise}) \\
+\sigma_{\text{afternoon}}, & h_t \in [12, 17] \quad (\text{Variable Midday}) \\
+\sigma_{\text{evening}}, & h_t \in [18, 23] \quad (\text{Peak Spikes})
+\end{cases}
+\label{eq:load_stratification}
+\end{equation}
+
+\textit{3) Conservative Net Safe Surplus Evaluation:} The dispatch engine hedges against renewable deficits by applying asymmetric safety multipliers ($k \cdot \sigma$) to generation and demand:
+\begin{align}
+S_{\text{safe}}(t) &= \max\left(0, \; \hat{P}_{\text{solar}}(t) - k \cdot \sigma_{\text{solar}}(c_t)\right), \label{eq:safe_solar} \\
+P_{\text{cons}}(t) &= \hat{P}_{\text{load}}(t) + k \cdot \sigma_{\text{load}}(h_t), \label{eq:cons_load} \\
+S_{\text{net,safe}}(t) &= S_{\text{safe}}(t) - P_{\text{cons}}(t) \label{eq:net_safe_surplus}
+\end{align}
+where $S_{\text{safe}}(t)$ is the conservative generation lower bound (clamped at zero at night), $P_{\text{cons}}(t)$ is the conservative demand upper bound, and $S_{\text{net,safe}}(t)$ represents net usable renewable headroom exclusively available for shiftable appliance transfer. The aggregate proportion of forecasted generation preserved under risk factor $k$ is quantified by the conservative solar availability ratio: $\eta_{\text{avail}}(k) = \left( \sum_{t} S_{\text{safe}}(t; k) / \sum_{t} \hat{P}_{\text{solar}}(t) \right) \times 100\%$.
+
+\subsubsection{Receding-Horizon Admission Control and Anti-Chattering Constraints}
+For an appliance request characterized by rated active power $P_{\text{device}}$ (kW) and continuous operational cycle duration $D$ (hours, rounded up to $n_{\text{hours}} = \lceil D \rceil$ discrete hourly blocks):
+\begin{equation}
+\text{Decision}(t) = \begin{cases}
+\text{ALLOW}, & \text{if } S_{\text{net,safe}}(t) \ge P_{\text{device}} \\
+\text{DENY}, & \text{otherwise}
+\end{cases}
+\label{eq:admission_decision}
+\end{equation}
+When immediate transfer is denied ($S_{\text{net,safe}}(t) < P_{\text{device}}$), the decision engine executes a lookahead search across the 24-hour horizon ($H = 24$) to identify the earliest continuous window satisfying:
+\begin{equation}
+\begin{aligned}
+t^* = \min \Bigl\{ & \tau \in [t+1, \; t+H-n_{\text{hours}}] \; \Big| \\
+& \min_{j \in [0, n_{\text{hours}}-1]} S_{\text{net,safe}}(\tau + j) \ge P_{\text{device}} \Bigr\}
+\end{aligned}
+\label{eq:optimal_window}
+\end{equation}
+Under Receding Horizon Control (RHC), physical relay transfer is committed strictly for the immediate step ($h=1$), while multi-hour trajectory $t^*$ serves as non-binding guidance re-evaluated hourly, preventing multi-step recursive error compounding. Algorithm~\ref{alg:risk_aware_scheduling} synthesizes the complete admission and lookahead procedure.
+
+\begin{algorithm}[t]
+\caption{Risk-Aware Appliance Admission and Lookahead Scheduling Procedure}
+\label{alg:risk_aware_scheduling}
+\small
+\begin{algorithmic}[1]
+\REQUIRE Forecast horizon $H = 24$, appliance rating $P_{\text{device}}$, operational duration $n_{\text{hours}} = \lceil D \rceil$, safety multiplier $k$, current hour $t$, cloud cover $c_t$, hour quadrant $h_t$.
+\ENSURE Operational decision: $\text{ALLOW}$ (immediate transfer), $\text{DEFER}$ (to hour $t^*$), or $\text{DENY}$ (grid retention).
+\STATE Retrieve point forecasts $\hat{P}_{\text{solar}}(\tau), \hat{P}_{\text{load}}(\tau)$ for $\tau \in [t, t+H]$
+\FOR{$\tau = t$ \TO $t+H$}
+    \STATE Retrieve condition dispersion $\sigma_{\text{solar}}(c_\tau)$ and $\sigma_{\text{load}}(h_\tau)$ via (\ref{eq:solar_stratification}), (\ref{eq:load_stratification})
+    \STATE $S_{\text{safe}}(\tau) \gets \max\left(0, \; \hat{P}_{\text{solar}}(\tau) - k \cdot \sigma_{\text{solar}}(c_\tau)\right)$
+    \STATE $P_{\text{cons}}(\tau) \gets \hat{P}_{\text{load}}(\tau) + k \cdot \sigma_{\text{load}}(h_\tau)$
+    \STATE $S_{\text{net,safe}}(\tau) \gets S_{\text{safe}}(\tau) - P_{\text{cons}}(\tau)$
+\ENDFOR
+\IF{$S_{\text{net,safe}}(t) \ge P_{\text{device}}$}
+    \STATE Dispatch transfer command to edge node (Core~1 executes BBM sequence (\ref{eq:bbm_sequence}))
+    \RETURN $\text{ALLOW} \quad (\text{Grant admission for solar transfer})$
+\ELSE
+    \STATE Search earliest start hour satisfying continuous duration:
+    \STATE $t^* \gets \min \Bigl\{ \tau \in [t+1, t+H-n_{\text{hours}}] \;\Big|\; \min_{j=0}^{n_{\text{hours}}-1} S_{\text{net,safe}}(\tau + j) \ge P_{\text{device}} \Bigr\}$
+    \IF{$t^*$ exists}
+        \RETURN $\text{DEFER} \quad (\text{Schedule deferral to hour } t^*)$
+    \ELSE
+        \RETURN $\text{DENY} \quad (\text{Retain on utility grid mains})$
+    \ENDIF
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+
+\textit{Operational Mechanics and Computational Complexity:} Algorithm~\ref{alg:risk_aware_scheduling} operates with total time complexity $\mathcal{O}(H)$, executing three deterministic stages: (i) condition-stratified safe surplus evaluation via (\ref{eq:net_safe_surplus}) requiring $\mathcal{O}(1)$ operations per hourly step; (ii) immediate threshold gating via (\ref{eq:admission_decision}) to commit transfers to edge Core~1; and (iii) a linear scan across $H$ to locate the earliest continuous deferral window $t^*$ via (\ref{eq:optimal_window}) or safely enforce grid baseload retention.
+
+\textit{State Reconciliation Holdoff and Anti-Chattering Interlocks:} To prevent telemetry race conditions across cloud networks, a 15-second state-reconciliation holdoff is enforced following each actuation command. Furthermore, to eliminate rapid relay cycling under intermittent cloud shadows, the cyber-physical architecture enforces two hardware-level hysteresis constraints:
+\begin{equation}
+T_{\text{dwell}} \ge 180\text{ s}, \quad \Delta P_{\text{hyst}} \ge 50\text{ W}
+\label{eq:hysteresis_filters}
+\end{equation}
+ensuring relays cannot toggle faster than once every 180~seconds, and state transitions require a surplus margin delta exceeding 50~Watts.

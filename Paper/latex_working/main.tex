@@ -1,0 +1,97 @@
+\documentclass[journal,twocolumn,10pt]{IEEEtran}
+
+% --- Standard IEEE Packages ---
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{url}
+\ifCLASSOPTIONcompsoc
+  \usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\else
+  \usepackage[caption=false,font=footnotesize]{subfig}
+\fi
+\usepackage{microtype}
+%\usepackage{flushend}
+\usepackage{rotating}
+\usepackage{ragged2e}
+
+% --- Precise Float Spacing and Distance Optimization ---
+\setlength{\textfloatsep}{6pt plus 1pt minus 2pt}
+\setlength{\floatsep}{4pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{6pt plus 1pt minus 2pt}
+\setlength{\dblfloatsep}{4pt plus 1pt minus 1pt}
+\setlength{\intextsep}{4pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{2pt plus 1pt minus 1pt}
+\setlength{\belowcaptionskip}{-2pt plus 1pt minus 1pt}
+
+% --- Hyperlinks for Clickable Citations and Cross-References (IEEE IoTJ Style) ---
+\usepackage[colorlinks=true,
+            linkcolor=blue,
+            citecolor=blue,
+            urlcolor=blue]{hyperref}
+
+% Path to figures directory (self-contained for Overleaf / LaTeX)
+\graphicspath{{figures/}}
+
+% Correct bad hyphenation here
+\hyphenation{op-ti-cal net-works semi-conduc-tor Free-RTOS Tree-SHAP}
+
+% Standard IEEEtran formatting (IEEE IoTJ compliance)
+
+\begin{document}
+
+\title{Risk-Aware and Explainable AI for Solar-Integrated Residential Energy Management Under Forecast Uncertainty: An IoT-Enabled Framework}
+\author{Shahriar~Alom~Masud,
+        Mehedi~Hasan~Shohid,
+        and~Farzana~Akter%
+\thanks{Shahriar~Alom~Masud, Mehedi~Hasan~Shohid, and Farzana~Akter are with the Department of Internet of Things and Robotics Engineering, University of Frontier Technology, Bangladesh (UFTB), Kaliakair, Gazipur 1750, Bangladesh (e-mail: shahriar0002@std.uftb.ac.bd; mehedi0002@std.uftb.ac.bd; farzana0001@uftb.ac.bd).}%
+}
+
+% Paper headers (will be added by the journal upon publication)
+
+
+\maketitle
+
+\begin{abstract}
+Residential rooftop photovoltaic (PV) integration introduces critical challenges for Home Energy Management Systems (HEMS) due to generation intermittency and AC transfer hazards between asynchronous power sources. Existing solutions largely rely on unhedged deterministic forecasts and lack operational transparency. This study presents Solar-Aware HEMS, an explainable, risk-aware cyber-physical framework combining physical edge actuation with non-circular machine learning. At the predictive layer, Random Forest estimators achieve high fidelity for modeled rooftop PV generation from exogenous meteorological reanalysis ($R^2 = 0.9547$, $\text{MAE} = 0.0641$~kW) and one-step-ahead household load ($R^2 = 0.5929$, $\text{MAE} = 0.3321$~kW, a $+65.41\%$ relative improvement over persistence). To mitigate forecast volatility, an empirical condition-stratified uncertainty engine dynamically gates appliance transfers ($k=0.5$), achieving a $99.43\%$ non-hazardous safety rate for $0.50$~kW loads ($1$ incorrect admission across $176$ synthetic test pairs, with $8/9$ precision), while heavy $1.20$~kW loads are constrained by array headroom ($S_{\text{net,safe}} \le 0.418$~kW under $k=1.0$ gating). System transparency is provided through TreeSHAP attributions and a read-only Large Language Model advisory interface. At the hardware edge, a dual-core FreeRTOS ESP32 firmware executes a $300$~ms break-before-make software dead-time safeguard across an 8-channel relay matrix, complemented by edge metrology verified across 5,244 live telemetry packets during a 4.37-hour bench run. The framework demonstrates the operational feasibility of risk-buffered, explainable supervisory switching for residential prosumers.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Home Energy Management Systems (HEMS), Rooftop Photovoltaics, Solar Energy Forecasting, Load Forecasting, Machine Learning, Uncertainty Quantification, Explainable AI (XAI), SHAP, Internet of Things (IoT), Risk-Aware Scheduling.
+\end{IEEEkeywords}
+
+\IEEEpeerreviewmaketitle
+
+% --- Modular Section Inclusions ---
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/04_system_architecture}
+\input{sections/05_forecasting_models}
+\input{sections/06_uncertainty_risk}
+\input{sections/07_explainable_ai}
+\input{sections/08_hardware_implementation}
+\input{sections/09_results_discussion}
+\input{sections/10_limitations}
+
+\input{sections/11_conclusion}
+
+% --- References ---
+\makeatother
+\phantomsection
+\noindent\textit{Data and Code Availability:} All raw and processed datasets (UCI household electrical demand~\cite{dataset_uci_household_load} and Kaliakair Open-Meteo solar meteorology~\cite{dataset_openmeteo_era5_solar}), feature engineering pipelines, trained model checkpoints, synthetic evaluation benchmarks, firmware, and full-stack telemetry software are openly accessible at \url{https://github.com/Masud744/solar-aware-hems}.
+\vspace{4pt}
+
+%\IEEEtriggeratref{20}
+\IEEEtriggercmd{\enlargethispage{1.5\baselineskip}}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

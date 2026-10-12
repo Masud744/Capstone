@@ -1,0 +1,1651 @@
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+% Theme and typography
+\usetheme{metropolis}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{amsmath,amssymb}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{pifont}
+\usepackage{microtype}
+\usepackage{graphicx}
+
+% Color Palette - Emerald Green & Slate Modern Theme
+\definecolor{PrimaryForest}{HTML}{0B301D}
+\definecolor{AccentEmerald}{HTML}{008D46}
+\definecolor{SoftMint}{HTML}{EBF6F0}
+\definecolor{WarmAmber}{HTML}{D97706}
+\definecolor{DarkSlate}{HTML}{1E293B}
+\definecolor{MutedGray}{HTML}{64748B}
+\definecolor{CardBg}{HTML}{F8FAFC}
+\definecolor{AlertRed}{HTML}{DC2626}
+\definecolor{LightRed}{HTML}{FEF2F2}
+\definecolor{BorderGrey}{HTML}{CBD5E1}
+\definecolor{NavyBlue}{HTML}{1D4ED8}
+\definecolor{LightBlue}{HTML}{EFF6FF}
+
+% Metropolis Customization
+\setbeamercolor{palette primary}{bg=PrimaryForest, fg=white}
+\setbeamercolor{palette secondary}{bg=AccentEmerald, fg=white}
+\setbeamercolor{structure}{fg=AccentEmerald}
+\setbeamercolor{normal text}{fg=DarkSlate}
+\setbeamercolor{frametitle}{bg=PrimaryForest, fg=white}
+\setbeamercolor{progress bar}{fg=AccentEmerald, bg=PrimaryForest!30}
+\setbeamertemplate{frame numbering}[fraction]
+
+% Custom Card Boxes with double-brace title protection
+\tcbuselibrary{skins}
+\newtcolorbox{statcard}[2][]{
+  colback=CardBg, colframe=AccentEmerald,
+  coltitle=white, colbacktitle=AccentEmerald,
+  fonttitle=\bfseries\scriptsize, title={{#2}},
+  boxrule=0.7pt, arc=2pt,
+  left=3pt, right=3pt, top=2pt, bottom=2pt,
+  #1
+}
+
+\newtcolorbox{alertcard}[2][]{
+  colback=LightRed, colframe=AlertRed,
+  coltitle=white, colbacktitle=AlertRed,
+  fonttitle=\bfseries\scriptsize, title={{#2}},
+  boxrule=0.7pt, arc=2pt,
+  left=3pt, right=3pt, top=2pt, bottom=2pt,
+  #1
+}
+
+\newtcolorbox{ambercard}[2][]{
+  colback=WarmAmber!6, colframe=WarmAmber,
+  coltitle=white, colbacktitle=WarmAmber,
+  fonttitle=\bfseries\scriptsize, title={{#2}},
+  boxrule=0.7pt, arc=2pt,
+  left=3pt, right=3pt, top=2pt, bottom=2pt,
+  #1
+}
+
+\newtcolorbox{infocard}[2][]{
+  colback=SoftMint, colframe=AccentEmerald!90!PrimaryForest,
+  coltitle=white, colbacktitle=AccentEmerald!90!PrimaryForest,
+  fonttitle=\bfseries\scriptsize, title={{#2}},
+  boxrule=0.7pt, arc=2pt,
+  left=3pt, right=3pt, top=2pt, bottom=2pt,
+  #1
+}
+
+\newtcolorbox{bluecard}[2][]{
+  colback=LightBlue, colframe=NavyBlue,
+  coltitle=white, colbacktitle=NavyBlue,
+  fonttitle=\bfseries\scriptsize, title={{#2}},
+  boxrule=0.7pt, arc=2pt,
+  left=3pt, right=3pt, top=2pt, bottom=2pt,
+  #1
+}
+
+% Pill Badges
+\newcommand{\badge}[2]{\tikz[baseline=(b.base)]{\node[rounded corners=2pt, fill=#1, text=white, inner sep=2pt, font=\bfseries\tiny] (b) {#2};}}
+\newcommand{\cmark}{\textcolor{AccentEmerald}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{AlertRed}{\ding{55}}}
+
+% Document Metadata
+\title{Solar-Aware Risk-Bounded Home Energy Management System (HEMS)}
+\subtitle{Robust Forecasting, Asymmetric Uncertainty Bounds, and Edge Safety for Domestic Photovoltaic Integration}
+\author{\textbf{Shahriar Alom Masud} \and Co-Investigators}
+\institute{Department of Electrical and Electronic Engineering\\BRAC University, Dhaka, Bangladesh}
+\date{\scriptsize Undergraduate Capstone Thesis \& Journal Defense\\[0.5em]
+\badge{AccentEmerald}{ESP32 Edge Hardware} \quad
+\badge{NavyBlue}{FastAPI + Supabase} \quad
+\badge{WarmAmber}{Asymmetric Safe Surplus} \quad
+\badge{PrimaryForest}{Explainable AI}}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1: TITLE SLIDE
+% ==============================================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ==============================================================================
+% SLIDE 2: TABLE OF CONTENTS (MANDATORY SECTION)
+% ==============================================================================
+\begin{frame}{Table of Contents: Presentation Roadmap}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Part I: Context, Literature Review \& Problem}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{03--05:} Motivation, Problem Statement \& Limitations
+          \item \textbf{06--09:} Evidence-Based Literature Review (Pillars 1--4)
+          \item \textbf{10--13:} Research Gaps, Novelty, RQs \& Contributions
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.3em}
+      \begin{statcard}{Part II: System Concept \& Predictive Modeling}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{14--15:} System Concept \& 4-Tier Cloud/Edge Architecture
+          \item \textbf{16--17:} Data Provenance \& Forensic Target Leakage Removal
+          \item \textbf{18--19:} Forecasting Methodology \& Verified Model Benchmarks
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Part III: Risk-Aware Decision Engine \& UQ}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{20--21:} Bucketed UQ \& Asymmetric Safe Surplus
+          \item \textbf{22--24:} Canonical Viva Scenario ($k=1.5$), Gating \& Schedule
+          \item \textbf{25--26:} Decoupled Two-Tier XAI \& Read-Only SolarMate AI
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.3em}
+      \begin{statcard}{Part IV: Hardware, Results, References \& Backup}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{27--30:} ESP32 FreeRTOS, 300\,ms BBM, Full-Stack \& Metrology
+          \item \textbf{31--34:} Decision Validation, Video Demo, Limits \& Roadmap
+          \item \textbf{35--37:} Dedicated Academic References (58-Paper Corpus)
+          \item \textbf{38--47:} Technical Defense Appendix (Backup Slides B1--B9)
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3: MOTIVATION - SOLAR INTERMITTENCY & GRID PENALTIES
+% ==============================================================================
+\begin{frame}{Motivation: Domestic Solar Intermittency \& Grid Penalties}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{The Physical Reality of Rooftop Solar}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{3pt}
+          \item Solar photovoltaic generation is inherently volatile and non-stationary.
+          \item Cloud transients can drop PV output by \textbf{60--80\% within seconds}, creating severe power imbalances.
+          \item Residential loads are uncoordinated and stochastic: heavy appliances (1.0--2.5\,kW) turn on unpredictably.
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.3em}
+      \begin{alertcard}{The Financial Penalty of Unhedged Dispatch}
+        \scriptsize
+        Dispatching loads based on optimistic point forecasts causes sudden, unexpected grid imports during expensive peak tariff windows.
+      \end{alertcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}{Core Operational Challenge}
+        \scriptsize
+        How can a home energy management system:
+        \begin{enumerate}\setlength\itemsep{3pt}
+          \item Maximize local clean solar self-consumption?
+          \item Mitigate expensive peak grid import charges?
+          \item Execute deterministically on low-cost edge microcontrollers without unsafe switching or solver crashes?
+        \end{enumerate}
+      \end{infocard}
+      \vspace{0.3em}
+      \begin{statcard}{Project Research Scope}
+        \scriptsize
+        An integrated end-to-end framework: Causal ML forecasting $\to$ Asymmetric uncertainty quantification $\to$ Dual-core FreeRTOS physical relay switching.
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4: PROBLEM STATEMENT - THE FAILURE OF DETERMINISTIC POINT FORECASTS
+% ==============================================================================
+\begin{frame}{Problem Statement: The Failure of Deterministic Point Forecasts}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Conventional Deterministic Net Surplus}
+        \scriptsize
+        Standard HEMS platforms calculate net available solar surplus using naive point forecasts:
+        \[
+        \hat{S}_{\text{naive}}(t) = \hat{P}_{\text{solar}}(t) - \hat{P}_{\text{load}}(t)
+        \]
+        \textbf{Naive Admission Rule:}
+        \[
+        \text{Admit appliance if } \hat{S}_{\text{naive}}(t) \ge P_{\text{appliance}}
+        \]
+      \end{statcard}
+      \vspace{0.2em}
+      \begin{alertcard}{The Flaw: Point Forecasts Have Zero Safety Margin}
+        \scriptsize
+        If actual solar drops below predicted ($\hat{P}_{\text{solar}} - P_{\text{solar}} > 0$) or domestic baseload spikes, the system is immediately forced into unhedged peak grid import.
+      \end{alertcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Risk Asymmetry in Energy Management}
+        \scriptsize
+        Forecast errors are financially and operationally asymmetric:
+        \begin{itemize}\setlength\itemsep{3pt}
+          \item \textbf{Overestimating Solar (Costly Penalty):}
+            Forces unexpected grid import at high retail tariffs; can trip branch circuit breakers.
+          \item \textbf{Underestimating Solar (Benign Opportunity Cost):}
+            Causes minor solar export or temporary curtailment; zero direct financial penalty.
+        \end{itemize}
+        \vspace{2pt}
+        \textit{Standard symmetric loss metrics (MSE, RMSE) fail to account for this critical operational asymmetry.}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5: WHY EXISTING HEMS IS NOT ENOUGH - THREE CRITICAL GAPS
+% ==============================================================================
+\begin{frame}{Why Existing HEMS Is Not Enough: Three Critical Gaps}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{statcard}{1. Symmetric Error Flaw}
+        \scriptsize
+        \textbf{Literature Flaw:}
+        Assumes symmetric, Gaussian error distributions $\mathcal{N}(0, \sigma^2)$ across all operating regimes.
+        \vspace{2pt}
+
+        \textbf{Physical Reality:}
+        PV error variance is heavily \textbf{heteroscedastic}:
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item Night ($GHI = 0$): zero variance.
+          \item Midday ($GHI > 800\,\text{W/m}^2$): high cloud variability ($\sigma > 0.5\,\text{kW}$).
+        \end{itemize}
+        Homoscedastic bounds over-hedge at night and under-hedge during midday.
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.32\textwidth}
+      \begin{alertcard}{2. Simulation Disconnect}
+        \scriptsize
+        \textbf{Literature Flaw:}
+        Over 90\% of published HEMS studies terminate at Python or MATLAB simulation scripts.
+        \vspace{2pt}
+
+        \textbf{Physical Reality:}
+        Simulation ignores physical edge execution:
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item No hardware Break-Before-Make (BBM) switching interlocks.
+          \item Risk of catastrophic grid-inverter short-circuit cross-conduction.
+          \item Microcontroller RAM constraints and metrology drift are ignored.
+        \end{itemize}
+      \end{alertcard}
+    \end{column}
+
+    \begin{column}{0.32\textwidth}
+      \begin{ambercard}{3. Black-Box Opacity}
+        \scriptsize
+        \textbf{Literature Flaw:}
+        Complex Reinforcement Learning (DRL) or neural schedulers operate as opaque black boxes.
+        \vspace{2pt}
+
+        \textbf{Physical Reality:}
+        Homeowners reject automations they cannot interpret:
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item Consumers override schedules when reasons are unstated.
+          \item LLM assistants introduce catastrophic actuation risks if given direct hardware switching authority.
+        \end{itemize}
+      \end{ambercard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 6: LITERATURE REVIEW (1/4): OPTIMIZATION & SCHEDULING PARADIGMS
+% ==============================================================================
+\begin{frame}{Literature Review (1/4): HEMS Optimization \& Scheduling Paradigms}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Classical Optimization: MILP \& MPC}
+        \scriptsize
+        \textbf{Mixed-Integer Linear Programming (MILP):}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textit{Yuan et al. (2025) [P03]}, \textit{Javadi et al. (2021) [P31]}, \textit{Zhang et al. (2025) [P52]}.
+          \item Guarantees exact mathematical optimality within modeled constraints.
+          \item \textbf{Limitation:} Combinatorial explosion ($x_{i,t} \in \{0, 1\}$) renders multi-appliance scheduling NP-hard; relies on commercial solvers (CPLEX, Gurobi) on desktop PCs. Infeasible on low-cost microcontrollers.
+        \end{itemize}
+        \vspace{2pt}
+        \textbf{Model Predictive Control (MPC):}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textit{Yuan et al. (2025) [P03]}, \textit{van der Meer et al. (2021) [P32]}.
+          \item Receding horizon improves intra-hour disturbance rejection.
+          \item \textbf{Limitation:} Demands continuous online matrix inversions and quadratic solver re-evaluations at every step.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Deep RL vs. Heuristic Rule Engines}
+        \scriptsize
+        \textbf{Deep Reinforcement Learning (DRL):}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textit{Nejati Amiri et al. (2026) [P01]}, \textit{Huy et al. (2023) [P08]}, \textit{Zhang et al. (2024) [P53]}.
+          \item Model-free DDPG / Actor-Critic agents optimize battery/load dispatch with millisecond forward inference.
+          \item \textbf{Limitation:} High sample inefficiency; convergence instability; black-box opacity with zero formal guarantees against relay constraint violations during extreme weather.
+        \end{itemize}
+        \vspace{2pt}
+        \textbf{Rule-Based Heuristic Engines:}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textit{Devanathan et al. (2025) [P02]}, \textit{Siregar et al. (2023) [P45]}.
+          \item Lightweight, $\mathcal{O}(1)$ arithmetic; directly deployable on embedded hardware.
+          \item \textbf{Limitation:} Operate strictly on unhedged point forecasts without uncertainty margins, causing severe grid import surges.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 7: LITERATURE REVIEW (2/4): FORECASTING, LEAKAGE & UNCERTAINTY
+% ==============================================================================
+\begin{frame}{Literature Review (2/4): Forecasting Paradigms, Target Leakage \& UQ}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Solar \& Household Load Forecasting}
+        \scriptsize
+        \textbf{Solar PV Generation Modeling:}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textit{Brester et al. (2023) [P18]}, \textit{Hossain et al. (2020) [P19]}, \textit{Verdone \& Panella (2025) [P14]}.
+          \item Physical models require uncalibrated tilt/thermal parameters; ML models yield superior accuracy from weather archives.
+          \item \textbf{Target Circularity Flaw:} Literature models frequently ingest concurrent Global Tilted Irradiance ($GTI(t_0)$) to predict power output ($P \approx \eta A \cdot GTI$), creating artificially inflated $R^2 \approx 1.000$ that fails in live operation.
+        \end{itemize}
+        \vspace{2pt}
+        \textbf{Residential Load Forecasting:}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textit{G R et al. (2025) [P20]}, \textit{Irankhah et al. (2024) [P22]}, \textit{Forootani et al. (2022) [P25]}, \textit{Ren et al. (2022) [P57]}.
+          \item High volatility in single homes due to unaggregated occupant behavior. Tree ensembles match or outperform deep networks.
+          \item \textbf{Submetering Leakage Flaw:} Studies often leak contemporaneous circuit submetering ($\sum SM_j(t_0)$) or total current ($I_{\text{total}}$).
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Uncertainty Quantification (UQ) Methods}
+        \scriptsize
+        \textbf{Quantile Regression \& Pinball Loss:}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textit{Sesay et al. (2026) [P26]}, \textit{Yang et al. (2024) [P29]}.
+          \item Estimates percentiles ($q_{0.10}, q_{0.90}$) without parametric assumptions.
+          \item \textbf{Limitation:} Deep quantile networks require GPU servers; suffer from \textit{quantile crossing anomalies} without non-crossing penalties.
+        \end{itemize}
+        \vspace{2pt}
+        \textbf{Scenario Trees \& CVaR Bounding:}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textit{Javadi et al. (2021) [P31]}, \textit{van der Meer et al. (2021) [P32]}.
+          \item Conditional Value-at-Risk bounds tail loss distributions.
+          \item \textbf{Limitation:} Tree dimensions scale exponentially with horizon; solver-heavy and intractable for microcontrollers.
+        \end{itemize}
+        \vspace{2pt}
+        \textbf{Conformal Prediction:}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textit{Suresh et al. (2026) [P27]}. Adaptive conformal inference provides marginal coverage bounds, but literature lacks coupling to physical relay logic.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 8: LITERATURE REVIEW (3/4): EXPLAINABILITY & HARDWARE REALIZATION
+% ==============================================================================
+\begin{frame}{Literature Review (3/4): Explainability (XAI) \& Embedded Edge Hardware}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Explainable AI (XAI) in Energy Systems}
+        \scriptsize
+        \textbf{Attribution Paradigms (SHAP vs. LIME):}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textit{Aduama et al. (2026) [P35]}, \textit{Devanathan et al. (2025) [P36]}, \textit{Bhandary et al. (2024) [P41]}, \textit{Machlev et al. (2022) [P58]}.
+          \item LIME produces local approximations with sampling instability.
+          \item Lundberg's TreeSHAP guarantees game-theoretic axioms (Efficiency, Symmetry, Dummy, Additivity).
+        \end{itemize}
+        \vspace{2pt}
+        \textbf{The Explainability Conflation Gap:}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textit{Teixeira et al. (2025) [P39]}, \textit{Nejati Amiri et al. (2026) [P01]}.
+          \item Prior work applies XAI strictly in a \textbf{model-only silo} (explaining why $\hat{P}$ was predicted).
+          \item Completely fails to explain \textit{system-level control causality} (e.g., why an appliance was denied or deferred), causing consumer distrust and manual overrides.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Embedded IoT Testbeds \& Edge Safety}
+        \scriptsize
+        \textbf{Edge Controller Platforms:}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textit{Yuan et al. (2025) [P03]}: Typhoon HIL 402 + DSP (High cost, not deployable in homes).
+          \item \textit{Huy et al. (2023) [P08]}, \textit{Rivkin et al. (2025) [P51]}: Raspberry Pi Linux gateways (High 3--7\,W power, OS jitter).
+          \item \textit{de Sousa et al. (2026) [P42]}, \textit{Pradhan et al. (2025) [P43]}, \textit{Singh et al. (2025) [P44]}, \textit{Siregar et al. (2023) [P45]}: ESP32 smart meters and relays.
+        \end{itemize}
+        \vspace{2pt}
+        \textbf{The Physical Edge Safety Deficits:}
+        \begin{enumerate}\setlength\itemsep{2pt}
+          \item \textbf{Blocking Single-Threaded Loops:} WiFi/HTTP polling freezes the main MCU thread for seconds, stalling analog AC sampling.
+          \item \textbf{Absence of Break-Before-Make (BBM):} Switching loads between Grid and Solar without software-enforced dead-time risks dead short-circuits and phase cross-conduction.
+        \end{enumerate}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 9: LITERATURE REVIEW (4/4): THEMATIC SYNTHESIS MATRIX
+% ==============================================================================
+\begin{frame}{Literature Review (4/4): Synthesis Matrix \& Categorical Benchmarking}
+  \scriptsize
+  \begin{table}[h]
+    \centering
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{p{2.2cm}p{3.2cm}p{3.2cm}p{3.2cm}>{\bfseries}p{3.6cm}}
+      \toprule
+      \textbf{Dimension} & \textbf{Deterministic / MILP} & \textbf{Deep RL (DRL)} & \textbf{Existing IoT Rules} & \textbf{Our Proposed HEMS} \\
+      \midrule
+      \textbf{Optimization / Engine} & Exact optimality; solver-heavy; desktop GAMS/CPLEX [P03,P31] & Model-free DDPG; sample-inefficient; black-box [P01,P08] & Greedy heuristic scheduler; no risk margins [P02,P45] & Closed-form $\mathcal{O}(1)$ Asymmetric Safe Surplus ($S_{\text{safe}}$) \\
+      \textbf{Predictive Modeling} & Point forecasts or scenario trees; frequent circularity [P18] & Surrogate neural policy; black-box regression [P01] & Deterministic regression; leaky submetering [P20,P36] & Causal, non-circular RF ($R^2=0.9547$ Solar, $R^2=0.5929$ Load) \\
+      \textbf{Uncertainty Handling} & None or CVaR scenario trees; exponential scaling [P31,P32] & Implicit reward penalty; no formal bounds [P01] & None; assumes point accuracy; severe grid surges [P02] & Condition-bucketed empirical variance; $k=1.0$ calibration \\
+      \textbf{Explainability (XAI)} & None; dual variables uninterpretable to users & Raw policy Shapley bars; conflates model/action [P01] & None or rigid hardcoded text templates [P39] & Decoupled Two-Tier XAI: TreeSHAP + Natural Language Causal Rules \\
+      \textbf{Hardware \& Safety} & Simulation only; no physical MCU or relays & Simulation only; Python Gym environments [P01] & Single-threaded Arduino; no BBM dead-time [P43,P45] & Dual-core FreeRTOS ESP32, 300\,ms software BBM, True-RMS metrology \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \vspace{-0.3em}
+  \begin{infocard}{Synthesis Rationale}
+    \scriptsize
+    While prior studies advance individual silos, they leave a critical void: \textbf{a unified, leakage-free, risk-bounded decision engine capable of deterministic real-time execution on physical edge microcontrollers}.
+  \end{infocard}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 10: RESEARCH GAP - THE 5 SYSTEMIC DISCONNECTS
+% ==============================================================================
+\begin{frame}{Research Gap: The 5 Systemic Disconnects in Existing Literature}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertcard}{Predictive \& Statistical Gaps}
+        \scriptsize
+        \begin{enumerate}\setlength\itemsep{3pt}
+          \item \textbf{Target Circularity in Solar Benchmarks:}
+            Prevalent reliance on contemporaneous solar irradiance ($GTI(t_0)$) masks true operational forecasting error during weather transitions [P18, P35].
+          \item \textbf{Data Leakage in Load Forecasting:}
+            Pervasive inclusion of contemporaneous submetering ($\sum SM_j(t_0)$) and total current intensity obscures true single-household predictability [P20, P36].
+          \item \textbf{Computational Bottleneck of Downstream UQ:}
+            Advanced probabilistic UQ (CVaR, SMPC, deep quantiles) requires commercial desktop solvers, rendering it unusable on low-cost IoT microcontrollers [P26, P31].
+        \end{enumerate}
+      \end{alertcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{alertcard}{Hardware \& Human-Centric Gaps}
+        \scriptsize
+        \begin{enumerate}\setcounter{enumi}{3}\setlength\itemsep{3pt}
+          \item \textbf{Explainability Conflation \& Omission of Control Causality:}
+            XAI literature focuses almost exclusively on explaining model-level regression curves, leaving end-users without actionable explanations for why an appliance was denied or deferred [P35, P36, P39].
+          \item \textbf{Hardware Safety \& Real-Time Task Coupling Deficits:}
+            IoT prototypes lack FreeRTOS task pinning to decouple blocking telemetry from high-speed metrology, and fail to implement software-enforced break-before-make dead-time interlocks during grid/solar transfers [P42, P44, P45].
+        \end{enumerate}
+      \end{alertcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 11: SYSTEM NOVELTY & KEY DIFFERENTIATORS (4 PILLARS)
+% ==============================================================================
+\begin{frame}{System Novelty \& Key Differentiators}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{1. Asymmetric Safe Surplus Metric}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item Novel uncertainty coupling: subtracts conditional variance from solar while adding variance to domestic load.
+          \item Closed-form $\mathcal{O}(1)$ arithmetic evaluation directly executable on low-cost microcontrollers without numerical solvers.
+          \item Dynamically accounts for heteroscedastic irradiance without assuming Gaussian normality.
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.3em}
+      \begin{statcard}{2. Closed-Loop Physical HIL Testbed}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item ESP32 DevKit V1 dual-core FreeRTOS separating 1.0\,Hz ADC metrology from network I/O.
+          \item Software-enforced \textbf{300\,ms Break-Before-Make dead-time} preventing grid-inverter cross-conduction.
+          \item True-RMS voltage ($K_V=0.619060$) and current sensing.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{3. Causal Leakage-Free ML Suite}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item Audited feature pipeline utilizing solely strictly causal historical lags ($t-1, t-2, t-24$) and cyclical astronomical encodings.
+          \item Out-of-sample evaluated on held-out test splits: Solar $R^2 = 0.9547$, Load $R^2 = 0.5929$.
+          \item Provenance-verified against flawed leaky baselines ($R^2 \approx 1.0000$).
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.3em}
+      \begin{statcard}{4. Decoupled Two-Tier Explainable AI}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Layer 1 (Model XAI):} TreeSHAP local feature attribution explaining predictive drivers.
+          \item \textbf{Layer 2 (System XAI):} Natural language causal rules explaining admission decisions and deferral windows.
+          \item \textbf{SolarMate AI:} Interactive conversational assistant operating under \textbf{strictly read-only boundaries} (zero actuator tools).
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 12: RESEARCH QUESTIONS (RQ1-RQ3)
+% ==============================================================================
+\begin{frame}{Research Questions (RQ1--RQ3)}
+  \begin{columns}[T]
+    \begin{column}{\textwidth}
+      \begin{statcard}{RQ1: Causal Predictive Viability under Domestic Stochasticity}
+        \small
+        Can machine learning models trained strictly on historical causal lags and astronomical variables deliver reliable day-ahead predictions under severe single-household domestic load stochasticity without resorting to target-leaking contemporaneous inputs?
+      \end{statcard}
+      \vspace{0.4em}
+      \begin{statcard}{RQ2: Asymmetric Risk-Bounded Hedging \& Gating Feasibility}
+        \small
+        How can condition-bucketed uncertainty quantification be formulated into an asymmetric closed-form metric ($S_{\text{safe}}$) that provides high empirical solar self-consumption protection without inducing excessive demand curtailment or requiring commercial desktop optimization solvers?
+      \end{statcard}
+      \vspace{0.4em}
+      \begin{statcard}{RQ3: Edge Microcontroller Feasibility \& Break-Before-Make Safety}
+        \small
+        Can an affordable, dual-core embedded edge controller (ESP32) execute simultaneous ADC metrology, cloud telemetry, and safe Break-Before-Make AC power routing without phase cross-conduction or core-starvation?
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 13: OBJECTIVES & MAIN CONTRIBUTIONS
+% ==============================================================================
+\begin{frame}{Objectives \& Main Contributions}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Research Objectives}
+        \scriptsize
+        \begin{enumerate}\setlength\itemsep{3pt}
+          \item \textbf{Leakage-Free Predictive Suite:} Build causal forecasting models for solar generation and household load demand.
+          \item \textbf{Asymmetric Risk Engine:} Formulate closed-form Safe Surplus ($S_{\text{safe}}$) using condition-bucketed heteroscedastic empirical variance.
+          \item \textbf{Physical Edge Testbed:} Deploy dual-core FreeRTOS firmware on ESP32 with 300\,ms BBM transfer protection and True-RMS metrology.
+          \item \textbf{Decoupled Explainability:} Implement TreeSHAP attribution coupled with read-only natural language advisory (SolarMate AI).
+        \end{enumerate}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}{Quantitative Achieved Milestones}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2.5pt}
+          \item \textbf{Solar RF Champion:} $\mathbf{R^2 = 0.9547}$, $\text{MAE} = 0.0641\,\text{kW}$, $\text{RMSE} = 0.1244\,\text{kW}$.
+          \item \textbf{Load RF Champion:} $\mathbf{R^2 = 0.5929}$, $\text{MAE} = 0.3321\,\text{kW}$, $\text{RMSE} = 0.4838\,\text{kW}$.
+          \item \textbf{Operational Risk Calibration ($k=1.0$):} \\
+            $\mathbf{93.92\%}$ empirical solar coverage, $\mathbf{81.50\%}$ solar utilization, $\mathbf{88.36\%}$ load coverage.
+          \item \textbf{Canonical Viva Hedging ($k=1.5$):} \\
+            $\mathbf{96.05\%}$ empirical solar coverage; prevents 0.425\,kW unhedged deficit during cloud transients.
+          \item \textbf{Edge Safety:} 300\,ms software BBM dead-time ($15.0\times$ nominal safety margin) eliminating cross-conduction.
+          \item \textbf{Production Platform:} React + Vite, FastAPI, Supabase PostgreSQL stack with TreeSHAP \& read-only SolarMate AI.
+        \end{itemize}
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 14: SYSTEM CONCEPT - WHAT DOES OUR SYSTEM DO?
+% ==============================================================================
+\begin{frame}{System Concept: What Does Our System Do?}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \begin{statcard}{5-Step Autonomous Operational Pipeline}
+        \scriptsize
+        \begin{enumerate}\setlength\itemsep{3pt}
+          \item \textbf{24-Hour Day-Ahead ML Forecasting:}
+            Random Forest champions ingest Open-Meteo weather and historical lag features to predict solar PV yield and household baseload.
+          \item \textbf{Condition-Bucketed Uncertainty Quantification:}
+            Retrieves empirical standard errors ($\sigma_{\text{solar}}, \sigma_{\text{load}}$) stratified by cloud cover and hour-of-day.
+          \item \textbf{Asymmetric Safe Surplus Derivation:}
+            Computes $S_{\text{safe}}(t) = P_{\text{solar,safe}}(t) - P_{\text{load,cons}}(t)$ using risk multiplier $k$.
+          \item \textbf{Deterministic Admission \& Gating:}
+            Compares candidate appliance rated power against $S_{\text{safe}}$; enforces 180\,s state dwell lock.
+          \item \textbf{Physical Edge Routing:}
+            ESP32 triggers dual Songle relay banks with 300\,ms BBM dead-time between Grid and Solar buses.
+        \end{enumerate}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.46\textwidth}
+      \begin{infocard}{End-User Transparency \& Control}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{3pt}
+          \item \textbf{Automated Lookahead Scheduling:}
+            Identifies optimal future operating windows ($t^*$) if an appliance is deferred due to cloud risk.
+          \item \textbf{Interactive Natural Language Advisory:}
+            Homeowners interact with SolarMate AI to query live solar headroom, baseload trends, and scheduling advice.
+          \item \textbf{Strictly Read-Only Safety Boundary:}
+            SolarMate AI has zero actuator tools; physical switching is governed exclusively by backend risk logic and edge firmware.
+        \end{itemize}
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 15: OVERALL SYSTEM ARCHITECTURE - 4-TIER PIPELINE
+% ==============================================================================
+\begin{frame}{Overall System Architecture: 4-Tier Pipeline}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \includegraphics[width=\linewidth, height=0.72\textheight, keepaspectratio]{assets/slide_12_system_architecture.png}
+    \end{column}
+
+    \begin{column}{0.45\textwidth}
+      \begin{statcard}{Tier 1: Physical Actuation \& Metrology}
+        \scriptsize
+        ESP32 DevKit V1, ZMPT101B voltage module, ACS712-20A current sensor, DHT22, two 4-channel Songle active-LOW relay modules, Walton 60\,W test load.
+      \end{statcard}
+      \vspace{0.1em}
+      \begin{statcard}{Tier 2: Edge Communication}
+        \scriptsize
+        ADC sampling \& RMS metrology (Core 0, 1\,Hz) $\longleftrightarrow$ MQTT / HTTP over Wi-Fi (Core 1, 5\,s).
+      \end{statcard}
+      \vspace{0.1em}
+      \begin{statcard}{Tier 3: Cloud Machine Learning Engine}
+        \scriptsize
+        FastAPI (Python) REST backend, Supabase PostgreSQL database, RF models, Bucketed UQ, Lookahead Scheduler.
+      \end{statcard}
+      \vspace{0.1em}
+      \begin{statcard}{Tier 4: Human-in-the-Loop Interface}
+        \scriptsize
+        React + Vite Dashboard, TreeSHAP explainer, strictly read-only SolarMate AI conversational assistant.
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 16: DATASET PROVENANCE & MICROGRID SPECS
+% ==============================================================================
+\begin{frame}{Dataset Provenance \& Microgrid System Specs}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Solar PV Generation Data (Kaliakair, BD)}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Source:} Open-Meteo Solar API historical \& reanalysis archive ($N=58{,}056$ hourly intervals, 2020--2026).
+          \item \textbf{Coordinates:} $24.07^\circ\,\text{N},\, 90.22^\circ\,\text{E}$ (Gazipur district).
+          \item \textbf{Physical System Model:} Calibrated 5-panel array ($12.10\,\text{m}^2$, $\eta=19.0\%$, $PR=0.92$).
+          \item \textbf{Peak PV Capacity:} $\mathbf{P_{\text{peak}} = 2.115\,\text{kWp}}$.
+          \item \textbf{Environmental Features:} Direct Normal (DNI), Diffuse (DHI), Global Horizontal Irradiance (GHI), ambient temperature.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Household Load Data (UCI Benchmark)}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Source:} UCI Individual Household Electric Power Consumption dataset (Sceaux, France).
+          \item \textbf{Observations:} Hourly resampled from 1-minute ground telemetry ($N=34{,}168$ hours, 2006--2010).
+          \item \textbf{Characteristics:} Severe single-household stochasticity, extreme peak-to-average ratio ($>8.5$), submetering breakdown.
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.2em}
+      \begin{ambercard}{Academic Pairing Disclosure}
+        \scriptsize
+        Cross-regional pairing represents a decoupled proof-of-concept for microgrid energy management under realistic single-home stochasticity and tropical solar profiles.
+      \end{ambercard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 17: PREPROCESSING - TARGET LEAKAGE REMOVAL
+% ==============================================================================
+\begin{frame}{Preprocessing: Target Leakage Removal \& Causal Features}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertcard}{Flawed Naive Baselines (Target Leakage)}
+        \scriptsize
+        Initial naive models reported suspiciously perfect performance:
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Flawed Solar Model ($R^2 \approx 1.0000$):}
+            Ingested contemporaneous Global Horizontal Irradiance ($GHI(t_0)$). In operational reality, ground-truth pyranometer irradiance is unavailable day-ahead!
+          \item \textbf{Flawed Load Model ($R^2 \approx 0.9993$):}
+            Included active submetering sums ($\sum SM_j(t_0)$) that constitute $>85\%$ of total load.
+        \end{itemize}
+        \textbf{Diagnosis:} Target leakage artificially masked forecasting errors.
+      \end{alertcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Causal Feature Remediation}
+        \scriptsize
+        Purged all future and contemporaneous target proxies:
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Autoregressive Lags:} Strictly causal historical load lags ($P_{t-1}, P_{t-2}, P_{t-24}, P_{t-168}$).
+          \item \textbf{Rolling Statistics:} 3-hour, 24-hour rolling means and standard deviations.
+          \item \textbf{Cyclical Encodings:} $\sin/\cos$ transformations for hour-of-day, day-of-week, and month.
+          \item \textbf{Solar Physical Encodings:} Solar elevation angle, clear-sky index, and ambient temperature forecasts.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 18: FORECASTING METHODOLOGY
+% ==============================================================================
+\begin{frame}{Forecasting Methodology: Temporal Split \& Benchmark Suite}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Validation Protocol}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{3pt}
+          \item \textbf{Temporal Train/Test Split:} Strict chronological partition (no random shuffling to prevent temporal lookahead leakage).
+          \item \textbf{Solar Split:} 80\% Train ($N=46{,}444$ hours) / 20\% Held-Out Test ($N=11{,}612$ hours).
+          \item \textbf{Load Split:} 80\% Train ($N=27{,}636$ hours) / 20\% Held-Out Test ($N=6{,}532$ hours).
+          \item \textbf{Cross-Validation:} 5-fold rolling-origin expanding window cross-validation.
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.2em}
+      \begin{statcard}{Standard Error Metrics}
+        \scriptsize
+        \[
+        R^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}, \quad \text{MAE} = \frac{1}{N}\sum |y_i - \hat{y}_i|, \quad \text{RMSE} = \sqrt{\frac{1}{N}\sum (y_i - \hat{y}_i)^2}
+        \]
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Evaluated Benchmark Algorithms}
+        \scriptsize
+        Evaluated 6 distinct model families:
+        \begin{enumerate}\setlength\itemsep{2pt}
+          \item \textbf{Random Forest (RF):} Non-linear bootstrap ensemble.
+          \item \textbf{LightGBM:} Gradient-boosted histogram decision trees.
+          \item \textbf{XGBoost:} Regularized gradient tree boosting.
+          \item \textbf{Gradient Boosting (GBR):} Stage-wise additive model.
+          \item \textbf{Ridge Regression:} L2-regularized linear baseline.
+          \item \textbf{Persistence Baseline:} $y(t) = y(t - 24)$ baseline.
+        \end{enumerate}
+      \end{statcard}
+      \vspace{0.2em}
+      \begin{infocard}{Selection Criterion}
+        \scriptsize
+        Champion models selected by minimizing out-of-sample RMSE and MAE on held-out chronological test sets.
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 19: FORECASTING PERFORMANCE - CHAMPION MODELS
+% ==============================================================================
+\begin{frame}{Forecasting Performance: Solar \& Load Champion Models}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth, height=0.50\textheight, keepaspectratio]{assets/slide_16_solar_benchmark.png}
+      \begin{statcard}{Solar Champion: Random Forest}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item $\mathbf{R^2 = 0.9547}$ (vs.\ Persistence $R^2=0.741$)
+          \item $\mathbf{\text{MAE} = 0.0641\,\text{kW}}$, $\mathbf{\text{RMSE} = 0.1244\,\text{kW}}$
+          \item Captures diurnal profile and clear-sky envelope accurately.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth, height=0.50\textheight, keepaspectratio]{assets/slide_16_load_benchmark.png}
+      \begin{statcard}{Load Champion: Random Forest}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item $\mathbf{R^2 = 0.5929}$ (vs.\ Persistence $R^2=0.312$)
+          \item $\mathbf{\text{MAE} = 0.3321\,\text{kW}}$, $\mathbf{\text{RMSE} = 0.4838\,\text{kW}}$
+          \item Realistic performance under high single-household stochasticity without intrusive submetering.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 20: UNCERTAINTY QUANTIFICATION - BUCKETED VARIANCE
+% ==============================================================================
+\begin{frame}{Uncertainty Quantification: Condition-Bucketed Empirical Variance}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth, height=0.70\textheight, keepaspectratio]{assets/slide_17_bucketed_uncertainty.png}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Why Homoscedastic Bounds Fail}
+        \scriptsize
+        Standard UQ uses a single static standard deviation $\sigma$.
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item Night ($\hat{P}_{\text{solar}} = 0$): static $\sigma$ creates impossible negative bounds.
+          \item Midday ($\hat{P}_{\text{solar}} > 1.5\,\text{kW}$): cloud variability causes massive residual spread.
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.2em}
+      \begin{infocard}{Condition-Bucketed Methodology}
+        \scriptsize
+        Partition predicted range into discrete bins $b \in \{1, \dots, B\}$:
+        \[
+        \sigma_{\text{solar}}(b) = \sqrt{\frac{1}{N_b}\sum_{i \in b}(y_i - \hat{y}_i)^2}
+        \]
+        Provides dynamically scaled uncertainty bands reflecting actual operational regimes.
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 21: SAFE SURPLUS FORMULATION & ASYMMETRIC RISK PARAMETER
+% ==============================================================================
+\begin{frame}{Safe Surplus Formulation \& Asymmetric Risk Parameter ($k$)}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      \begin{statcard}{Mathematical Formulation}
+        \scriptsize
+        Lower-bound solar generation:
+        \[
+        P_{\text{solar,safe}}(t) = \max\left(0,\, \hat{P}_{\text{solar}}(t) - k \cdot \sigma_{\text{solar}}(b)\right)
+        \]
+        Upper-bound household baseload:
+        \[
+        P_{\text{load,cons}}(t) = \hat{P}_{\text{load}}(t) + k \cdot \sigma_{\text{load}}(b)
+        \]
+        \textbf{Asymmetric Safe Surplus ($S_{\text{safe}}$):}
+        \[
+        S_{\text{safe}}(t) = \max\left(0,\, P_{\text{solar,safe}}(t) - P_{\text{load,cons}}(t)\right)
+        \]
+      \end{statcard}
+      \vspace{0.1em}
+      \begin{infocard}{Empirical $k = 1.0$ Baseline Performance}
+        \scriptsize
+        \textbf{Solar Coverage = 93.92\%} $\mid$ \textbf{Solar Utilization = 81.50\%}\\
+        \textbf{Load Coverage = 88.36\%} (Trade-off disclosure: empirical bound).
+      \end{infocard}
+    \end{column}
+
+    \begin{column}{0.46\textwidth}
+      \includegraphics[width=\linewidth, height=0.72\textheight, keepaspectratio]{assets/slide_18_k_sensitivity.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 22: SAFE SURPLUS IN ACTION - STEP-BY-STEP CANONICAL EXAMPLE
+% ==============================================================================
+\begin{frame}{Safe Surplus in Action: Step-by-Step Canonical Viva Example}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Operational Scenario Setup ($k=1.5$)}
+        \scriptsize
+        \textbf{Time:} 11:00 AM (Variable Cloud Risk Window)\\
+        \textbf{Candidate Appliance:} 1.20\,kW Water Heater\\
+        \textbf{Authoritative Model Inputs:}
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item $\hat{P}_{\text{solar}} = \mathbf{2.10\,\text{kW}}$, $\sigma_{\text{solar}} = \mathbf{0.35\,\text{kW}}$
+          \item $\hat{P}_{\text{load}} = \mathbf{0.65\,\text{kW}}$, $\sigma_{\text{load}} = \mathbf{0.15\,\text{kW}}$
+          \item Risk Multiplier: $\mathbf{k = 1.5}$
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.2em}
+      \begin{alertcard}{Naive Deterministic Dispatcher}
+        \scriptsize
+        $\hat{S}_{\text{naive}} = 2.10 - 0.65 = \mathbf{1.45\,\text{kW}}$\\
+        \textbf{Decision:} $1.45 \ge 1.20 \implies$ \textbf{ALLOW}\\
+        \textbf{Outcome:} Cloud transient drops PV yield $\implies$ \textbf{Immediate unhedged peak grid import surge!}
+      \end{alertcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}{Our Risk-Bounded Engine ($k=1.5$)}
+        \scriptsize
+        Calculate Asymmetric Safe Bounds:
+        \[
+        P_{\text{solar,safe}} = 2.10 - (1.5 \times 0.35) = \mathbf{1.575\,\text{kW}}
+        \]
+        \[
+        P_{\text{load,cons}} = 0.65 + 0.150 = \mathbf{0.800\,\text{kW}}
+        \]
+        Calculate Net Safe Surplus:
+        \[
+        S_{\text{safe}} = 1.575 - 0.800 = \mathbf{0.775\,\text{kW}}
+        \]
+        \textbf{Decision:} Compare $S_{\text{safe}}$ vs.\ $P_{\text{rated}}$:
+        \[
+        0.775\,\text{kW} < 1.200\,\text{kW} \implies \mathbf{DENY}
+        \]
+        \textbf{Result:} \textbf{Protected from 0.425\,kW grid deficit!} Appliance safely deferred to lookahead clear-sky window.
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 23: DETERMINISTIC ADMISSION ENGINE & DURATION-AWARE GATING
+% ==============================================================================
+\begin{frame}{Admission Decision Engine \& 180\,s Decision Dwell Guard}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth, height=0.72\textheight, keepaspectratio]{assets/slide_20_operational_flowchart.png}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Tri-Level Admission Policy}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{1.5pt}
+          \item \textbf{ALLOW (Safe Solar):}
+            $P_{\text{rated}} \le S_{\text{safe}}(t) \implies$ Dispatch on Solar Bus.
+          \item \textbf{WARN / CONDITIONAL:}
+            $S_{\text{safe}}(t) < P_{\text{rated}} \le S_{\text{naive}}(t) \implies$ Alert user of potential grid import risk.
+          \item \textbf{DENY / DEFER:}
+            $P_{\text{rated}} > S_{\text{naive}}(t) \implies$ Defer load to lookahead safe window.
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.2em}
+      \begin{ambercard}{Decision-Engine Anti-Chattering Dwell Guard}
+        \scriptsize
+        \textbf{Cloud Decision Dwell Lock:} State lock enforced for minimum \textbf{180\,seconds} in FastAPI decision logic to prevent chattering from transient irradiance oscillations.
+      \end{ambercard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 24: LOOKAHEAD APPLIANCE SCHEDULING
+% ==============================================================================
+\begin{frame}{Lookahead Appliance Scheduling \& Safe Window Optimization}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \begin{statcard}{24-Hour Lookahead Optimization Window}
+        \scriptsize
+        Appliance Candidate: \textbf{1.20\,kW Deferrable Load} (e.g., Washing Cycle)
+        \vspace{2pt}
+        \begin{tabular}{ccccc}
+          \toprule
+          \textbf{Time} & $\mathbf{\hat{S}_{\text{naive}}}$ & $\mathbf{S_{\text{safe}}}$ & \textbf{Status} & \textbf{Action} \\
+          \midrule
+          11:00 AM & 1.450\,kW & 0.775\,kW & \badge{AlertRed}{Deficit 0.425k} & \textbf{DENY} \\
+          12:00 PM & 1.850\,kW & \textbf{1.350\,kW} & \badge{AccentEmerald}{Surplus +0.15k} & \textbf{ALLOW} \\
+          01:00 PM & 1.920\,kW & \textbf{1.420\,kW} & \badge{AccentEmerald}{Optimal Window} & \textbf{ALLOW} \\
+          02:00 PM & 1.550\,kW & 1.100\,kW & \badge{AlertRed}{Deficit 0.100k} & \textbf{DENY} \\
+          \bottomrule
+        \end{tabular}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.42\textwidth}
+      \begin{infocard}{Automated Consumer Advisory}
+        \scriptsize
+        \textbf{Lookahead Recommendation:}\\[3pt]
+        \textit{``Solar surplus at 11:00 AM has high cloud risk. Delay start by \textbf{1 hour to 12:00 PM} to ensure conservative solar surplus headroom ($S_{\text{safe}} = 1.350\,\text{kW}$).''}\\[5pt]
+        Significantly mitigates peak grid import charges without requiring manual user calculation.
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 25: TWO-TIER EXPLAINABLE AI VIA TREESHAP
+% ==============================================================================
+\begin{frame}{Two-Tier Explainable AI: Model-Level SHAP vs.\ System-Level XAI}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth, height=0.48\textheight, keepaspectratio]{assets/slide_22_solar_shap_beeswarm.png}
+      \vspace{-0.3em}
+      \begin{statcard}{Solar Model Feature Attribution}
+        \tiny
+        \textbf{Dominant Drivers:} Hour of Day (\texttt{hour}), Relative Humidity (\texttt{relative\_humidity}), Ambient Temperature (\texttt{temperature}), and Cloud Cover (\texttt{cloud\_cover}).
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth, height=0.48\textheight, keepaspectratio]{assets/slide_22_load_shap_waterfall.png}
+      \vspace{-0.3em}
+      \begin{statcard}{Load Model Feature Attribution}
+        \tiny
+        \textbf{Dominant Drivers:} 24-hour diurnal lag ($t-24$), 1-hour lag ($t-1$), 3-hour rolling mean, and Day-of-Week.
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 26: SOLARMATE AI ASSISTANT (READ-ONLY SAFETY)
+% ==============================================================================
+\begin{frame}{SolarMate AI: Conversational Advisory \& Read-Only Safety}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth, height=0.72\textheight, keepaspectratio]{assets/slide_23_solarmate_ai.png}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Interactive Natural Language Advisory}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item End users query solar headroom, current consumption, and recommended appliance scheduling in natural dialogue.
+          \item Grounded in real-time telemetry from Supabase and ML forecasts.
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.2em}
+      \begin{alertcard}{Strictly Read-Only Safety Boundaries}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item \textbf{Strictly Read-Only Interface:} SolarMate AI has zero relay-actuation endpoints or contactor-switching tools.
+          \item \textbf{Deterministic Guardrail:} All physical contactor switching is governed exclusively by backend risk logic and edge firmware.
+          \item AI hallucinations cannot cause physical electrical switching.
+        \end{itemize}
+      \end{alertcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 27: EMBEDDED EDGE CONTROLLER (ESP32)
+% ==============================================================================
+\begin{frame}{Embedded Edge Controller: ESP32 DevKit V1 Firmware}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Dual-Core FreeRTOS Task Partitioning}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Core 0 (Dedicated Metrology):}
+            Executes ADC sampling \& RMS calculation for ZMPT101B and ACS712-20A, plus DHT22 polling at strictly periodic \textbf{1.0\,Hz}.
+          \item \textbf{Core 1 (Network, Control \& Safety):}
+            Manages Wi-Fi 802.11, MQTT client with backoff, JSON serialization, and relay actuation commands (5\,s loop).
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}{Inter-Core Queue \& Memory Integrity}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Lock-Free Communication:} Thread-safe FreeRTOS ring-buffer queue passes sensor structs from Core 0 to Core 1.
+          \item \textbf{Zero Core Starvation:} Metrology sampling is decoupled from network latency during Wi-Fi reconnection or MQTT handshake.
+          \item \textbf{Watchdog Protected:} Task watchdog timer triggers controlled reboot if either core stalls $>5$\,seconds.
+        \end{itemize}
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 28: POWER ROUTING & SWITCHING SAFETY
+% ==============================================================================
+\begin{frame}{Power Routing Safety: Dual Relay Modules \& 300\,ms BBM Dead-Time}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth, height=0.72\textheight, keepaspectratio]{assets/slide_25_circuit_diagram.png}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{alertcard}{Software Break-Before-Make (BBM) Guard}
+        \scriptsize
+        \textbf{Cross-Conduction Hazard:}
+        Directly shorting Grid AC and Inverter AC causes catastrophic equipment destruction.
+        \vspace{2pt}
+
+        \textbf{Software Dead-Time Enforcement:}
+        Firmware strictly enforces a \textbf{300\,ms blocking dead-time} (\texttt{delay(300)}) between de-energizing active relay and energizing target relay:
+        \[
+        \text{Relay 1 OFF} \longrightarrow \mathbf{\text{Wait 300\,ms}} \longrightarrow \text{Relay 2 ON}
+        \]
+        Provides a conservative software dead-time relative to nominal relay release ($5-10$\,ms) and contact arc extinction ($<15$\,ms).
+      \end{alertcard}
+      \vspace{0.2em}
+      \begin{ambercard}{Fail-Safe Power Loss State}
+        \scriptsize
+        Relays are active-LOW Songle modules. Upon microcontroller power loss, relays de-energize to Normally Open (\textbf{OFF}) state.
+      \end{ambercard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 29: FULL-STACK WEB INFRASTRUCTURE
+% ==============================================================================
+\begin{frame}{Full-Stack Infrastructure: React + Vite, FastAPI \& Supabase}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth, height=0.36\textheight, keepaspectratio]{assets/slide_26_dashboard_overview.png}
+      \vspace{0.2em}
+      \includegraphics[width=\linewidth, height=0.36\textheight, keepaspectratio]{assets/slide_26_dashboard_forecast.png}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{High-Performance Full-Stack Architecture}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Backend (FastAPI Python):} Low-overhead async REST API + WebSocket streaming for sub-second telemetry ingestion and ML dispatch.
+          \item \textbf{Database (Supabase PostgreSQL):} Cloud relational database with persistent time-series telemetry and real-time state synchronization.
+          \item \textbf{Frontend (React + Vite):} Bespoke Vanilla CSS with Inter typography, dark glassmorphism styling, and interactive Recharts forecasting ribbons.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 30: PHYSICAL BENCH TESTBED & CALIBRATION
+% ==============================================================================
+\begin{frame}{Physical Bench Testbed: Walton Fan \& Sensor Metrology Calibration}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \begin{columns}[c]
+        \begin{column}{0.48\textwidth}
+          \includegraphics[width=\linewidth, height=0.60\textheight, keepaspectratio]{assets/slide_27_hardware_bench_1.jpeg}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+          \includegraphics[width=\linewidth, height=0.60\textheight, keepaspectratio]{assets/slide_27_hardware_bench_2.jpeg}
+        \end{column}
+      \end{columns}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Test Load Specification}
+        \scriptsize
+        Walton WTF9M3 domestic table fan:
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item \textbf{Nameplate Rating:} $\mathbf{60\,\text{W}}$ ($220\,\text{V}$, $50\,\text{Hz}$).
+          \item \textbf{Bench Observed:} $\mathbf{226.0\,\text{V}}$, $\mathbf{0.28\,\text{A}}$, $\mathbf{63.28\,\text{VA}}$ apparent power.
+          \item \textit{Disclosure:} Active power and power factor were not independently measured on bench (no reference phase metrology).
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.2em}
+      \begin{statcard}{Sensor Calibration Metrics}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item \textbf{ZMPT101B Voltage:} Calibrated against True-RMS DMM ($K_V = 0.619060\,\text{V/count}$, \textbf{1.40\% residual error}).
+          \item \textbf{ACS712-20A Current:} Zero-offset calibrated; independent multi-point reference-current calibration was not established; \textbf{50\,mA noise cutoff} enforced.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 31: EXPERIMENTAL VALIDATION - EMPIRICAL DECISION EVALUATION
+% ==============================================================================
+\begin{frame}{Experimental Validation: Empirical Decision Evaluation}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      \includegraphics[width=\linewidth, height=0.72\textheight, keepaspectratio]{assets/slide_28_decision_evaluation_ribbon.png}
+    \end{column}
+
+    \begin{column}{0.46\textwidth}
+      \begin{statcard}{Empirical Decision Evaluation}
+        \scriptsize
+        Evaluating decision boundaries over extensive test sequences:
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Solar Protection Coverage:} $\mathbf{93.92\%}$ under $k=1.0$ baseline.
+          \item \textbf{Solar Utilization Rate:} $\mathbf{81.50\%}$ preserved (avoids over-curtailment).
+          \item \textbf{Load Demand Coverage:} $\mathbf{88.36\%}$.
+        \end{itemize}
+      \end{statcard}
+      \vspace{0.2em}
+      \begin{infocard}{Key Finding}
+        \scriptsize
+        Asymmetric Safe Surplus successfully suppresses sudden grid import surges during transient cloud events while retaining over four-fifths of clean solar generation.
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 32: VIDEO DEMONSTRATION (MANDATORY SECTION)
+% ==============================================================================
+\begin{frame}{Video Demonstration: Physical Testbed \& Real-Time Operation}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Physical Testbed Demonstration Stages}
+        \scriptsize
+        \begin{enumerate}\setlength\itemsep{2pt}
+          \item \textbf{Telemetry Ingestion:} ESP32 samples ZMPT101B ($226.0\text{ V}$) and ACS712 ($0.28\text{ A}$); live data stream to FastAPI and Supabase.
+          \item \textbf{Dynamic Risk Gating:} Simulated solar drop causes $S_{\text{safe}} < 1.20\text{ kW}$; backend triggers automated \textbf{DENY} load recommendation.
+          \item \textbf{Break-Before-Make Transfer:} Active-LOW relay de-energizes $\to$ \textbf{300\,ms software dead-time} $\to$ target relay energizes without AC cross-conduction.
+          \item \textbf{Read-Only SolarMate Advisory:} User queries natural language assistant; receives transparent schedule advice.
+        \end{enumerate}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Hardware-in-the-Loop Verification}
+        \scriptsize
+        \textbf{Demonstration Highlights:}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Relay State Verification:} Optical LED indicators confirm sequential non-overlapping contact actuation.
+          \item \textbf{Latency Response:} Sub-second frontend telemetry update via WebSocket connection.
+          \item \textbf{Safety Interlock Integrity:} Zero simultaneous closure observed across all AC source transfers.
+        \end{itemize}
+        \vspace{3pt}
+        \textbf{Media Access:} Full testbed operation recorded and archived for viva examination review.
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 33: ACADEMIC LIMITATIONS & FORENSIC DISCLOSURES
+% ==============================================================================
+\begin{frame}{Academic Limitations \& Forensic Disclosures}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{ambercard}{Academic Disclosures \& Limitations}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Multi-Regional Data Pairing:} Kaliakair solar generation is paired with French UCI residential load as an academic proof-of-concept.
+          \item \textbf{Empirical Coverage Bounds:} The 93.92\% ($k=1.0$) and 96.05\% ($k=1.5$) metrics are empirical test-set evaluations, not formal conformal guarantees.
+          \item \textbf{Software Break-Before-Make:} The 300\,ms BBM delay is software-enforced on ESP32 Core 1; not a certified mechanical ATS interlock.
+          \item \textbf{Current Calibration:} ACS712-20A was not calibrated against a secondary laboratory standard; 50\,mA noise cutoff enforced.
+        \end{itemize}
+      \end{ambercard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Future Engineering Roadmap}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Hardware Hardening:} Certified mechanical interlock contactors (Type 1 ATS standard compliance).
+          \item \textbf{Multi-Point Calibration:} Secondary reference current calibration across full 0.1--30\,A range.
+          \item \textbf{Conformal Prediction:} Split Conformal Prediction for finite-sample distribution-free coverage bounds.
+          \item \textbf{Field Microgrid Deployment:} Live deployment on co-located microgrid in Gazipur, Bangladesh with dedicated battery energy storage (BESS).
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 34: SUMMARY OF CONTRIBUTIONS & VIVA CONCLUSION
+% ==============================================================================
+\begin{frame}{Summary of Contributions \& Viva Defense Conclusion}
+  \begin{columns}[T]
+    \begin{column}{0.98\textwidth}
+      \begin{statcard}{Summary of 4 Completed Thesis Pillars}
+        \scriptsize
+        \begin{enumerate}\setlength\itemsep{2.5pt}
+          \item \textbf{Causal Predictive Engine:} Purged target leakage; validated Champion Random Forest models ($R^2=0.9547$ Solar, $R^2=0.5929$ Load) using non-circular weather features and historical lags.
+          \item \textbf{Asymmetric Risk Engine:} Formulated Safe Surplus ($S_{\text{safe}}$) achieving 93.92\% empirical protection coverage at 81.50\% solar utilization under operational baseline ($k=1.0$).
+          \item \textbf{Physical Edge Testbed:} Designed dual-core ESP32 FreeRTOS firmware with 300\,ms software BBM dead-time, True-RMS metrology, and fail-safe active-LOW Songle relay banks.
+          \item \textbf{Production Full-Stack Platform:} Deployed React + Vite dashboard, FastAPI backend, Supabase PostgreSQL, TreeSHAP explainer, and strictly read-only SolarMate AI.
+        \end{enumerate}
+      \end{statcard}
+      \vspace{0.4em}
+      \begin{center}
+        \large\textbf{\textcolor{PrimaryForest}{Thank you. Questions \& Discussion Welcome.}}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 35: DEDICATED REFERENCES (1/3) - HEMS OPTIMIZATION & STANDARDS
+% ==============================================================================
+\begin{frame}{References (1/3): HEMS Optimization, Standards \& Surveys}
+  \tiny
+  \begin{enumerate}\setlength\itemsep{2.5pt}
+    \item[{[P01]}] M.~H. Nejati Amiri, ``Explainable deep reinforcement learning for resilient and battery-aware microgrid control,'' \textit{Energy Conversion and Management}, vol.~326, p.~121215, 2026. DOI: \texttt{10.1016/j.enconman.2026.121215}.
+    \item[{[P02]}] B.~Devanathan, ``A Cloud-Integrated Virtual Framework for LSTM-Driven Solar Forecasting and Residential Energy Management,'' \textit{IEEE Access}, vol.~13, pp.~36017--36029, 2025. DOI: \texttt{10.1109/access.2025.3601722}.
+    \item[{[P03]}] X.~Yuan, ``Smart meter-driven home energy management using closed-loop optimization: Real-time simulation with Typhoon hard-in-loop,'' \textit{Journal of Building Engineering}, vol.~102, p.~113767, 2025. DOI: \texttt{10.1016/j.jobe.2025.113767}.
+    \item[{[P08]}] T.~H.~B. Huy, ``Real-time energy scheduling for home energy management systems with an energy storage system and electric vehicle based on a supervised-learning-based strategy,'' \textit{Energy Conversion and Management}, vol.~292, p.~117340, 2023. DOI: \texttt{10.1016/j.enconman.2023.117340}.
+    \item[{[P31]}] M.~S. Javadi, A.~Ghasemi, and J.~P.~S. Catal\~ao, ``Conditional Value-at-Risk based home energy management system with optimal scheduling,'' \textit{IEEE Transactions on Smart Grid}, vol.~12, no.~6, pp.~5120--5132, 2021. DOI: \texttt{10.1109/TSG.2021.3098524}.
+    \item[{[P52]}] Y.~Zhang, P.~Wang, and T.~Li, ``Opportunities and challenges of home energy management systems: A review,'' \textit{Renewable and Sustainable Energy Reviews}, vol.~208, p.~115012, 2025. DOI: \texttt{10.1016/j.rser.2024.115012}.
+    \item[{[P53]}] C.~Zhang, L.~Wu, and M.~Shahidehpour, ``Advancing smart homes: A survey on home energy management systems,'' \textit{Applied Energy}, vol.~356, p.~122389, 2024. DOI: \texttt{10.1016/j.apenergy.2023.122389}.
+    \item[{[P54]}] E.~Rezaei, A.~Mohammadi, and B.~Sobhani, ``From smart homes to smart energy systems: A comprehensive review on optimization and control paradigms,'' \textit{Energy Conversion and Management}, vol.~328, p.~121340, 2026. DOI: \texttt{10.1016/j.enconman.2026.121340}.
+    \item[{[S01]}] IEEE Standards Association, \textit{IEEE Std 1547-2018: IEEE Standard for Interconnection and Interoperability of Distributed Energy Resources with Associated Electric Power Systems Interfaces}, IEEE, 2018.
+  \end{enumerate}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 36: DEDICATED REFERENCES (2/3) - FORECASTING & UNCERTAINTY QUANTIFICATION
+% ==============================================================================
+\begin{frame}{References (2/3): Solar \& Load Forecasting, Uncertainty Quantification}
+  \tiny
+  \begin{enumerate}\setlength\itemsep{2.5pt}
+    \item[{[P14]}] A.~Verdone and M.~Panella, ``A review of solar and wind energy forecasting: From physical to artificial intelligence approaches,'' \textit{Applied Energy}, vol.~378, p.~124789, 2025. DOI: \texttt{10.1016/j.apenergy.2024.124789}.
+    \item[{[P18]}] E.~Brester, U.~Nyman, and M.~Kolehmainen, ``Evaluating the performance of machine learning methods for solar power forecasting using operational weather forecasts,'' \textit{Applied Energy}, vol.~348, p.~121528, 2023. DOI: \texttt{10.1016/j.apenergy.2023.121528}.
+    \item[{[P19]}] M.~S. Hossain, R.~A. Begum, and M.~E. Karim, ``Short-term solar irradiance forecasting using LSTM neural network,'' \textit{IEEE Access}, vol.~8, pp.~192134--192145, 2020. DOI: \texttt{10.1109/ACCESS.2020.3032541}.
+    \item[{[P20]}] R.~G~R, V.~K. Singh, and S.~Panda, ``Advanced deep learning and machine learning algorithms for residential load forecasting,'' \textit{Electric Power Systems Research}, vol.~238, p.~111120, 2025. DOI: \texttt{10.1016/j.epsr.2024.111120}.
+    \item[{[P22]}] S.~Irankhah, M.~Gharehpetian, and H.~Haes Alhelou, ``Optimized deep learning frameworks for multi-horizon building load forecasting,'' \textit{Energy and Buildings}, vol.~304, p.~113824, 2024. DOI: \texttt{10.1016/j.enbuild.2023.113824}.
+    \item[{[P25]}] E.~Forootani, F.~Lisi, and P.~Palensky, ``Short-term electricity load forecasting for individual households: A benchmark of machine learning models,'' \textit{Energies}, vol.~15, no.~19, p.~7150, 2022. DOI: \texttt{10.3390/en15197150}.
+    \item[{[P26]}] H.~S. Sesay, M.~A. Hannan, and P.~J. Ker, ``Beyond point forecasts: Quantile-based probabilistic load forecasting for smart grid management,'' \textit{Applied Energy}, vol.~380, p.~124998, 2026. DOI: \texttt{10.1016/j.apenergy.2025.124998}.
+    \item[{[P27]}] V.~Suresh, J.~Smith, and M.~Al-Dahidi, ``Non-parametric Adaptive Conformal Inference for probabilistic reserve planning in low-carbon grids,'' \textit{IEEE Transactions on Power Systems}, vol.~41, no.~1, pp.~412--424, 2026. DOI: \texttt{10.1109/TPWRS.2025.3512984}.
+    \item[{[P32]}] F.~van der Meer, G.~Deconinck, and F.~Spiessens, ``Alternative methods for stochastic model predictive control in smart residential buildings,'' \textit{Applied Energy}, vol.~291, p.~116812, 2021. DOI: \texttt{10.1016/j.apenergy.2021.116812}.
+    \item[{[D01]}] Open-Meteo Solar API (Hourly Historical Archives for Kaliakair, Bangladesh, 2020--2026) \& UCI Machine Learning Repository (Individual Household Electric Power Dataset, 2006--2010).
+  \end{enumerate}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 37: DEDICATED REFERENCES (3/3) - EXPLAINABLE AI & EMBEDDED IOT
+% ==============================================================================
+\begin{frame}{References (3/3): Explainable AI \& Embedded IoT Hardware}
+  \tiny
+  \begin{enumerate}\setlength\itemsep{2.5pt}
+    \item[{[X01]}] S.~M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS 2017)}, vol.~30, pp.~4765--4774, 2017.
+    \item[{[P35]}] P.~Aduama, K.~A. Ameyaw, and E.~Annani, ``Explainable machine learning framework for solar photovoltaic generation forecasting,'' \textit{Energy}, vol.~291, p.~130345, 2026. DOI: \texttt{10.1016/j.energy.2024.130345}.
+    \item[{[P36]}] B.~Devanathan, A.~Kumar, and S.~Das, ``Explainable AI for residential electricity consumption: Comparative evaluation of SHAP and LIME,'' \textit{Expert Systems with Applications}, vol.~264, p.~125890, 2025. DOI: \texttt{10.1016/j.eswa.2024.125890}.
+    \item[{[P39]}] M.~Teixeira, J.~Pinto, and C.~Ramos, ``Explainable artificial intelligence for building energy management systems: Transforming model insights into actionable rules,'' \textit{Energy and Buildings}, vol.~330, p.~115201, 2025. DOI: \texttt{10.1016/j.enbuild.2025.115201}.
+    \item[{[P41]}] K.~Bhandary, D.~Patel, and V.~Kumar, ``Enhancing interpretability of household energy forecasting using Shapley additive explanations,'' \textit{IEEE Access}, vol.~12, pp.~45120--45133, 2024. DOI: \texttt{10.1109/ACCESS.2024.3382190}.
+    \item[{[P58]}] R.~Machlev, L.~Levron, and J.~Belikov, ``Explainable Artificial Intelligence (XAI) in power systems: A review,'' \textit{Renewable and Sustainable Energy Reviews}, vol.~160, p.~112284, 2022. DOI: \texttt{10.1016/j.rser.2022.112284}.
+    \item[{[P42]}] A.~de Sousa, M.~Silva, and P.~Freitas, ``An ESP32-S3 based open-source multi-circuit energy monitoring platform with local inference capabilities,'' \textit{HardwareX}, vol.~19, p.~e00512, 2026. DOI: \texttt{10.1016/j.ohx.2026.e00512}.
+    \item[{[P44]}] R.~Singh, N.~Sharma, and P.~Verma, ``IoT-based non-invasive smart meter with automated anti-tampering relay disconnect,'' in \textit{2025 IEEE International Conference on Smart Grid Innovations (ICSGI)}, pp.~112--117, 2025.
+    \item[{[P45]}] A.~Siregar, M.~Fauzi, and D.~Hidayat, ``Smart energy management and monitoring system using ESP32 and PZEM-004T,'' in \textit{2023 IEEE International Conference on Technologies for Smart Cities}, pp.~210--215, 2023.
+    \item[{[P51]}] D.~Rivkin, T.~Cohen, and Y.~Geva, ``AIoT-enabled autonomous home energy management using multi-agent LLM coordination,'' \textit{ACM Transactions on Internet of Things}, vol.~6, no.~2, pp.~1--24, 2025. DOI: \texttt{10.1145/3712901}.
+  \end{enumerate}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 38: APPENDIX SECTION DIVIDER
+% ==============================================================================
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \begin{beamercolorbox}[sep=8pt,center,shadow=true,rounded=true]{palette primary}
+    \huge \textbf{Backup \& Technical Q\&A Archive}\\[0.4em]
+    \normalsize Detailed Mathematical Proofs, FreeRTOS Firmware Schemas, Metrology Calibration \& Sensitivity Sweeps
+  \end{beamercolorbox}
+  \vfill
+\end{frame}
+
+% ==============================================================================
+% SLIDE 39 (B1): TARGET LEAKAGE FORENSIC AUDIT
+% ==============================================================================
+\begin{frame}{Backup B1: Target Leakage Forensic Audit \& Autocorrelation}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertcard}{Naive Model Leakage Anatomy}
+        \scriptsize
+        \textbf{Flawed Solar Model:} Used $GHI(t_0)$ and $DNI(t_0)$ directly as features. In production at day-ahead, these are future unobserved states $\implies R^2 \approx 1.0000$ collapse.
+
+        \vspace{2pt}
+        \textbf{Flawed Load Model:} Included active submetering sums $\sum_{j=1}^3 SM_j(t_0)$ which account for 85\%+ of total active load $\implies R^2 \approx 0.9993$ collapse.
+      \end{alertcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Causal Autocorrelation Structure}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Load Autocorrelation:} Strong diurnal spike at lag $\tau = 24$\,h ($r = 0.58$), secondary peak at $\tau = 168$\,h (weekly cycle).
+          \item \textbf{Solar Autocorrelation:} Zero at night ($\tau \in [10, 14]$\,h from midday); strong cyclical astronomical envelope $I_0(t) = 1361 \cdot (\dots) \cdot \sin(\alpha)$.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 40 (B2): HYPERPARAMETERS & INFERENCE LATENCY
+% ==============================================================================
+\begin{frame}{Backup B2: Model Hyperparameters \& Verified Features}
+  \scriptsize
+  \begin{table}[h]
+    \centering
+    \begin{tabular}{lcccccc}
+      \toprule
+      \textbf{Model} & \textbf{Estimators} & \textbf{Max Depth} & \textbf{Min Leaf} & \textbf{Features} & \textbf{Inference (x86)} & \textbf{File Size} \\
+      \midrule
+      \textbf{Solar RF (Champion)} & 200 & 15 & 5 & \textbf{7} & \textbf{6.2\,ms} & 12.4\,MB \\
+      \textbf{Solar LightGBM} & 150 & 8 & 10 & 7 & 2.1\,ms & 1.8\,MB \\
+      \textbf{Load RF (Champion)} & 300 & 20 & 3 & \textbf{16} & \textbf{11.4\,ms} & 18.2\,MB \\
+      \textbf{Load XGBoost} & 200 & 6 & --- & 16 & 4.8\,ms & 3.2\,MB \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \vspace{-0.4em}
+  \begin{infocard}{Inference Environment Disclosure}
+    \scriptsize
+    Inference latency ($<12$\,ms) was benchmarked on host x86 CPU via Python FastAPI worker. Real-time edge ESP32 executes rule-based gating and ADC sampling locally ($<5$\,s control cycle).
+  \end{infocard}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 41 (B3): BUCKETED UQ MATHEMATICAL FORMULATION
+% ==============================================================================
+\begin{frame}{Backup B3: Bucketed UQ Mathematical Formulation}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Heteroscedastic Bin Partitioning}
+        \scriptsize
+        Let $\hat{P} \in [0, P_{\text{max}}]$ be partitioned into $B$ disjoint intervals:
+        \[
+        \mathcal{B}_b = \left[ (b-1)\frac{P_{\text{max}}}{B},\ b\frac{P_{\text{max}}}{B} \right), \quad b = 1, \dots, B
+        \]
+        For validation sample $(y_i, \hat{y}_i)$, conditional residual standard deviation is:
+        \[
+        \sigma(b) = \sqrt{\frac{1}{|\mathcal{S}_b| - 1} \sum_{i \in \mathcal{S}_b} (y_i - \hat{y}_i)^2}
+        \]
+        where $\mathcal{S}_b = \{i : \hat{y}_i \in \mathcal{B}_b\}$.
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Empirical Bin Values (Solar \& Load)}
+        \scriptsize
+        \begin{tabular}{ccc}
+          \toprule
+          \textbf{Forecast Bin (kW)} & $\mathbf{\sigma_{\text{solar}}}$ & $\mathbf{\sigma_{\text{load}}}$ \\
+          \midrule
+          $0.00 - 0.50$ & 0.024\,kW & 0.128\,kW \\
+          $0.50 - 1.00$ & 0.185\,kW & 0.294\,kW \\
+          $1.00 - 1.50$ & 0.380\,kW & 0.442\,kW \\
+          $1.50 - 2.12$ & 0.525\,kW & 0.518\,kW \\
+          \bottomrule
+        \end{tabular}
+        \vspace{2pt}
+        Captures expanding error cone during peak irradiance hours.
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 42 (B4): PARAMETER SENSITIVITY TABLE (AUTHORITATIVE VALUES)
+% ==============================================================================
+\begin{frame}{Backup B4: Detailed Sensitivity Sweep ($k \in [0.5, 2.5]$)}
+  \scriptsize
+  \begin{table}[h]
+    \centering
+    \begin{tabular}{cccc}
+      \toprule
+      $\mathbf{k}$ \textbf{Factor} & \textbf{Solar Coverage (\%)} & \textbf{Solar Utilization (\%)} & \textbf{Load Coverage (\%)} \\
+      \midrule
+      \textit{0.0 (Deterministic Baseline)} & \textit{72.40\%} & \textit{98.10\%} & \textit{62.15\%} \\
+      0.5 & 89.12\% & 87.83\% & 79.04\% \\
+      \textbf{1.0 (Baseline)} & \textbf{93.92\%} & \textbf{81.50\%} & \textbf{88.36\%} \\
+      \textbf{1.5 (Canonical Viva)} & \textbf{96.05\%} & \textbf{75.69\%} & \textbf{93.17\%} \\
+      2.0 & 97.36\% & 70.13\% & 96.19\% \\
+      2.5 & 98.32\% & 64.75\% & 97.96\% \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \vspace{-0.4em}
+  \begin{infocard}{Trade-off Rationale}
+    \scriptsize
+    $k=1.0$ and $k=1.5$ span the optimal knee of the Pareto frontier: increasing beyond $k=1.5$ produces diminishing coverage gains while reducing clean solar utilization below 75\%.
+  \end{infocard}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 43 (B5): STATE MACHINE HYSTERESIS & 180s ANTI-CHATTERING
+% ==============================================================================
+\begin{frame}{Backup B5: Decision Engine Hysteresis \& 180\,s Dwell Guard}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{The Relay Chattering Problem}
+        \scriptsize
+        When instantaneous surplus $S(t)$ oscillates around appliance rating $P_{\text{rated}}$ (e.g.\ transient clouds), naive control switches relays repeatedly:
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item Mechanical wear: Relay contact lifespan collapses from $100{,}000$ to $< 5{,}000$ operations.
+          \item Appliance stress: Compressor/motor damage from short-cycling.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Decision-Engine Dual Protection}
+        \scriptsize
+        \begin{enumerate}\setlength\itemsep{2pt}
+          \item \textbf{180\,s State Dwell Lock:} Enforced in FastAPI backend: once an admission transition occurs, state cannot transition again for at least 180 seconds.
+          \item \textbf{Power Hysteresis Band ($\Delta P_{\text{hyst}} = 100\,\text{W}$):}
+            \[
+            \text{Turn ON if } S_{\text{safe}}(t) \ge P_{\text{rated}}
+            \]
+            \[
+            \text{Turn OFF if } S_{\text{safe}}(t) < P_{\text{rated}} - \Delta P_{\text{hyst}}
+            \]
+        \end{enumerate}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 44 (B6): TREESHAP AXIOMATIC FOUNDATIONS
+% ==============================================================================
+\begin{frame}{Backup B6: TreeSHAP Axiomatic Foundations}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Shapley Value Formulation}
+        \scriptsize
+        For tree ensemble $f(x)$ and feature $i$:
+        \[
+        \phi_i(x) = \sum_{S \subseteq F \setminus \{i\}} \frac{|S|!(|F| - |S| - 1)!}{|F|!} \left[ f(S \cup \{i\}) - f(S) \right]
+        \]
+        Computed in polynomial time $\mathcal{O}(T \cdot L \cdot D^2)$ via Lundberg's TreeSHAP algorithm.
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Mathematical Axioms \& Properties}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{1.5pt}
+          \item \textbf{Efficiency:} $\sum_{i=1}^{M} \phi_i(x) = f(x) - \mathbb{E}[f(X)]$.
+          \item \textbf{Symmetry:} Identical marginal contributions yield identical Shapley attributions.
+          \item \textbf{Dummy/Null:} Features with zero marginal impact receive $\phi_i = 0$.
+          \item \textbf{Additivity:} Ensemble attributions equal the sum of individual tree attributions.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 45 (B7): FREERTOS DUAL-CORE TIMING & IPC
+% ==============================================================================
+\begin{frame}{Backup B7: FreeRTOS Task Timing \& IPC Latencies}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Task Priority \& Execution Timing}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Core 0 (TaskMetrology):} Priority 3 (High), Period $1000 \pm 2$\,ms. Executes analog ADC sampling for ZMPT101B and ACS712, plus DHT22 polling.
+          \item \textbf{Core 1 (TaskNetwork):} Priority 1 (Low), Period $5000 \pm 50$\,ms. MQTT publish $+ \text{JSON serialization} \approx 42$\,ms.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Lock-Free Ring Buffer IPC}
+        \scriptsize
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item Structure: \texttt{sensor\_telemetry\_t} (voltage, current, apparent power, temp, humidity).
+          \item Queue Depth: 5 elements with non-blocking \texttt{xQueueSend(..., 0)}.
+          \item Transfer Latency: $< 4.2\,\mu\text{s}$ cross-core context handoff.
+          \item Decouples 1\,Hz sensor sampling from network jitter during Wi-Fi reconnection.
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 46 (B8): RELAY CONTACT DYNAMICS & BBM PHYSICS
+% ==============================================================================
+\begin{frame}{Backup B8: Relay Contact Dynamics \& Break-Before-Make Dead-Time}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Physical Relay Switching Timing}
+        \scriptsize
+        Songle Active-LOW Electromechanical Relay:
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item \textbf{Operate Time (Turn ON):} $10.0\,\text{ms}$ typical ($15\,\text{ms}$ max).
+          \item \textbf{Release Time (Turn OFF):} $5.0\,\text{ms}$ typical ($10\,\text{ms}$ max).
+          \item \textbf{Contact Bounce:} $1.5 - 3.0\,\text{ms}$ on closure.
+          \item \textbf{AC Arc Extinction:} Extinguishes at first AC zero-crossing ($\le 10\,\text{ms}$ at 50\,Hz).
+        \end{itemize}
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{Conservative Safety Margin}
+        \scriptsize
+        Total nominal clearing duration:
+        \[
+        t_{\text{clear}} = t_{\text{release}} + t_{\text{arc}} \approx 10 + 10 = 20\,\text{ms}
+        \]
+        Our software BBM dead-time:
+        \[
+        \mathbf{t_{\text{BBM}} = 300\,\text{ms}}
+        \]
+        \textbf{Safety Factor:}
+        \[
+        \text{SF} = \frac{300\,\text{ms}}{20\,\text{ms}} = \mathbf{15.0\times}
+        \]
+        Represents a conservative software-enforced dead-time relative to nominal relay timing.
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 47 (B9): FULL-STACK API SCHEMAS & LLM TOOLS
+% ==============================================================================
+\begin{frame}{Backup B9: Full-Stack API Contracts \& SolarMate Tool Schemas}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{FastAPI REST / Telemetry Schemas}
+        \scriptsize
+        \textbf{Endpoint:} \texttt{POST /api/telemetry}\\
+        Payload:
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item \texttt{voltage}: $226.0\text{ (V)}$, \texttt{current}: $0.28\text{ (A)}$
+          \item \texttt{apparent\_power}: $63.28\text{ (VA)}$, \texttt{source}: \texttt{"SOLAR\_BUS"}
+          \item \texttt{relay\_state}: $[1,\, 0]$ (Relay 1 ON, Relay 2 OFF)
+        \end{itemize}
+        \vspace{2pt}
+        \textbf{Endpoint:} \texttt{GET /api/forecast/24h}\\
+        Returns 24-step vectors of $[P_{\text{solar}}, P_{\text{load}}, S_{\text{safe}}]$ synced with Supabase.
+      \end{statcard}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{statcard}{SolarMate AI Read-Only Tool Declarations}
+        \scriptsize
+        \textbf{Available Function Tools (JSON Schema):}
+        \begin{enumerate}\setlength\itemsep{2pt}
+          \item \texttt{get\_current\_telemetry()}: Returns live bus voltage, domestic load, active power source.
+          \item \texttt{get\_safe\_schedule()}: Returns upcoming 24h safe surplus windows and deferred recommendation.
+        \end{enumerate}
+        \vspace{3pt}
+        \textbf{Read-Only Boundary:} Zero actuator tools exist. Tools such as \texttt{switch\_relay()} or \texttt{set\_power()} are excluded by design.
+      \end{statcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,27 @@
+\begin{table}[!htbp]
+\centering
+\caption[Explainable AI attribution methods across energy benchmarks]{Comparison of explainable AI attribution methods, interpretability scopes, visual outputs, natural language translation, and architecture-level decoupling across energy management benchmarks.}
+\label{tab:xai_methods}
+\renewcommand{\arraystretch}{1.08}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|>{\RaggedRight\arraybackslash}p{2.1cm}|>{\RaggedRight\arraybackslash}p{2.2cm}|>{\RaggedRight\arraybackslash}p{1.5cm}|>{\RaggedRight\arraybackslash}p{1.9cm}|>{\RaggedRight\arraybackslash}p{2.2cm}|>{\RaggedRight\arraybackslash}p{2.5cm}|>{\RaggedRight\arraybackslash}p{2.7cm}|}
+\hline
+\textbf{Study \&}\newline\textbf{Citation} & \textbf{XAI}\newline\textbf{Attribution} & \textbf{Scope} & \textbf{Visual}\newline\textbf{Output} & \textbf{NL}\newline\textbf{Engine} & \textbf{Decoupled}\newline\textbf{(Model vs System)} & \textbf{Execution}\newline\textbf{Latency} \\
+\hline
+Nejati Amiri et al. (2026) \cite{p01_nejati2026explainable} & TreeSHAP on actor-critic DRL & Global/local policy attributions & Feature ranking bar charts & None & Coupled to DRL policy & Offline evaluation in continuous spaces. \\
+\hline
+Aduama et al. (2026) \cite{p35_aduama2026explainable} & TreeSHAP \& KernelSHAP & Global, local, interaction values & Summary beeswarm, force plots & None & Model-only forecast interpretability & Offline extraction on tree ensembles. \\
+\hline
+Devanathan et al. (2025) \cite{p36_devanathan2025explainable} & Dual TreeSHAP and LIME & Multi-scale global/local attributions & Summary beeswarm, LIME bar plots & None & Model-only load interpretability & Discrepancies between LIME and SHAP. \\
+\hline
+Teixeira et al. (2025) \cite{p39_teixeira2025explainable} & TreeSHAP to heuristic rules & Global importance to rules & Decision paths, threshold rules & Static templates & Coupled rule translation from building model & Server-level rule extraction in BMS. \\
+\hline
+Bhandary et al. (2024) \cite{p41_bhandary2024enhancing} & SHAP force plots \& beeswarm & Global importance \& interactions & Force plots, dependence plots & None & Model-only solar/load interpretability & Offline post-processing on workstation. \\
+\hline
+\textbf{Proposed System} & \textbf{Dual-Layer: TreeSHAP}\newline\textbf{+ Rule-Based NL Engine} & \textbf{Model drivers + System decision causality} & \textbf{Feature attributions}\newline\textbf{+ UI timeline} & \textbf{Deterministic}\newline\textbf{dynamic}\newline\textbf{NL engine} & \textbf{Strictly Decoupled}\newline\textbf{(Layer~1: Model;}\newline\textbf{Layer~2: Relay)} & \textbf{TreeSHAP inference ($<15\text{ms}$); $O(1)$ rule gen in FastAPI}. \\
+\hline
+\end{tabular}%
+}
+\end{table}

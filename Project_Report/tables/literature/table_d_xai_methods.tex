@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\caption{Comparison of explainable AI attribution methods, interpretability scopes, visual representations, natural language translation mechanisms, and architecture-level separation across energy management benchmarks.}
+\label{tab:xai_methods}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{1.8cm}p{3.0cm}p{2.8cm}p{2.5cm}p{2.8cm}p{2.8cm}p{3.0cm}}
+\toprule
+\textbf{Study \& Citation} & \textbf{Tier} & \textbf{XAI Attribution Method} & \textbf{Attribution Scope} & \textbf{Target Model} & \textbf{Visual Representation} & \textbf{Natural Language Rules} & \textbf{Model vs System Decoupling} \\
+\midrule
+Nejati Amiri et al. (2026) [P01] & Tier 2 & TreeSHAP on actor-critic DRL & Global importance \& local actions & DDPG policy network & Bar plots, summary charts & None (Raw Shapley values) & \textbf{Coupled:} Blends policy optimization with post-hoc explanation. \\
+Aduama et al. (2026) [P35] & Tier 2 & TreeSHAP \& KernelSHAP & Global, local, and interactions & Voting Ensemble (CatBoost+XGB+LGBM) & Beeswarm, waterfall, dependence & None (Attribution tables/plots) & \textbf{Model-Only:} Explains solar prediction; no downstream control engine. \\
+Devanathan et al. (2025) [P36] & Tier 2 & Dual TreeSHAP and LIME & Multi-scale global \& local & XGBoost / LightGBM load models & Force plots, LIME weight bars & None (Comparative charts only) & \textbf{Model-Only:} Evaluated on UCI dataset without downstream decision integration. \\
+Teixeira et al. (2025) [P39] & Tier 2 & TreeSHAP to heuristic rules & Global importance \& local triggers & LightGBM building forecaster & Feature contribution bar charts & Template-based text rules & \textbf{Partially Decoupled:} Maps attributions to high-level building automation rules. \\
+Bhandary et al. (2024) [P41] & Tier 2 & SHAP force plots \& beeswarm & Global importance \& local homes & CatBoost and RF load models & Force plots, beeswarm plots & None (Dashboard visual charts) & \textbf{Model-Only:} Explains household load without integrating risk buffers or relays. \\
+\midrule
+\textbf{Proposed System} & \textbf{Project Experiment Results (Artifacts Inspected)} & \textbf{Dual-Layer: TreeExplainer TreeSHAP ($\sum \phi_i = \hat{f}-E[f]$) + Rule Decision Engine} & \textbf{Global importance, local instances, and real-time decisions} & \textbf{RF \& XGBoost (Solar/Load) + Risk Decision Engine} & \textbf{Summary bars, beeswarm, waterfall, force, dependence, UI cards} & \textbf{Automated deterministic rules explaining safety margin, deficit, deferral $t^*$} & \textbf{Strictly Decoupled:} Layer 1 explains *why forecast is $\hat{P}$*; Layer 2 explains *why appliance was allowed/denied*. \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

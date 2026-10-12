@@ -1,0 +1,132 @@
+\documentclass[journal,twocolumn,10pt]{IEEEtran}
+
+% --- Standard IEEE Packages ---
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{url}
+\ifCLASSOPTIONcompsoc
+  \usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\else
+  \usepackage[caption=false,font=footnotesize]{subfig}
+\fi
+\usepackage{microtype}
+%\usepackage{flushend}
+\usepackage{rotating}
+\usepackage{ragged2e}
+
+% --- Precise Float Spacing and Distance Optimization ---
+\setlength{\textfloatsep}{8pt plus 1pt minus 2pt}
+\setlength{\floatsep}{6pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{8pt plus 1pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 1pt minus 1pt}
+\setlength{\intextsep}{6pt plus 1pt minus 1pt}
+
+% --- Hyperlinks for Clickable Citations and Cross-References ---
+\usepackage[colorlinks=true,
+            linkcolor=blue!75!black,
+            citecolor=blue!75!black,
+            urlcolor=blue!75!black]{hyperref}
+
+% Path to figures directory (self-contained for Overleaf / LaTeX)
+\graphicspath{{figures/}}
+
+% Correct bad hyphenation here
+\hyphenation{op-ti-cal net-works semi-conduc-tor Free-RTOS Tree-SHAP}
+
+% --- IEEE Access Style Color & Typography Specifications ---
+\definecolor{accessblue}{RGB}{11,111,174} % Official IEEE Access Blue (#0B6FAE)
+\definecolor{greycolor}{cmyk}{0, 0, 0, 0.8} % Official IEEE Access Ash/Grey (80% Black)
+
+\def\figurename{FIGURE}
+
+\makeatletter
+\def\sectionAfont{\sffamily\bfseries\fontsize{9.5pt}{11.5pt}\selectfont}
+\def\sectionBfont{\sffamily\bfseries\itshape\fontsize{8.5pt}{10.5pt}\selectfont}
+
+% Section formatting: Left-aligned, bold sans-serif, uppercase, accessblue
+\def\section{\@startsection{section}{1}{\z@}{1.6ex plus 0.5ex minus 0.2ex}%
+{0.4ex plus 0.2ex minus 0ex}{\normalfont\color{accessblue}\sectionAfont\uppercase}}%
+
+% Subsection formatting: Left-aligned, bold sans-serif italic, uppercase, ash/greycolor
+\def\subsection{\@startsection{subsection}{2}{\z@}{1.4ex plus 0.4ex minus 0.2ex}%
+{0.3ex plus 0.1ex minus 0ex}{\normalfont\color{greycolor}\sectionBfont\uppercase}}%
+
+% Subsubsection formatting: Left-aligned, bold sans-serif, ash/greycolor
+\def\subsubsection{\@startsection{subsubsection}{3}{\z@}{1.2ex plus 0.3ex minus 0.1ex}%
+{0.2ex}{\normalfont\color{greycolor}\sectionBfont}}%
+
+% Caption formatting: FIGURE X. in bold sans-serif accessblue
+\long\def\@makecaption#1#2{%
+\ifx\@captype\@IEEEtablestring%
+\footnotesize\bgroup\par\centering\@IEEEtabletopskipstrut{\normalfont\footnotesize\sffamily\bfseries\color{accessblue} #1}\\{\normalfont\footnotesize\scshape #2}\par\addvspace{0.5\baselineskip}\egroup%
+\@IEEEtablecaptionsepspace
+\else
+\@IEEEfigurecaptionsepspace
+\setbox\@tempboxa\hbox{\normalfont\footnotesize{\sffamily\bfseries\color{accessblue} #1.}\nobreakspace\nobreakspace #2}%
+\ifdim \wd\@tempboxa >\hsize%
+\setbox\@tempboxa\hbox{\normalfont\footnotesize{\sffamily\bfseries\color{accessblue} #1.}\nobreakspace\nobreakspace}%
+\parbox[t]{\hsize}{\normalfont\footnotesize\noindent\unhbox\@tempboxa#2}%
+\else%
+\ifCLASSOPTIONconference \hbox to\hsize{\normalfont\footnotesize\hfil\box\@tempboxa\hfil}%
+\else \hbox to\hsize{\normalfont\footnotesize\box\@tempboxa\hfil}%
+\fi\fi\fi}
+\makeatother
+
+\begin{document}
+
+\title{Risk-Aware and Explainable AI for Solar-Integrated Residential Energy Management Under Forecast Uncertainty: An IoT-Enabled Framework}
+
+\author{Shahriar~Alom~Masud,
+        Mehedi~Hasan~Shohid,
+        and~Farzana~Akter%
+\thanks{Manuscript received September 2026. This work was supported by the Department of Internet of Things and Robotics Engineering (IRE), University of Frontier Technology, Bangladesh (UFTB).}%
+\thanks{Shahriar Alom Masud, Mehedi Hasan Shohid, and Farzana Akter are with the Department of Internet of Things and Robotics Engineering, University of Frontier Technology, Bangladesh (UFTB), Kaliakair, Gazipur 1750, Bangladesh (e-mail: shahriar0002@std.uftb.ac.bd; mehedi0002@std.uftb.ac.bd; farzana0001@uftb.ac.bd).}%
+\thanks{[Placeholder: DOI to be assigned upon publication] Color versions of one or more figures in this article are available at https://doi.org/10.1109/PLACEHOLDER.2026.XXXXXXX.}
+}
+
+% Paper headers (Template placeholders - target journal to be finalized upon publication submission)
+\markboth{[Journal Template Placeholder],~Vol.~XX, No.~X, September~2026}%
+{Masud \MakeLowercase{\textit{et al.}}: Risk-Aware and Explainable AI for Solar-Integrated Residential Energy Management}
+
+\maketitle
+
+\begin{abstract}
+Integrating residential rooftop photovoltaic (PV) generation is challenged by solar intermittency, volatile occupant demand, and phase-crossing short-circuit risks during asynchronous utility-inverter transfer switching. Conventional Home Energy Management Systems (HEMS) optimize schedules using unhedged deterministic point forecasts, risking tariff penalties during unexpected deficits, while complex forecasters operate as opaque black boxes. This study presents Solar-Aware HEMS, an explainable, risk-aware cyber-physical framework bridging machine learning forecasting with dual-core FreeRTOS edge actuation. Five supervised algorithms are benchmarked under rigorous temporal guards eliminating target circularity. Evaluated chronologically ($h=1$~h), the best-performing Random Forest model achieves $R^2 = 0.9547$ ($\text{MAE} = 0.0641$~kW) for a modeled 2.115~kWp solar array and $R^2 = 0.5929$ ($\text{MAE} = 0.3321$~kW) for residential load, providing a $+65.41\%$ relative $R^2$ gain over lag-1 persistence. A condition-stratified heteroskedastic uncertainty engine operating at safety multiplier $k=1.0$ attains $93.92\%$ solar and $88.36\%$ load coverage while retaining an $81.50\%$ conservative solar availability ratio. Stress-testing across 176 aligned scenarios completely eliminates unsafe appliance allowances ($0\%$ false positives) while securely dispatching matched domestic loads. Double-precision TreeSHAP additivity ($\max |\Delta| = 1.71 \times 10^{-13}$~kW) verifies model consistency with physical diurnal dynamics, decoupled from natural-language operational explanations. The hardware edge prototype executes discrete sampled RMS metrology ($1.5\text{--}2.0$~kHz) on ADC1 and enforces a software $300$~ms break-before-make transfer delay across an 8-relay matrix, validated over $5,244$ live telemetry packets.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Home Energy Management Systems (HEMS), Rooftop Photovoltaics, Solar Energy Forecasting, Load Forecasting, Machine Learning, Uncertainty Quantification, Explainable AI (XAI), SHAP, Internet of Things (IoT), Human-in-the-Loop, Risk-Aware Scheduling.
+\end{IEEEkeywords}
+
+\IEEEpeerreviewmaketitle
+
+% --- Modular Section Inclusions ---
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/04_system_architecture}
+\input{sections/05_forecasting_models}
+\input{sections/06_uncertainty_risk}
+\input{sections/07_explainable_ai}
+\input{sections/08_hardware_implementation}
+\input{sections/09_results_discussion}
+\input{sections/10_limitations}
+
+\input{sections/11_conclusion}
+
+% --- References ---
+\makeatletter
+\def\IEEEbibitemsep{-1.5pt}
+\makeatother
+\phantomsection
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

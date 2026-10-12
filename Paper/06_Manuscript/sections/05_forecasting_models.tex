@@ -1,0 +1,39 @@
+% =============================================================================
+% SECTION V: PREDICTIVE MACHINE LEARNING FORECASTING FORMULATIONS
+% =============================================================================
+\subsection{Leakage-Free Predictive Machine Learning Formulations}
+\label{sec:forecasting_models}
+
+\textbf{Candidate Supervised Regression Architectures:} To benchmark solar generation and electrical load forecasting without target leakage, we evaluate five established machine learning regression paradigms alongside chronological persistence baselines, implemented via scikit-learn~\cite{pedregosa2011scikit} and XGBoost~\cite{chen2016xgboost}: (1)~\textbf{Random Forest Regressor (Ensemble Bagging)~\cite{breiman2001random}:} combines $B$ bootstrap-aggregated, decorrelated decision trees with randomized feature subspace sampling ($B=200$ for solar, $B=300$ for load) to suppress variance without inflating structural bias; (2)~\textbf{Extreme Gradient Boosting (XGBoost)~\cite{chen2016xgboost}:} constructs an additive ensemble of gradient-boosted trees minimizing regularized convex loss via second-order Taylor expansions; (3)~\textbf{Classification and Regression Trees (CART):} employs a single greedy decision tree recursively partitioning feature space via mean squared error minimization as an unpruned single-tree baseline; (4)~\textbf{Support Vector Regression (SVR)~\cite{drucker1997support}:} maps feature vectors into a Hilbert space via an RBF kernel bounded by an $\epsilon$-insensitive loss tube; (5)~\textbf{Ordinary Least Squares (OLS):} classical unpenalized multilinear regression solved via singular value decomposition (SVD); and (6)~\textbf{Naive Persistence Baselines:} 24-hour seasonal persistence for solar generation ($\hat{P}_{\text{solar}}(t) = P_{\text{solar}}(t - 24\text{ h})$) and 1-hour lag persistence for household load ($\hat{P}_{\text{load}}(t) = P_{\text{load}}(t - 1\text{ h})$). Table~\ref{tab:model_hyperparameters} summarizes the exact hyperparameter configurations and loss functions parameterized across candidate forecasters.
+
+\begin{table}[t]
+\centering
+\caption{Benchmark Model Architectures and Hyperparameter Configurations}
+\label{tab:model_hyperparameters}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\columnwidth}{@{}l p{3.7cm} X@{}}
+\toprule
+\textbf{Model} & \textbf{Tuned Hyperparameters} & \textbf{Loss / Objective} \\
+\midrule
+Random Forest & Solar: $B=200, d_{\max}=15$; Load: $B=300, d_{\max}=20, n_{\text{leaf}}=3$ & Mean Squared Error \\
+XGBoost & Solar: $M=200, d_{\max}=8, \eta=0.10$; Load: $M=300, d_{\max}=10, \eta=0.08$ & Second-Order Taylor Loss \\
+SVR (RBF) & Kernel $=$ RBF, $C=10.0$, $\epsilon=0.01$, $\gamma=\text{scale}$ & $\epsilon$-Insensitive Loss \\
+CART & $d_{\max}=12$, $n_{\text{leaf}}=4$, greedy recursive splitting & MSE Node Variance \\
+OLS Linear & Intercept fit, SVD pseudo-inverse, unpenalized & Euclidean Residual Norm \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Chronological Partitioning Protocol and Evaluation Metrics:} To prevent temporal contamination, both datasets are split chronologically without shuffling ($80\%$ train, $20\%$ test). Raw time-series gaps ($\le 2$ consecutive hours) were imputed via piecewise linear interpolation prior to feature construction. All stochastic estimators fix $\texttt{random\_state}=42$ across tree bootstrapping, gradient subsampling, and feature permutations to guarantee deterministic reproducibility. Candidate hyperparameters were explored via chronological grid search on the training partition ($B \in [100, 300]$, $d_{\max} \in [8, 25]$, $\eta \in [0.03, 0.15]$):
+Specifically, the solar meteorological archive ($58,056$ records) partitions into a training split spanning January 1, 2020 to April 19, 2025 ($N_{\text{train}} = 46,444$) and a held-out test split spanning April 19, 2025 to August 15, 2026 ($N_{\text{test}} = 11,612$). The household load benchmark ($32,660$ records) partitions into a training split spanning December 16, 2006 to January 27, 2010 ($N_{\text{train}} = 26,128$) and a held-out test split spanning January 27, 2010 to November 26, 2010 ($N_{\text{test}} = 6,532$).
+
+Model predictive fidelity is assessed using standard regression criteria: Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), coefficient of determination ($R^2$), and Mean Absolute Percentage Error (MAPE, evaluated strictly across non-zero generation hours $y_t > 0$):
+\begin{align}
+\text{MAE} &= \frac{1}{N}\sum_{t=1}^N \left|y_t - \hat{y}_t\right| \label{eq:mae} \\
+\text{RMSE} &= \sqrt{\frac{1}{N}\sum_{t=1}^N \left(y_t - \hat{y}_t\right)^2} \label{eq:rmse} \\
+R^2 &= 1 - \frac{\sum_{t=1}^N \left(y_t - \hat{y}_t\right)^2}{\sum_{t=1}^N \left(y_t - \bar{y}\right)^2} \label{eq:r2} \\
+\text{MAPE} &= \frac{100\%}{N}\sum_{t=1, y_t > 0}^N \left|\frac{y_t - \hat{y}_t}{y_t}\right| \label{eq:mape}
+\end{align}
+where $y_t$ represents the observed ground truth, $\hat{y}_t$ denotes the model prediction, $\bar{y}$ is the empirical sample mean, and $N$ is the number of test instances.

@@ -1,0 +1,39 @@
+\begin{landscape}
+\begin{table}[p]
+\centering
+\caption[Taxonomy and methodological comparison of residential HEMS]{Comprehensive taxonomy and methodological comparison of residential Home Energy Management Systems (HEMS) across methodological pillars within the reviewed literature corpus.}
+\label{tab:hems_landscape}
+\renewcommand{\arraystretch}{0.96}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{|>{\RaggedRight\arraybackslash}p{3.1cm}|>{\RaggedRight\arraybackslash}p{2.8cm}|>{\RaggedRight\arraybackslash}p{2.4cm}|>{\RaggedRight\arraybackslash}p{2.85cm}|>{\RaggedRight\arraybackslash}p{2.85cm}|>{\RaggedRight\arraybackslash}p{2.7cm}|>{\RaggedRight\arraybackslash}p{3.1cm}|>{\RaggedRight\arraybackslash}p{3.9cm}|}
+\hline
+\textbf{Study \&}\newline\textbf{Citation} & \textbf{Optimization /}\newline\textbf{Decision} & \textbf{Solar}\newline\textbf{Forecast} & \textbf{Load}\newline\textbf{Forecast} & \textbf{Uncertainty}\newline\textbf{(UQ)} & \textbf{Explainable AI}\newline\textbf{(XAI)} & \textbf{Hardware /}\newline\textbf{Testbed} & \textbf{Primary Stated /}\newline\textbf{Audited Limitation} \\
+\hline
+Nejati Amiri et al. (2026) \cite{p01_nejati2026explainable} & DDPG RL with battery penalty & Synthetic PV profiles & Simulated residential load & None (Deterministic) & TreeSHAP on actor-critic policy & Simulation only (Python/Gym) & High compute complexity in continuous action space; linear battery degradation. \\
+\hline
+Devanathan et al. (2025) \cite{p02_devanathan2025cloudintegrated} & Greedy priority heuristic scheduler & LSTM + Open-Meteo & Deterministic multi-scale & None (Point forecasts) & None in scheduler & Virtual web platform (No IoT) & Lacks uncertainty margin; virtual web evaluation without physical sensing. \\
+\hline
+Yuan et al. (2025) \cite{p03_yuan2025smart} & Closed-loop MPC and MILP & Not explicit & Smart meter feedback & Receding horizon buffer & None & Typhoon HIL 402 + DSP & Industrial HIL platform is cost-prohibitive; not deployable on low-cost MCUs. \\
+\hline
+Huy et al. (2023) \cite{p08_huy2023realtime} & Supervised ANN surrogate of MILP & Historical PV timeseries & Historical KEPCO load & None (Point surrogate) & None & Raspberry Pi 4 edge node & Supervised surrogate risks suboptimal dispatch during extreme price spikes. \\
+\hline
+Sesay et al. (2026) \cite{p26_sesay2026beyond} & Heuristic battery dispatch & Not evaluated & Quantile CNN-LSTM & Pinball loss ($q_{0.1}, q_{0.5}, q_{0.9}$) & None & Simulation only \mbox{(MATLAB)} & Pinball loss risks quantile crossing; lacks explainability and physical actuation. \\
+\hline
+Javadi et al. (2021) \cite{p31_javadi2021conditional} & CVaR-constrained MILP & Static scenario tree & Static scenario tree & CVaR tail loss bounding & None & Simulation only (GAMS/CPLEX) & Requires static scenario trees; lacks ML forecasting and edge MCU interface. \\
+\hline
+Devanathan et al. (2025) \cite{p36_devanathan2025explainable} & None (Forecasting benchmark) & Not evaluated & XGBoost / LightGBM & None (Point forecasts) & Dual TreeSHAP \& LIME & Simulation only (UCI dataset) & Discrepancies between LIME and SHAP; lacks downstream control optimization. \\
+\hline
+Teixeira et al. (2025) \cite{p39_teixeira2025explainable} & Rule-based building automation & Rooftop PV generation & LightGBM building load & None (Point forecasts) & TreeSHAP to \mbox{natural language} & Commercial BMS (Siemens) & Rigid text templates; lacks micro-level residential relay actuation. \\
+\hline
+de Sousa et al. (2026) \cite{p42_de2026espsbased} & None (Telemetry alerts) & Not integrated & Autoregressive edge load & None (Point estimation) & None & Custom ESP32-S3 + ADE7953 & Forecasting limited to simple autoregression; lacks optimization and XAI. \\
+\hline
+Rivkin et al. (2025) \cite{p51_rivkin2025aiot} & Multi-agent LLM coordination & Not integrated & Device state parsing & None (Heuristic loops) & Prompt reasoning traces & Home Assistant + Smart Plugs & High token costs, LLM nondeterminism, and lack of numerical solar/load models. \\
+\hline
+\textbf{Proposed System} & \textbf{Rule-based risk engine}\newline\textbf{($S_{\text{safe}}$) + deferral ($t^*$)} & \textbf{RF/XGBoost (Forecast-}\newline\textbf{oriented met features)} & \textbf{RF/XGBoost (Lag}\newline\textbf{features $P_{t-1}, P_{t-24}$)} & \textbf{Empirical buffer ($k\sigma$),}\newline\textbf{\mbox{error bucketing} ($k=1.0$)} & \textbf{Dual-layer: \mbox{TreeSHAP}}\newline\textbf{+ \mbox{Natural} Language Rules} & \textbf{ESP32 + ZMPT101B}\newline\textbf{Discrete RMS Metrology}\newline\textbf{+ 300ms Dead-Time Relays} & Synthetic cross-regional dataset pairing; empirical test-set coverage calibration. \\
+\hline
+\end{tabular}%
+}
+\end{table}
+\end{landscape}

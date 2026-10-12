@@ -1,0 +1,386 @@
+\chapter{Dataset and Feature Engineering}
+\label{chap:dataset_architecture}
+
+\section{Introduction and Multi-Regional Dataset Architecture}
+\label{sec:data_introduction_multi_regional_architecture}
+
+Intelligent residential energy management requires high-fidelity empirical data capturing both renewable supply dynamics and stochastic domestic consumption \cite{p52_zhang2025opportunities, p54_rezaei2026from}. Developing robust machine-learning-driven HEMS introduces three core challenges: (1)~\textbf{Methodological Data Leakage} from contemporaneous irradiance or current features \cite{p18_brester2023evaluating, p20_g2025advanced}; (2)~\textbf{Temporal Continuity \& Missing Data} requiring gap-aware cleaning without artificial flatline interpolation \cite{p25_forootani2022shortterm}; and (3)~\textbf{Cold-Start Initialization Constraints} before local history is accumulated \cite{p08_huy2023realtime}. This chapter details the dataset architecture, provenance, gap-aware protocols, physical PV modeling, non-circular feature engineering, chronological partitioning, and cold-start mechanics.
+
+\subsection{Thematic Overview and Chapter Scope}
+\label{subsec:data_thematic_overview_chapter_scope}
+
+This research develops, benchmarks, and validates predictive energy management algorithms using two primary datasets:
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Benchmark Household Electrical Load Dataset:} High-resolution active power measurements from the landmark UCI Machine Learning Repository Individual Household Electric Power Consumption dataset collected in \textbf{Sceaux, France (2006--2010)} \cite{p20_g2025advanced, p36_devanathan2025explainable}.
+    \item \textbf{Solar Meteorological Reanalysis Dataset:} Multi-year hourly meteorological timeseries extracted from the Open-Meteo Historical Archive (derived from ECMWF ERA5 Land reanalysis) for \textbf{Kaliakair, Gazipur, Bangladesh (2020--2026)}.
+\end{itemize}
+
+A comprehensive comparative summary of both datasets, detailing geographical provenance, temporal coverage, sampling resolution, raw record counts, and cleaned analytical subsets, is presented in Table~\ref{tab:dataset_specifications}.
+
+\begin{table}[!htbp]\renewcommand{\arraystretch}{0.88}\scriptsize\setlength{\tabcolsep}{1.5pt}
+\centering
+\caption[Specification and preprocessing of evaluated datasets]{Comprehensive specification, geographical provenance, temporal coverage, sampling resolution, and preprocessing outcomes of the primary evaluated datasets.}
+\label{tab:dataset_specifications}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|p{3.5cm}|p{3.5cm}|p{2.2cm}|p{2.5cm}|p{3.0cm}|}
+\hline
+\textbf{Dataset Attribute} & \textbf{UCI Household Load Dataset} & \textbf{Open-Meteo Solar Dataset} & \textbf{Live Edge Telemetry} & \textbf{Evaluation Pairing} & \textbf{Data Role / Purpose} \\
+\hline
+\textbf{Geographical Location} & Sceaux, Paris, France ($48.78^\circ\text{N}, 2.29^\circ\text{E}$) & Kaliakair, Gazipur, BD ($24.07^\circ\text{N}, 90.22^\circ\text{E}$) & Gazipur, Bangladesh & Synthetic Cross-Regional Pairing & Decoupled supply/demand evaluation \\
+\hline
+\textbf{Temporal Coverage} & Dec 16, 2006 -- Nov 26, 2010 (47 mo.) & Jan 01, 2020 -- Aug 15, 2026 (6.6 yr) & Live Hardware Deployment & Multi-Year Retrospective & Model training, UQ, and benchmarking \\
+\hline
+\textbf{Native Sampling Rate} & 1-Minute Electrical Telemetry & Quasi-Hourly Reanalysis (Nominal 1-h with systematic $\pm 1\text{m}$ jitter) & 1-Second Metrology / 3s Telemetry & 1-Hour Nominal Grid & Synchronous hourly decision interval \\
+\hline
+\textbf{Raw Record Count} & 2,075,259 min / 34,168 hourly rows & 58,056 quasi-hourly rows (24 rows/day) & Session-dependent & 34,168 Load / 58,056 Solar & Full retrospective historical archive \\
+\hline
+\textbf{Missing Gaps / Outages} & 8 discrete gaps (421 missing hours) & 0 multi-hour gaps (33.3\% 59m, 33.3\% 61m, 33.3\% 60m oscillating cycle) & Transient network retries & Gap-aware handling & Preserves genuine temporal ordering \\
+\hline
+\textbf{Clean Analytical Records} & 32,656 clean hourly records (94.4\%) & 58,056 valid records (100\% retention) & Live non-volatile storage & Aligned cyclical pairing & Leakage-free model evaluation \\
+\hline
+\textbf{Chronological Split} & Train: 26,124 (80\%) / Test: 6,532 (20\%) & Train: 46,444 (80\%) / Test: 11,612 (20\%) & Out-of-sample validation & Chronological ($80/20$) & Strict forward-evaluation integrity \\
+\hline
+\textbf{Primary Target Variable} & \texttt{Global\_\allowbreak active\_\allowbreak power} (kW) & Modeled Solar Generation $P_{\text{solar}}$ (kW) & Discrete RMS Active Power (W) & Synchronous Balance & Net surplus: $S_{\text{safe}} = \hat{P}_{\text{pv}} - \hat{P}_{\text{load}} - k\sigma$ \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Synthetic Cross-Regional Evaluation Framework Disclosure}
+\label{subsec:data_synthetic_cross_regional_disclosure}
+
+This study explicitly discloses that the empirical models operate under a \textbf{synthetic cross-regional evaluation pairing}: domestic load profiles from a residential home in Sceaux, France (2006--2010), paired with solar meteorological data modeled for Kaliakair, Bangladesh (2020--2026). This pairing is a decoupled evaluation framework for benchmarking non-circular ML algorithms and risk-aware scheduling logic across representative supply-and-demand variations. It is \textbf{not} presented as a single co-located microgrid measurement. The solar variables represent \textbf{historical ERA5 Land reanalysis} evaluated in retrospective simulation, rather than live NWP data feeds.
+
+\section{Residential Household Load Dataset (UCI Sceaux, France)}
+\label{sec:data_uci_load_dataset}
+
+\subsection{Dataset Provenance and Raw Electrical Telemetry}
+\label{subsec:data_load_provenance}
+
+The domestic load benchmark is constructed from the UCI \textit{Individual Household Electric Power Consumption} dataset ($2,075,259$ sub-minute records spanning 47 months from Dec 2006 to Nov 2010) \cite{dataset_uci_household_load, p20_g2025advanced, p36_devanathan2025explainable}. Each raw record contains seven electrical metrology measurements: \texttt{Global\_\allowbreak active\_\allowbreak power} (kW), \texttt{Global\_\allowbreak reactive\_\allowbreak power} (kVAR), \texttt{Voltage} (V), \texttt{Global\_\allowbreak intensity} (A), \texttt{Sub\_\allowbreak metering\_1} (kitchen: dishwasher, microwave, oven; Wh), \texttt{Sub\_\allowbreak metering\_2} (laundry: washing machine, dryer, refrigerator; Wh), and \texttt{Sub\_\allowbreak metering\_3} (climate: water heater, AC; Wh). Minute-level measurements are aggregated into hourly means, yielding $N_{\text{raw}} = 34,168$ records (December 23, 2006 to November 26, 2010).
+
+\subsection{Temporal Resolution, Gap Inventory, and Gap-Aware Cleaning}
+\label{subsec:data_load_gap_analysis}
+
+A continuous hourly grid between Dec 23, 2006 00:00 and Nov 26, 2010 21:00 requires $N_{\text{grid}} = 34,589$ hours. The raw dataset ($34,168$ rows) exhibits $421$ missing hours across \textbf{8 discrete missing data gaps} ($\ge 12\text{ h}$) due to maintenance or recording outages (Table~\ref{tab:load_gap_inventory}).
+
+\begin{table}[!htbp]\renewcommand{\arraystretch}{0.88}\scriptsize\setlength{\tabcolsep}{2pt}
+\centering
+\caption{Summary of raw UCI household load data gaps and gap-aware preprocessing protocol.}
+\label{tab:load_gap_inventory}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|l|p{8.0cm}|}
+\hline
+\textbf{Data Metric / Parameter} & \textbf{Empirical Value / Cleaning Specification} \\
+\hline
+Total Raw Observations & $2,075,259$ one-minute records ($N_{\text{raw}} = 34,168$ aggregated hourly steps) \\
+\hline
+Missing Observations & $25,979$ one-minute entries ($421$ hourly steps, $1.23\%$ missing rate) \\
+\hline
+Discrete Gap Episodes & $8$ multi-hour missing episodes ($\ge 12\text{ hours duration}$) \\
+\hline
+Maximum Consecutive Gap & $123\text{ hours}$ ($\approx 5.1\text{ days}$, from 2010-08-17 14:00 to 2010-08-22 16:00) \\
+\hline
+Gap-Aware Cleaning Protocol & Zero artificial flatline/linear interpolation; continuous timeline initialized, autoregressive lags extracted, and cross-gap NaN rows dropped ($N_{\text{clean}} = 32,656$, $94.4\%$). \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\textbf{Gap-Aware Cleaning Protocol without Artificial Interpolation:} Standard forward-filling or linear interpolation across a 123-hour gap fabricates artificial flatlines that distort diurnal cycles and corrupt lag features. We initialize a continuous hourly datetime index over the 47-month timeline, mark missing timestamps as explicit \texttt{NaN}, compute autoregressive lags ($P_{t-1 \dots 168}$) and rolling statistics on the true continuous index, and drop any row containing \texttt{NaN}. This retains \textbf{$N_{\text{clean}} = 32,656$ non-interpolated hourly records} ($94.4\%$ of the timeline) for reproducible model evaluation.
+
+\subsection{Data Leakage Vulnerabilities in Residential Load Benchmarks}
+\label{subsec:data_load_leakage}
+
+A critical contribution of this data engineering framework is the systematic identification and remediation of \textbf{two pervasive forms of data leakage} in published residential load benchmarks:
+
+\subsubsection{1. Contemporaneous Physical Metrology Leakage}
+In several published residential benchmarks \cite{p20_g2025advanced, p36_devanathan2025explainable}, instantaneous electrical variables---namely terminal Voltage ($V_t$) and total current Global Intensity ($I_t$)---are included as predictive features for forecasting active power ($P_t$). Contemporaneous electrical measurements such as Voltage and Global Intensity have a near-deterministic physical relationship with the active-power target ($P_t = V_t \cdot I_t \cdot \cos(\theta_t)$), creating severe target leakage and unrealistically inflated predictive performance. 
+
+In our empirical benchmarking, an intentionally leaky Random Forest model trained on contemporaneous $(V_t, I_t)$ achieves an artificially perfect $R^2 = 0.999335$ and $\text{MAE} = 0.0159\text{ kW}$. In a real-world predictive deployment, contemporaneous current $I_t$ is unavailable prior to consumption, rendering contemporaneous models completely inoperable for true forward-looking energy scheduling.
+
+\subsubsection{2. Unshifted Rolling Window Lookahead Bias}
+A second, subtle form of data leakage occurs during rolling window statistical feature extraction. Computing rolling statistics (such as a 24-hour moving average) directly on the target column without a leading shift:
+\begin{equation}
+\text{RollingMean}_{24}(t) = \frac{1}{24} \sum_{i=0}^{23} P_{t-i} = \frac{1}{24} P_t + \frac{1}{24} \sum_{i=1}^{23} P_{t-i}
+\end{equation}
+embeds $\frac{1}{24} \approx 4.17\%$ of the ground-truth target $P_t$ directly into the input feature. In our diagnostic audit, a linear regression model trained on unshifted rolling features achieved an artificially inflated $R^2 = 0.9928$. Once strictly shifted via \texttt{.shift(1).rolling(24).mean()}, the linear regression model dropped to $R^2 = 0.5313$, exposing the true non-leaky predictive boundary.
+
+\subsection{Non-Leaky Autoregressive Lag and Rolling Feature Engineering}
+\label{subsec:data_load_feature_engineering}
+
+To establish a strictly non-leaky feature space, our load forecasting pipeline relies exclusively on historical autoregressive lags, strictly shifted rolling statistics, cyclical calendar indicators, and historical ambient temperature:
+\begin{equation}
+\mathcal{F}_{\text{load}} = \left\{ \text{Lags}, \text{Rolling Statistics}, \text{Temporal Encodings}, \text{Meteorological Input} \right\}
+\end{equation}
+
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Historical Autoregressive Lags (7 Features):} Short-term dynamics $P_{t-1}, P_{t-2}, P_{t-3}$ (recent appliance activation); semi-diurnal dynamic $P_{t-12}$; diurnal periodicity $P_{t-24}, P_{t-48}$ (daily routine alignment 1 and 2 days prior); and weekly seasonality $P_{t-168}$ (same-hour behavior on the same day of preceding week).
+    \item \textbf{Shifted Rolling Window Statistics (4 Features):} Strictly shifted to eliminate lookahead bias: short-term momentum $\text{mean}_{3\text{h}}(t) = \frac{1}{3}\sum_{i=1}^3 P_{t-i}$; 24-hour baseline $\text{mean}_{24\text{h}}(t) = \frac{1}{24}\sum_{i=1}^{24} P_{t-i}$; 24-hour volatility $\text{std}_{24\text{h}}(t) = \big[\frac{1}{23}\sum_{i=1}^{24}(P_{t-i} - \text{mean}_{24\text{h}})^2\big]^{1/2}$; and weekly trend $\text{mean}_{168\text{h}}(t) = \frac{1}{168}\sum_{i=1}^{168} P_{t-i}$.
+    \item \textbf{Calendar and Temporal Features (4 Features):} Hour-of-day ($h \in [0, 23]$), day-of-week ($d \in [0, 6]$, Monday=0), calendar month ($m \in [1, 12]$), and weekend indicator ($w \in \{0, 1\}$) capturing domestic occupancy and routine schedules without data leakage.
+    \item \textbf{Ambient Temperature ($T2M$):} Historical 2-meter air temperature ($T2M$, $^\circ\text{C}$) from NASA POWER reanalysis for Sceaux coordinates.
+\end{itemize}
+
+\textbf{Methodological Disclosure on $T2M$ Temperature:} In our feature importance audit, $P_{t-1}$ dominates with an importance of $0.59$, followed by hour ($0.06$) and $P_{t-168}$ ($0.05$), while $T2M$ contributes $0.02$. Because $T2M$ in \texttt{main\_data.csv} is derived from historical reanalysis rather than an operational forecast, its same-timestamp availability is noted as a minor constraint; however, because autoregressive lags heavily dominate prediction, replacing $T2M$ with forecasted temperature introduces negligible performance deviation.
+
+\subsection{Chronological Partitioning and Dataset Summary}
+\label{subsec:data_load_partitioning}
+
+To preserve the non-stationary temporal structure of domestic electricity consumption, random shuffling is strictly prohibited. The cleaned load dataset ($N_{\text{clean}} = 32,656$) is partitioned using a \textbf{strict chronological 80/20 train/test split}:
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Training Set ($80\%$):} $N_{\text{train}} = 26,124$ hourly records, spanning December 23, 2006 to January 14, 2010.
+    \item \textbf{Testing Set ($20\%$):} $N_{\text{test}} = 6,532$ hourly records, spanning January 14, 2010 to November 26, 2010.
+\end{itemize}
+
+Summary statistics of the target active power demand across the raw, cleaned, training, and testing partitions are documented in Table~\ref{tab:load_statistical_summary}.
+
+\begin{table}[!htbp]\renewcommand{\arraystretch}{0.88}\scriptsize\setlength{\tabcolsep}{3pt}
+\centering
+\caption[Statistical summary of household active power consumption]{Descriptive statistical summary of household active power consumption (\texttt{Global\_active\_power}, kW) across dataset processing stages.}
+\label{tab:load_statistical_summary}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Data Partition} & \textbf{Sample Count ($N$)} & \textbf{Mean (kW)} & \textbf{Std (kW)} & \textbf{Median (kW)} & \textbf{Min (kW)} & \textbf{Max (kW)} \\
+\hline
+Raw Aggregated Data & 34,168 & 1.0911 & 0.9124 & 0.8120 & 0.0760 & 6.4210 \\
+\hline
+Cleaned Analytical Data & 32,656 & 1.0924 & 0.9138 & 0.8140 & 0.0760 & 6.4210 \\
+\hline
+Training Split ($80\%$) & 26,124 & 1.0882 & 0.9152 & 0.8060 & 0.0760 & 6.4210 \\
+\hline
+Testing Split ($20\%$) & 6,532 & 1.1092 & 0.9081 & 0.8460 & 0.0780 & 6.2180 \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\section[Solar Meteorological Reanalysis Dataset (Kaliakair)]{Solar Meteorological Reanalysis Dataset\\ (Kaliakair, Bangladesh)}
+\label{sec:data_openmeteo_solar_dataset}
+
+\subsection{Geographical Provenance and Open-Meteo Archive Pipeline}
+\label{subsec:data_solar_provenance}
+
+Solar energy supply dynamics are modeled using multi-year meteorological timeseries acquired from the Open-Meteo Historical Weather API for \textbf{Kaliakair, Gazipur District, Bangladesh} ($24.074^\circ\text{N}, 90.223^\circ\text{E}$, elevation $18\text{ m}$) \cite{dataset_openmeteo_era5_solar}. The dataset covers a continuous 6.6-year window from \textbf{January 1, 2020 00:00:00 to August 15, 2026 23:00:00}, totaling exactly \textbf{$N = 58,056$ quasi-hourly records} spanning $2,419$ full calendar days ($24\text{ records/day}$). The Open-Meteo API derives atmospheric variables from the ECMWF ERA5 Land reanalysis model ($0.1^\circ \approx 9\text{ km}$ grid).
+
+\textbf{Timestamp Structure and Jitter Disclosure:} An empirical audit reveals that the Open-Meteo export exhibits a systematic $\pm 1$-minute discretization jitter: intervals alternate in a deterministic $59\text{m} \to 61\text{m} \to 60\text{m}$ repeating cycle, with zero multi-hour data gaps and exactly 24 chronological observations per calendar day. All dataset splitting is strictly row-index based ($N_{\text{train}} = 46,444$, $N_{\text{test}} = 11,612$), operating on 24 quasi-hourly steps per day ($60 \pm 1\text{ min}$ spacing).
+
+The raw meteorological timeseries includes nine parameters: \texttt{temperature} (2m dry-bulb, $^\circ\text{C}$), \texttt{relative\_\allowbreak humidity} (2m, $\%$), \texttt{cloud\_\allowbreak cover} ($0\text{--}100\%$), \texttt{wind\_\allowbreak speed} (10m, $\text{m/s}$), \texttt{shortwave\_\allowbreak radiation} ($\text{W/m}^2$), \texttt{direct\_\allowbreak radiation} ($\text{W/m}^2$), \texttt{diffuse\_\allowbreak radiation} ($\text{W/m}^2$), \texttt{direct\_\allowbreak normal\_\allowbreak irradiance} (DNI, $\text{W/m}^2$), and \texttt{gti} (Global Tilted Irradiance, $\text{W/m}^2$).
+
+\subsection{Photovoltaic Array System Parameterization (5-Panel Spec)}
+\label{subsec:data_solar_pv_spec}
+
+To ground the theoretical meteorological data in physical domestic reality, we model a typical residential rooftop solar photovoltaic installation parameterized according to standard commercial monocrystalline PV module specifications.
+
+\textbf{Panel Count Reconciliation:} Early preliminary code comments in the project repository contained an initial typo referencing 10 panels; however, physical system dimensioning, inverter limits, and verified codebase pipelines enforce \textbf{$N_{\text{panels}} = 5$ modules} as the authoritative configuration. Physical and electrical parameters are summarized in Table~\ref{tab:solar_pv_parameters}.
+
+\begin{table}[!htbp]\renewcommand{\arraystretch}{0.88}\scriptsize\setlength{\tabcolsep}{2pt}
+\centering
+\caption[Parameter specifications of modeled solar PV array]{Physical, optical, and electrical parameter specifications of the modeled residential rooftop solar PV array.}
+\label{tab:solar_pv_parameters}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|l|p{3.2cm}|c|p{5.5cm}|}
+\hline
+\textbf{Parameter Symbol} & \textbf{Specification Description} & \textbf{Engineering Value} & \textbf{Design Basis / Standards} \\
+\hline
+$N_{\text{panels}}$ & Number of PV Modules & $5\text{ Panels}$ & Standard residential rooftop capacity. \\
+\hline
+$A_{\text{panel}}$ & Single Module Surface Area & $2.42\text{ m}^2$ & Standard $550\text{ Wp}$ monocrystalline module ($2.28\text{m} \times 1.06\text{m}$). \\
+\hline
+$A_{\text{total}}$ & Total Array Surface Area & $12.10\text{ m}^2$ & Total rooftop collector aperture area ($5 \times 2.42\text{ m}^2$). \\
+\hline
+$\eta$ & Nominal Module Efficiency & $0.19$ ($19.0\%$) & Commercial monocrystalline silicon standard test rating. \\
+\hline
+$PR$ & System Performance Ratio & $0.92$ ($92.0\%$) & Accounts for cabling losses, dust, and MPPT tracking efficiency. \\
+\hline
+$\beta$ & Array Tilt Angle & $24.0^\circ$ & Optimally matched to local latitude ($24.07^\circ\text{N}$). \\
+\hline
+$\gamma$ & Azimuth Orientation & $180.0^\circ$ (True South) & Maximum annual Northern Hemisphere solar capture. \\
+\hline
+$P_{\text{peak}}$ & Peak Modeled Array Power & $2.115\text{ kWp}$ & Modeled peak DC power under STC ($1000\text{ W/m}^2$). \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Solar Generation Target Variable Formulation}
+\label{subsec:data_solar_target_formulation}
+
+Using the parameterized physical system constants from Table~\ref{tab:solar_pv_parameters}, the synthetic ground-truth solar active power generation ($P_{\text{solar, kW}}$) is deterministically generated via the standard photovoltaic conversion equation:
+\begin{equation}
+P_{\text{solar, kW}}(t) = \frac{\text{GTI}(t) \cdot A_{\text{panel}} \cdot \eta \cdot PR \cdot N_{\text{panels}}}{1000}
+\label{eq:solar_target_formula}
+\end{equation}
+Substituting the verified parameters:
+\begin{equation}
+P_{\text{solar, kW}}(t) = \frac{\text{GTI}(t) \cdot 2.42 \cdot 0.19 \cdot 0.92 \cdot 5}{1000} = \text{GTI}(t) \times 0.00211508
+\end{equation}
+
+\textbf{Statistical Target Distribution:} Across the $58,056$ records, solar active power exhibits a mean of $0.4315\text{ kW}$, a standard deviation of $0.5471\text{ kW}$, a maximum peak of $2.0106\text{ kW}$, and $27,225$ nighttime inactive hours ($P_{\text{solar}}=0$, representing $46.89\%$ zero-power mass of the total dataset).
+
+\subsection{Target Circularity Elimination and Non-Circular Feature Space}
+\label{subsec:data_solar_circularity_remediation}
+
+A severe methodological hazard in solar machine learning literature is \textbf{target circularity} \cite{p18_brester2023evaluating, p35_aduama2026explainable}. Because the target $P_{\text{solar}}$ is mathematically calculated from Global Tilted Irradiance ($\text{GTI}$) via Equation~\eqref{eq:solar_target_formula}, feeding $\text{GTI}$ (or collinear radiation variables such as Direct Normal Irradiance or Global Horizontal Irradiance) as an input feature creates a trivial identity mapping.
+
+In an intentionally circular benchmark, an ``RF Leaky Baseline'' model trained with $\text{GTI}$ achieved $R^2 = 1.000000$ and $\text{MAE} = 0.000068\text{ kW}$. The model did not learn meteorological forecasting; it simply learned the numerical multiplier ($0.002115$). In physical residential deployments, future ground pyranometer readings are unobtainable.
+
+\enlargethispage{2\baselineskip}
+\textbf{The Corrected Non-Circular Feature Pipeline:} To establish true predictive validity, all direct irradiance variables ($\text{GTI}$, \texttt{shortwave\_radiation}, \texttt{direct\_radiation}, \texttt{diffuse\_radiation}, \texttt{direct\_normal\_irradiance}) are strictly purged. The model is forced to predict solar power exclusively from forecastable atmospheric state variables and astronomical solar geometry:
+\begin{equation}
+\mathcal{F}_{\text{solar}} = \left\{ \text{cloud\_cover}, \text{temperature}, \text{relative\_humidity}, \text{wind\_speed}, \text{hour}, \text{month}, \text{day\_of\_year} \right\}
+\end{equation}
+
+A structural comparison between the leaky baseline and the corrected feature spaces across both solar and load domains is presented in Table~\ref{tab:leakage_matrix}.
+
+\begin{table}[!htbp]\renewcommand{\arraystretch}{0.78}\scriptsize\setlength{\tabcolsep}{2pt}
+\centering
+\caption[Comparison of leaky vs non-circular feature pipelines]{Systematic comparison of leaky baseline feature sets versus corrected non-circular feature pipelines across solar and load forecasting domains.}
+\label{tab:leakage_matrix}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|l|p{3.8cm}|p{3.8cm}|p{3.2cm}|p{2.8cm}|}
+\hline
+\textbf{Forecasting Domain} & \textbf{Leaky Baseline Feature Space} & \textbf{Corrected Non-Circular Feature Space} & \textbf{Root Cause of Data Leakage} & \textbf{Empirical Impact on $R^2$} \\
+\hline
+\textbf{Solar PV Generation} & GTI, DNI, Direct Rad, Diffuse Rad, Shortwave Rad, Temp, Humidity, Cloud, Wind. & Cloud Cover, 2m Temperature, Relative Humidity, 10m Wind Speed, Hour, Month, Day of Year. & GTI directly inverts target physical formula: $P_{\text{PV}} = \text{GTI} \times 0.002115$. & Leaky: $R^2 = 1.0000$\newline Corrected: $R^2 = 0.9547$ \\
+\hline
+\textbf{Household Load} & Same-hour Voltage ($V_t$), Current Intensity ($I_t$), and contemporaneous Sub-metering. & Autoregressive Lags ($P_{t-1 \dots 168}$), Shifted Rolling Window Means/Stds, Cyclical Encodings. & Contemporaneous electrical variables ($V_t, I_t$) have a near-deterministic relationship with active power, causing severe target leakage. & Leaky: $R^2 = 0.9993$\newline Corrected: $R^2 = 0.5929$ \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Chronological Train/Test Partitioning}
+\label{subsec:data_solar_partitioning}
+
+The solar dataset is partitioned chronologically without shuffling:
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Training Set ($80\%$):} $N_{\text{train}} = 46,444$ hourly records, spanning January 1, 2020 00:00:00 to April 19, 2025 03:00:00.
+    \item \textbf{Testing Set ($20\%$):} $N_{\text{test}} = 11,612$ hourly records, spanning April 19, 2025 03:59:00 to August 15, 2026 23:00:00.
+\end{itemize}
+This strict forward partitioning guarantees that downstream predictive model benchmarking evaluates purely on future meteorological records unseen during model fitting, while providing a chronologically held-out backtest partition subsequently used for empirical uncertainty estimation, $k$-sensitivity analysis, and empirical coverage calibration.
+
+\section{Short-History Cold-Start Operational Strategy}
+\label{sec:data_short_history_cold_start}
+
+The champion load model requires lag depths up to $P_{t-168}$ (7 full days). When a newly provisioned ESP32 node boots with zero historical telemetry, a naive implementation would either stall forecasting for 7 days or produce catastrophic under-prediction \cite{p08_huy2023realtime, p42_de2026espsbased}.
+
+To enable immediate operational capability, the system implements a \textbf{deterministic benchmark profile fallback}: a precomputed conditional expectation matrix from the cleaned UCI dataset provides empirical mean features stratified by calendar dimensions:
+\begin{equation}
+\bar{\mathcal{F}}_{\text{fallback}}(m, d, h) = \mathbb{E}\left[ \mathcal{F}_{\text{load}} \;\middle|\; \text{month}=m, \; \text{day\_of\_week}=d, \; \text{hour}=h \right]
+\end{equation}
+During real-time feature construction, live telemetry takes precedence over fallback values, and no synthetic data is written to the \texttt{sensor\_readings} table, preserving database audit integrity.
+
+\section{Comprehensive Exploratory Data Analysis (EDA)}
+\label{sec:data_eda}
+
+To characterize statistical properties, diurnal cycles, and correlation structures across both datasets, systematic exploratory data analysis was conducted.
+
+\subsection{Solar Irradiance and Generation Characteristics}
+\label{subsec:data_eda_solar}
+
+Figure~\ref{fig:eda_solar_profiles} characterizes the statistical distributions and diurnal dynamics of modeled solar generation across the Kaliakair dataset:
+
+\begin{figure}[!htbp]
+\centering
+\makebox[\textwidth][c]{%
+\begin{subfigure}[b]{0.55\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=6.2cm,keepaspectratio]{figures/ml/solar/eda_target_distribution.png}
+    \caption{Power output distribution (kW).}
+    \label{fig:eda_solar_dist}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.55\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=6.2cm,keepaspectratio]{figures/ml/solar/eda_hourly_boxplot.png}
+    \caption{Diurnal hourly boxplot (daytime).}
+    \label{fig:eda_solar_hourly}
+\end{subfigure}%
+}
+\vskip 0.5\baselineskip
+\makebox[\textwidth][c]{%
+\begin{subfigure}[b]{0.55\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=6.2cm,keepaspectratio]{figures/ml/solar/eda_monthly_boxplot.png}
+    \caption{Monthly solar generation boxplot.}
+    \label{fig:eda_solar_monthly}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.55\textwidth}
+    \centering
+    \includegraphics[height=7.2cm,width=\linewidth,keepaspectratio]{figures/ml/solar/eda_correlation_heatmap.png}
+    \caption{Feature correlation matrix.}
+    \label{fig:eda_solar_corr}
+\end{subfigure}%
+}
+\caption{Comprehensive exploratory data analysis visualizations for the Open-Meteo Kaliakair solar generation dataset.}
+\label{fig:eda_solar_profiles}
+\end{figure}
+
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Diurnal Bell Curve \& Zero Mass:} Generation follows a smooth bell curve peaking between 11:00 and 13:00 ($1.15\text{ kW}$ median noon output), while nighttime inactive hours account for $46.89\%$ zero-power mass (Figure~\ref{fig:eda_solar_dist}, \ref{fig:eda_solar_hourly}).
+    \item \textbf{Monsoonal Seasonality:} Generation peaks during dry pre-monsoon months (March--May, daily mean $>0.55\text{ kW}$), whereas monsoon cloud cover (June--August) increases variance and suppresses mean generation to $<0.35\text{ kW}$ (Figure~\ref{fig:eda_solar_monthly}).
+    \item \textbf{Physical Predictor Correlations:} Relative humidity shows strong negative correlation with solar output ($r = -0.68$), reflecting atmospheric moisture attenuation, while GTI exhibits target circularity ($r = 1.00$) justifying its purge (Figure~\ref{fig:eda_solar_corr}).
+\end{itemize}
+
+\subsection{Household Active Power Demand Dynamics}
+\label{subsec:data_eda_load}
+
+Figure~\ref{fig:eda_load_profiles} visualizes the distribution, diurnal profiles, weekly cycles, and feature correlations across the UCI household load dataset:
+
+\begin{figure}[!htbp]
+\centering
+\makebox[\textwidth][c]{%
+\begin{subfigure}[b]{0.55\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=6.2cm,keepaspectratio]{figures/ml/load/eda_target_distribution.png}
+    \caption{Active power distribution (kW).}
+    \label{fig:eda_load_dist}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.55\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=6.2cm,keepaspectratio]{figures/ml/load/eda_hourly_boxplot.png}
+    \caption{Diurnal hourly load boxplot.}
+    \label{fig:eda_load_hourly}
+\end{subfigure}%
+}
+\vskip 0.5\baselineskip
+\makebox[\textwidth][c]{%
+\begin{subfigure}[b]{0.55\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=6.2cm,keepaspectratio]{figures/ml/load/eda_dayofweek_boxplot.png}
+    \caption{Day-of-week load boxplot.}
+    \label{fig:eda_load_dow}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.55\textwidth}
+    \centering
+    \includegraphics[height=7.2cm,width=\linewidth,keepaspectratio]{figures/ml/load/eda_correlation_heatmap.png}
+    \caption{Feature correlation matrix.}
+    \label{fig:eda_load_corr}
+\end{subfigure}%
+}
+\caption{Comprehensive exploratory data analysis visualizations for the UCI household electric active power consumption dataset.}
+\label{fig:eda_load_profiles}
+\end{figure}
+
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Bimodal Diurnal Profile:} Domestic demand exhibits positive skewness with high-power spikes, showing a morning peak ($1.45\text{ kW}$ mean, 07:00--09:00), an afternoon lull ($0.95\text{ kW}$), and a major evening peak ($1.85\text{ kW}$ mean, 19:00--22:00) (Figure~\ref{fig:eda_load_dist}, \ref{fig:eda_load_hourly}).
+    \item \textbf{Weekend Demand Elevation:} Saturday and Sunday consumption exhibits $+28\%$ higher daytime baseload (10:00--16:00) compared to weekdays due to domestic occupancy (Figure~\ref{fig:eda_load_dow}).
+    \item \textbf{Autoregressive Memory Dominance:} The immediate previous hour lag $P_{t-1}$ exhibits a correlation of $r = 0.77$ with active power $P_t$, confirming that autoregressive memory provides the dominant predictive signal for individual household load forecasting (Figure~\ref{fig:eda_load_corr}).
+\end{itemize}
+
+\section{Chapter Summary}
+\label{sec:data_chapter_summary}
+
+This chapter has established the complete dataset architecture, physical parameterizations, and data preprocessing protocols underlying the Solar-Aware HEMS framework:
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Dual-Dataset Specification:} Integrated the 47-month UCI domestic load dataset ($32,656$ clean hourly records) and the 6.6-year Open-Meteo Kaliakair solar reanalysis dataset ($58,056$ hourly records) under an explicitly disclosed synthetic cross-regional evaluation pairing.
+    \item \textbf{Physical 5-Panel PV Modeling:} Formulated the exact photovoltaic conversion equation for a $2.115\text{ kWp}$ residential rooftop installation ($A_{\text{total}} = 12.10\text{ m}^2, \eta = 0.19, PR = 0.92, N_{\text{panels}} = 5$).
+    \item \textbf{Data Leakage Remediation:} Proved the elimination of target circularity in solar modeling (purging $\text{GTI}$ to drop artificial $R^2=1.000$ to non-circular $R^2=0.9547$) and physical metrology leakage in load forecasting (purging $V_t, I_t$ and unshifted rolling lookahead).
+    \item \textbf{Gap-Aware Integrity and Cold-Start Resilience:} Applied gap-aware NaN filtering across 8 multi-hour outages without artificial interpolation, and designed an in-memory benchmark profile fallback ($\bar{\mathcal{F}}_{\text{fallback}}$) to eliminate the 168-hour cold-start deployment latency on physical hardware.
+\end{itemize}
+
+Collectively, these protocols ensure that every feature available to the machine learning pipeline at prediction time would also be available under real-world deployment conditions---no future-leaking variables, no contemporaneous target proxies, and no artificially interpolated gaps. The strict chronological train/test partitioning further guarantees that model performance metrics reflect genuine out-of-sample generalization rather than in-sample memorization. With these data foundations rigorously defined, the subsequent chapter (\textbf{Chapter~\ref{chap:methodology}: Methodology}) details the mathematical machine learning algorithms, TreeSHAP explainability engine, statistical Risk Module ($k \cdot \sigma$), rule-based decision engine, and dual-core FreeRTOS embedded firmware.

@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\caption{Comprehensive taxonomy and methodological comparison of residential Home Energy Management Systems (HEMS) across methodological pillars within the reviewed literature corpus.}
+\label{tab:hems_landscape}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{2.2cm}p{3.2cm}p{2.5cm}p{2.5cm}p{2.5cm}p{2.8cm}p{2.8cm}p{3.8cm}}
+\toprule
+\textbf{Study \& Citation} & \textbf{Evidence Basis / Status} & \textbf{Optimization / Decision} & \textbf{Solar Forecast} & \textbf{Load Forecast} & \textbf{Uncertainty (UQ)} & \textbf{Explainable AI (XAI)} & \textbf{Hardware / Testbed} & \textbf{Primary Stated / Audited Limitation} \\
+\midrule
+Nejati Amiri et al. (2026) [P01] & DOI/Metadata Verified & Extraction Audited & DDPG Reinforcement Learning with battery penalty & Synthetic PV profiles & Simulated residential load & None (Deterministic) & TreeSHAP on actor-critic policy & Simulation only (Python/Gym) & High SHAP computation complexity in continuous actions; linear degradation assumptions. \\
+Devanathan et al. (2025) [P02] & DOI/Metadata Verified & Extraction Audited & Greedy priority-based heuristic scheduler & LSTM + Open-Meteo API & Deterministic multi-scale & None (Point forecasts) & None in scheduler & Virtual web platform (No physical IoT) & Lacks uncertainty quantification; evaluated purely as sensor-free web platform without edge sensing. \\
+Yuan et al. (2025) [P03] & DOI/Metadata Verified & Extraction Audited & Closed-loop MPC and MILP & Not explicit & Smart meter feedback & Receding horizon buffer & None & Typhoon HIL 402 emulator + DSP & Industrial HIL platform is cost-prohibitive and not deployable on low-cost consumer MCUs. \\
+Huy et al. (2023) [P08] & DOI/Metadata Verified & Extraction Audited & Supervised ANN surrogate of offline MILP & Historical PV timeseries & Historical KEPCO load & None (Point surrogate) & None & Raspberry Pi 4 edge node & Supervised surrogate can generate suboptimal actions during out-of-distribution price spikes. \\
+Sesay et al. (2026) [P26] & DOI/Metadata Verified & Extraction Audited & Heuristic battery dispatch & Not evaluated & Quantile CNN-LSTM & Pinball loss ($q_{0.1}, q_{0.5}, q_{0.9}$) & None & Simulation only (MATLAB) & Pinball loss can suffer quantile crossing anomalies; lacks explainability and physical actuation. \\
+Javadi et al. (2021) [P31] & DOI/Metadata Verified & Extraction Audited & CVaR-constrained MILP & Static scenario tree & Static scenario tree & CVaR tail loss bounding & None & Simulation only (GAMS/CPLEX) & Requires pre-computed scenario trees; lacks machine learning forecasting and edge MCU interface. \\
+Devanathan et al. (2025) [P36] & DOI/Metadata Verified & Extraction Audited & None (Forecasting benchmark) & Not evaluated & XGBoost / LightGBM & None (Point forecasts) & Dual TreeSHAP \& LIME & Simulation only (UCI dataset) & Discrepancies between LIME and SHAP rankings; lacks downstream scheduling optimization. \\
+Teixeira et al. (2025) [P39] & DOI/Metadata Verified & Extraction Audited & Rule-based building automation & Rooftop PV generation & LightGBM building load & None (Point forecasts) & TreeSHAP to natural language & Commercial BMS (Siemens Desigo) & Rule translation relies on rigid static templates; lacks micro-level residential relay actuation. \\
+de Sousa et al. (2026) [P42] & DOI/Metadata Verified & Extraction Audited & None (Telemetry alerts) & Not integrated & Autoregressive edge load & None (Point estimation) & None & Custom ESP32-S3 PCB + ADE7953 & ESP32 forecasting restricted to simple autoregression; lacks optimization and explainability. \\
+Rivkin et al. (2025) [P51] & DOI/Metadata Verified & Extraction Audited & Multi-agent LLM coordination & Not integrated & Device state parsing & None (Heuristic loops) & Prompt reasoning traces & Home Assistant + ZigBee plugs & High token cost, prompt nondeterminism, and absence of quantitative numerical solar/load models. \\
+\midrule
+\textbf{Proposed System} & \textbf{Project Experiment Results (Artifacts Inspected)} & \textbf{Rule-based risk engine ($S_{\text{safe}}$) + deferral ($t^*$)} & \textbf{XGBoost/RF (Forecast-oriented met features)} & \textbf{XGBoost/RF (Lag features $P_{t-1}, P_{t-24}$)} & \textbf{Empirical buffer ($k\sigma$), error bucketing ($k=1.0$)} & \textbf{Dual-layer: TreeSHAP + Natural Language Rules} & \textbf{ESP32 + ZMPT101B True-RMS + 300ms Dead-Time Relays} & Synthetic cross-regional dataset pairing; empirical test-set coverage calibration. \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

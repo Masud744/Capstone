@@ -1,0 +1,53 @@
+# ==============================================================================
+# LaTeX Build & Auxiliary Files (.gitignore for final_report)
+# ==============================================================================
+
+# Core auxiliary files
+*.aux
+*.auxlock
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.loa
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+
+# Bibliography auxiliary files
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# Index & Glossary auxiliary files
+*.idx
+*.ind
+*.ilg
+*.glo
+*.gls
+*.glg
+*.acn
+*.acr
+*.alg
+
+# Operating System & Editor Metadata
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+*.swp
+*.swo
+*~
+
+# Scratch & temporary media
+scratch/
+*.MOV
+*.mov
+*.mp4
+*_backup.*
+*~
+

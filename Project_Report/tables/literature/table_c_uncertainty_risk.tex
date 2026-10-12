@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\caption{Comparison of mathematical formulations, risk metrics, error distribution assumptions, downstream HEMS integration, and edge execution complexity across forecast uncertainty quantification paradigms.}
+\label{tab:uncertainty_risk}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{1.8cm}p{3.8cm}p{3.2cm}p{2.8cm}p{3.2cm}p{3.2cm}}
+\toprule
+\textbf{Study \& Citation} & \textbf{Tier} & \textbf{UQ Mathematical Formulation} & \textbf{Target Risk \& Coverage Metric} & \textbf{Error Assumption} & \textbf{Downstream HEMS Integration} & \textbf{Complexity \& Edge Feasibility} \\
+\midrule
+Sesay et al. (2026) [P26] & Tier 2 & Quantile CNN-LSTM with Pinball Loss & PICP, PINAW at 10\%, 50\%, 90\% quantiles & Non-parametric empirical quantiles & Heuristic battery storage dispatch & \textbf{High:} Deep network requires GPU/server; prone to quantile crossing. \\
+Suresh et al. (2026) [P27] & Tier 2 & Non-Parametric Adaptive Conformal Inference (ACI) & Finite-sample marginal coverage ($1-\alpha$) & Distribution-free (Exchangeability) & Static spinning reserve planning & \textbf{Moderate:} Lightweight online scalar update step; lacks real-time appliance gating. \\
+Yang et al. (2024) [P29] & Tier 2 & Hybrid QR-GBDT with Knee Optimization & Coverage Width Criterion (CWC), Pinball Loss & Non-parametric multi-quantile & Grid demand response sizing & \textbf{High:} Multi-objective Pareto optimization is computationally intensive. \\
+Javadi et al. (2021) [P31] & Tier 2 & CVaR risk-constrained linear optimization & Expected tail loss beyond VaR ($\text{CVaR}_\beta$) & Parametric scenario tree & CVaR-constrained MILP scheduling & \textbf{High:} Requires commercial solvers (GAMS/CPLEX) on desktop; infeasible on MCU. \\
+van der Meer et al. (2021) [P32] & Tier 2 & Stochastic MPC with scenario tree sampling & Chance-constrained depletion probability & Gaussian mixture / copula sampling & Rolling-horizon battery management & \textbf{Very High:} Scenario tree size scales exponentially; continuous LP/QP solver calls. \\
+\midrule
+\textbf{Proposed System} & \textbf{Project Experiment Results (Artifacts Inspected)} & \textbf{Empirical safety margin: $S_{\text{safe}} = \hat{P}_{\text{solar}} - \hat{P}_{\text{load}} - k\sqrt{\sigma_{\text{solar}}^2 + \sigma_{\text{load}}^2}$} & \textbf{Empirical coverage curve ($k=1.0 \rightarrow 93.9\%$ solar, $88.4\%$ load coverage)} & \textbf{Non-Gaussian empirical residual $\sigma$; heteroskedastic conditional error bucketing} & \textbf{Real-time allow/deny switching + 24h optimal deferral window ($t^*$)} & \textbf{Minimal ($O(1)$ complexity):} Closed-form algebraic computation (closed-form $O(1)$ evaluation) on ESP32 or lightweight FastAPI backend. \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

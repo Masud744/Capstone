@@ -1,0 +1,372 @@
+4
+
+TABLE I
+C OMPREHENSIVE TAXONOMY AND M ETHODOLOGICAL C OMPARISON OF R ESIDENTIAL H OME E NERGY M ANAGEMENT S YSTEMS (HEMS) ACROSS
+M ETHODOLOGICAL P ILLARS W ITHIN THE R EVIEWED L ITERATURE C ORPUS
+Study &
+Citation
+
+Optimization /
+Decision
+
+Nejati Amiri et al. PPO RL with battery
+(2026) [11]
+degradation penalty
+
+Solar
+Forecast
+
+Load
+Forecast
+
+Uncertainty
+(UQ)
+
+Explainable
+AI
+(XAI)
+
+Synthetic PV Simulated
+None
+TreeSHAP on
+profiles
+residential load (Deterministic) actor-critic
+policy
+
+Hardware /
+Testbed
+
+Observations
+
+Simulation only High compute
+(Python/Gym)
+complexity in continuous
+action space; linear
+battery degradation.
+
+Devanathan et al.
+(2025) [21]
+
+Greedy priority heuristic LSTM +
+scheduler
+Open-Meteo
+
+Deterministic
+multi-scale
+
+None (Point
+forecasts)
+
+None in
+scheduler
+
+Virtual web
+platform (No
+IoT)
+
+Lacks uncertainty
+margin; virtual web
+evaluation without
+physical sensing.
+
+Yuan et al.
+(2025) [27]
+
+Closed-loop MPC and
+MILP
+
+Not explicit
+
+Smart meter
+feedback
+
+Receding
+horizon buffer
+
+None
+
+Typhoon HIL
+402 + DSP
+
+Industrial HIL platform
+is cost-prohibitive; not
+deployable on low-cost
+MCUs.
+
+Huy et al.
+(2023) [13]
+
+Supervised ANN
+surrogate of MILP
+
+Historical PV Historical
+timeseries
+KEPCO load
+
+None (Point
+surrogate)
+
+None
+
+Raspberry Pi 4
+edge node
+
+Supervised surrogate
+risks suboptimal dispatch
+during extreme price
+spikes.
+
+Sesay et al.
+(2026) [18]
+
+Heuristic battery dispatch Not evaluated Quantile CNN- Pinball loss
+LSTM
+(q0.1 , q0.5 ,
+q0.9 )
+
+None
+
+Simulation only Pinball loss risks
+(MATLAB)
+quantile crossing;
+lacks explainability and
+physical actuation.
+
+Javadi et al.
+(2021) [19]
+
+CVaR-constrained MILP Static scenario Static scenario CVaR tail loss None
+tree
+tree
+bounding
+
+Simulation only Requires static scenario
+(GAMS/CPLEX) trees; lacks ML
+forecasting and edge
+MCU interface.
+
+Devanathan et al.
+(2025) [26]
+
+None (Forecasting
+benchmark)
+
+Not evaluated XGBoost /
+LightGBM
+
+None (Point
+forecasts)
+
+Dual
+TreeSHAP
+& LIME
+
+Simulation only Discrepancies between
+(UCI dataset)
+LIME and SHAP; lacks
+downstream control
+optimization.
+
+Teixeira et al.
+(2025) [32]
+
+Rule-based building
+automation
+
+Rooftop PV
+generation
+
+None (Point
+forecasts)
+
+TreeSHAP
+to natural
+language
+
+Commercial
+BMS (Siemens)
+
+de Sousa et al.
+(2026) [20]
+
+None (Telemetry alerts)
+
+Not integrated Autoregressive None (Point
+edge load
+estimation)
+
+None
+
+Custom ESP32- Forecasting limited to
+S3 + ADE7953 simple autoregression;
+lacks optimization and
+XAI.
+
+Rivkin et al.
+(2025) [33]
+
+Multi-agent LLM
+coordination
+
+Not integrated Device state
+parsing
+
+None
+(Heuristic
+loops)
+
+Prompt
+reasoning
+traces
+
+Home Assistant High token costs, LLM
++ Smart Plugs
+nondeterminism, and lack
+of numerical solar/load
+models.
+
+RF/XGBoost
+(Forecastoriented met
+features)
+
+Empirical kσ Dual-layer:
+buffer, error TreeSHAP
+bucketing
++ Natural
+(k = 0.5)
+Language
+Rules
+
+Proposed System Rule-based risk engine
+(Ssafe ) + deferral (t∗ )
+
+LightGBM
+building load
+
+RF/XGBoost
+(Lag
+features
+Pt−1 , Pt−24 )
+
+while Core 0 manages wireless networking, pushing
+telemetry every 3000 ms and polling actuation directives
+every 1500 ms.
+• Domestic Load Circuits: Four representative residential load circuits are modeled (Load 1: Washing
+Machine, 1.20 kW, shiftable; Load 2: Water Booster
+Pump, 0.75 kW, shiftable; Load 3: Refrigerator/Baseload,
+0.15 kW, continuous; and Load 4: Electric Cooker,
+0.70 kW, shiftable). For algorithmic stress-testing in
+the decision matrix, these map across synthetic power
+tiers (0.10 kW, 0.30 kW, 0.50 kW, 1.20 kW), whereas
+the physical benchtop hardware prototype is validated
+
+Rigid text templates;
+lacks micro-level
+residential relay
+actuation.
+
+ESP32 +
+Synthetic cross-regional
+ZMPT101B
+dataset pairing; empirical
+Discrete RMS condition-stratified
+Metrology
+backtest (k = 0.5).
++ 300 ms DeadTime Relays
+
+using a single representative 60 W fan load.
+2) Cloud Predictive and Risk Intelligence Tier:
+• Cloud Middleware (FastAPI): An asynchronous RESTful API layer managing real-time telemetry ingestion,
+relay dispatch orchestration, and automated lookahead
+scheduling.
+• Machine Learning and Explainability (ML & XAI)
+Engine: Hosts non-circular solar and load Random
+Forest predictors, the condition-stratified heteroskedastic
+uncertainty engine (kσ), deterministic surplus gating, and
+TreeSHAP attribution modules.
+3) Persistence and User Presentation Tier:
+
+5
+
+Fig. 1. Overall system architecture and subsystem integration of the Solar-Aware HEMS.
+
+Database and User Interface: Persistent time-series
+microcontroller reset, brownout, or unrecoverable task
+telemetry and energy records are archived in a PostgreSQL
+hang, all active-LOW optocoupled relays automatically
+database. A responsive React/Vite dashboard provides
+de-energize to the Normally-Open (NO) state, safely
+real-time metrology visualization, 24-hour lookahead traisolating appliance loads in a de-energized condition.
+jectories, and manual override controls, complemented by
+3) Privilege Isolation and Authenticated Telemetry: Edge-toSolarMate AI—an advisory conversational agent operating
+cloud communications are authenticated via secure HTTP
+under strict read-only constraints with zero physical
+bearer tokens with monotonic timestamps preventing
+actuation authority.
+replay attacks. Crucially, the conversational user interface
+Cross-Cutting Safety and Cyber-Physical Partitioning:
+(SolarMate) is architecturally sandboxed with zero write
+The system explicitly partitions intelligence and safety across
+privileges to the relay control queue or GPIO registers.
+the edge-cloud boundary. The cloud tier hosts memoryPhysical Rooftop Solar PV Generation Modeling: To
+intensive Random Forest ensembles and TreeSHAP evaluasimulate solar generation as found in a realistic home setting,
+2
+tions (O(T LD ) complexity) exceeding the 520 KB SRAM
+we consider a residential rooftop installation typical for urban
+constraints of the microcontroller, while the edge tier executes
+residential rooftops in the area of Kaliakair, Bangladesh.
+hard real-time sub-second tasks: high-speed discrete RMS
+Hourly meteorological data is taken from the ERA5-Land
+metrology (1.5–2.0 kHz burst rate on ADC1) and deterministic
+reanalysis archive through Open-Meteo [42]. The physical PV
+relay transfer switching. Pinning metrology and relay execution
+array consists of five series-parallel monocrystalline modules
+strictly to FreeRTOS Core 1 guarantees that network jitter,
+(Npanels = 5, each rated at Prated, panel = 423 Wp, for a total
+TCP handshakes, or HTTP timeouts on Core 0 never preempt
+peak capacity of Ppeak = 2.115 kWp, with each panel having
+physical AC waveform integration or transfer timing.
+2
+2
+To prevent phase-to-phase short circuits and backfeed during an area of Apanel = 2.42 m for a total of Atotal = 12.10 m ,
+nominal
+cell
+conversion
+efficiency
+of
+η
+=
+19.0%,
+and
+a
+cell
+asynchronous transfers between utility mains and the off-grid
+system
+performance
+ratio
+of
+PR
+=
+0.92
+accounting
+for
+inverter
+inverter, the architecture enforces three defense layers:
+losses and wiring impedance).
+1) Software Break-Before-Make Dead-Time: Core 1 executes
+Given Global Tilted Irradiance (GTI(t), in W/m2 ) incident
+a non-preemptible 300 ms blocking dead-time (∆tBBM )
+ensuring active coils fully de-energize before target on the panel surface at hour t, the theoretical active AC
+coils energize, preventing transient contact bridging on electrical power generated by the array (PPV (t), in kilowatts)
+the benchtop prototype (with full transfer switchgear follows directly from the physical photovoltaic conversion
+equation [43]:
+requirements discussed in Section III-E).
+2) Autonomous Edge Fail-Safe Logic: In the event of
+PPV (t) = GTI(t) × Atotal × ηcell × PR × 10−3
+network dropouts or cloud API unavailability, the edge
+(1)
+controller maintains its current verified relay state; upon
+= GTI(t) × 0.00211508
+•
+
+

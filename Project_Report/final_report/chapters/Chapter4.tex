@@ -1,0 +1,470 @@
+\chapter{Methodology}
+\label{chap:methodology}
+
+\section{Master System Architecture and End-to-End Pipeline}
+\label{sec:meth_architecture}
+
+The Solar-Aware Home Energy Management System (HEMS) is engineered as an end-to-end cyber-physical architecture operating autonomously under renewable and demand uncertainty. The framework bridges high-frequency physical metrology at the edge with predictive machine learning, post-hoc explainability, statistical risk calibration, and secure cloud orchestration \cite{p08_huy2023realtime, p52_zhang2025opportunities, p54_rezaei2026from}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth,height=8.5cm,keepaspectratio]{figures/generated_diagrams/fig4_1_system_architecture.png}
+\caption[Master system architecture of the Solar-Aware HEMS framework]{Master system architecture of the Solar-Aware HEMS framework, illustrating the four coordinated operational tiers: Tier~1 Client (Physical Edge Sensing, Dual-Core FreeRTOS Metrology, and Break-Before-Make Actuation), Tier~2 Middleware (FastAPI Asynchronous Ingestion and Command Polling), Tier~3 Intelligence \& Risk (Dual Random Forest Regressors, TreeSHAP Explainability, and Condition-Bucketed Heteroskedastic Risk Gate), and Tier~4 Visualization \& Storage (Supabase Cloud PostgreSQL and React/Vite Web Application).}
+\label{fig:master_system_architecture}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth,height=8.5cm,keepaspectratio]{figures/generated_diagrams/fig4_2_hardware_software_block_diagram.png}
+\caption[Hardware-software integration block diagram of the Solar-Aware HEMS]{Hardware-software integration block diagram of the Solar-Aware HEMS, depicting the physical interconnections between edge hardware components (ESP32, DHT22, ZMPT101B, ACS712 sensors, solar and grid relay modules, and circuit breakers), the FastAPI cloud backend, dual ML and XAI inference modules (solar/load forecasting, SHAP explainability, uncertainty quantification, and safe surplus computation), Supabase PostgreSQL database, the React/Vite web dashboard, and the SolarMate conversational AI assistant.}
+\label{fig:hardware_software_block_diagram}
+\end{figure}
+
+As conceptualized in Figure~\ref{fig:master_system_architecture}, the end-to-end framework coordinates four operational tiers. The corresponding hardware-software integration topology, depicting all physical component interconnections, is presented in Figure~\ref{fig:hardware_software_block_diagram}.
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Tier 1: Client (Physical Edge Metrology and Actuation):} An ESP32 microcontroller interfaces with analog electrical transducers (ZMPT101B AC transformer, ACS712 current sensor) and environmental sensors (DHT22). Core~1 runs continuous $200\text{ ms}$ RMS sampling and executes relay control with a $300\text{ ms}$ break-before-make dead-time across an 8-relay selector for four domestic loads.
+    \item \textbf{Tier 2: Middleware (Asynchronous Cloud Ingestion):} A high-performance FastAPI service provides telemetry ingestion (\texttt{POST /ingest} at $3000\text{ ms}$ intervals), command polling (\texttt{GET /api/device/status} at $1500\text{ ms}$ intervals), predictive orchestration, and deterministic admission gating.
+    \item \textbf{Tier 3: Intelligence and Risk (Predictive Analytics and UQ):} Houses dual Random Forest regressors for solar generation forecasting (driven by 24-hour ahead NWP weather features) and household load forecasting (evaluated offline as a 1-step-ahead predictor and executed operationally via recursive rollout for multi-step scheduling), TreeSHAP explainability ($\phi_i$), condition-bucketed heteroskedastic uncertainty quantification, and dual-stage deterministic risk gates.
+    \item \textbf{Tier 4: Visualization and Storage (Cloud Database and UI):} Synchronizes live system state via Supabase PostgreSQL with 15-second optimistic locking and multi-tenant security, while serving real-time analytics and the conversational SolarMate AI assistant via a web dashboard.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth,height=8.5cm,keepaspectratio]{figures/generated_diagrams/HEMS.drawio.png}
+\caption[Operational runtime control and decision flowchart]{Operational runtime control and decision flowchart of the Solar-Aware HEMS framework, illustrating the deterministic multi-stage execution pipeline across three operational zones: Zone~1 Embedded Edge Metrology and Actuation, Zone~2 Cloud Predictive Analytics, TreeSHAP Explainability, and Heteroskedastic Risk Engine, and Zone~3 Deterministic Admission Gating and Closed-Loop Control Feedback.}
+\label{fig:operational_flowchart}
+\end{figure}
+
+The operational runtime workflow coordinating these tiers is depicted in the flowchart of Figure~\ref{fig:operational_flowchart}. The process operates on continuous, asynchronous feedback: Core~1 executes $200\text{ ms}$ high-frequency RMS metrology bursts, while Core~0 streams telemetry to the cloud every $3000\text{ ms}$. In the cloud (Zone~2), incoming telemetry is paired with numerical weather predictions to forecast solar availability and household demand over a 24-hour scheduling horizon. Concurrently, the heteroskedastic uncertainty quantification (UQ) engine computes condition-bucketed error margins to establish the Conservative Safe Surplus ($S_{\text{safe}}$). This surplus is deterministically evaluated in Zone~3 through dual-stage risk gates (instantaneous headroom and 180-second duration-aware dwell time). If admitted, the command is dispatched via Core~0 polling ($1500\text{ ms}$) and safely actuated by Core~1 using a 300~ms break-before-make interlock, completing the closed control loop. It is important to emphasize that within this cyber-physical framework, the terms ``control loop'' and ``control feedback'' refer specifically to the discrete telemetry $\to$ decision/admission-gating $\to$ relay-actuation cycle, rather than continuous feedback regulation such as proportional-integral-derivative (PID) control, Model Predictive Control (MPC), or continuous inverter throttling.
+
+\section{Predictive Machine Learning Pipeline}
+\label{sec:meth_ml_pipeline}
+
+\subsection{Machine Learning Formulation and Candidate Architectures}
+\label{subsec:meth_ml_formulation}
+
+The forecasting pipeline is formulated as two independent, non-circular regression tasks operating over a discrete hourly horizon $t$:
+\begin{align}
+\hat{P}_{\text{solar}}(t) &= f_{\text{solar}}\left(\mathbf{x}_{\text{solar}}(t); \boldsymbol{\theta}_{\text{solar}}\right), \quad \mathbf{x}_{\text{solar}}(t) \in \mathbb{R}^7 \\
+\hat{P}_{\text{load}}(t) &= f_{\text{load}}\left(\mathbf{x}_{\text{load}}(t); \boldsymbol{\theta}_{\text{load}}\right), \quad \mathbf{x}_{\text{load}}(t) \in \mathbb{R}^{16}
+\end{align}
+
+\textbf{Forecasting Horizon and Operational Execution Taxonomy:}
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Solar Generation Forecasting:} Input features $\mathbf{x}_{\text{solar}}(t)$ comprise exogenous weather parameters and calendar geometry supplied 24 hours ahead by NWP services, enabling direct multi-hour forecasting without autoregressive feedback.
+    \item \textbf{Offline Load Model Evaluation ($h=1\text{ h}$):} The offline benchmarking of $f_{\text{load}}$ (Section~\ref{subsec:res_load_benchmarking}) evaluates strictly one-step-ahead predictions using ground-truth observed lag features. These metrics do not represent 24-hour recursive forecast accuracy.
+    \item \textbf{Operational Load Rollout (Recursive Multi-Step):} For multi-hour scheduling, the backend applies recursive rollout: predicted outputs $\hat{P}_{\text{load}}(t+\tau)$ are fed back into lag features for subsequent hours, with conditional-mean benchmark profiles for unavailable history. Recursive horizon-dependent performance was not independently benchmarked.
+    \item \textbf{24-Hour Scheduling Search:} An exhaustive finite enumeration over discrete hourly slots identifies $t^* = \arg\max_{t \in \mathcal{T}_{\text{ALLOW}}} S_{\text{window}}(t, n_{\text{hours}})$; this is not a MILP, MINLP, or Dynamic Programming solver.
+\end{enumerate}
+
+To rigorously identify the champion predictive models, five supervised machine learning algorithms and two baseline models were implemented, tuned, and evaluated across both solar and load domains:
+
+\subsubsection{1. Random Forest Regressor (Champion Architecture)}
+Random Forest is an ensemble learning method based on bootstrap aggregating (bagging) of unpruned decision trees \cite{p18_brester2023evaluating, p35_aduama2026explainable}. Given a training dataset $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^N$, the model constructs $B = 100$ randomized decision trees $\{T_b\}_{b=1}^B$. For each tree, a bootstrap sample $\mathcal{D}_b$ of size $N$ is drawn with replacement, and at each split node, a random subset of $m \le d$ candidate features is evaluated to minimize variance and decorrelate individual trees. The ensemble prediction is the arithmetic average:
+\begin{equation}
+\hat{y}(\mathbf{x}) = \frac{1}{B} \sum_{b=1}^B T_b(\mathbf{x})
+\end{equation}
+
+Tree growth is governed by minimizing the Mean Squared Error (MSE) impurity criterion at split $s$ partitioning node $D$ into subsets $D_L$ and $D_R$:
+\begin{equation}
+\Delta \mathcal{I}(D, s) = \frac{|D_L|}{|D|} \text{Var}(D_L) + \frac{|D_R|}{|D|} \text{Var}(D_R)
+\end{equation}
+
+\subsubsection{2. Extreme Gradient Boosting (XGBoost)}
+XGBoost constructs an additive ensemble of $K$ shallow regression trees $\{f_k\}_{k=1}^K$ in a forward stage-wise boosting manner \cite{p20_g2025advanced}. At step $m$, tree $f_m$ is fitted to minimize a second-order Taylor expansion of the regularized objective function:
+\begin{equation}
+\mathcal{L}^{(m)} \approx \sum_{i=1}^N \left[ l\left(y_i, \hat{y}_i^{(m-1)}\right) + g_i f_m(\mathbf{x}_i) + \frac{1}{2} h_i f_m^2(\mathbf{x}_i) \right] + \Omega(f_m)
+\end{equation}
+where $g_i = \partial_{\hat{y}^{(m-1)}} l(y_i, \hat{y}^{(m-1)})$ and $h_i = \partial^2_{\hat{y}^{(m-1)}} l(y_i, \hat{y}^{(m-1)})$ are the first- and second-order gradient statistics, and the regularization penalty is:
+\begin{equation}
+\Omega(f_m) = \gamma T + \frac{1}{2} \lambda \sum_{j=1}^T w_j^2
+\end{equation}
+with $T$ denoting the number of terminal leaves and $w_j$ the leaf weight scores.
+
+\subsubsection{3. Support Vector Regression (SVR)}
+SVR maps the input space into a higher-dimensional reproducing kernel Hilbert space via a Radial Basis Function (RBF) kernel $K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2)$ and minimizes $\frac{1}{2}\|\mathbf{w}\|^2 + C\sum(\xi_i + \xi_i^*)$ subject to $\epsilon$-insensitive constraints, serving as a non-linear kernel-based benchmark.
+
+\subsubsection{4. Decision Tree Regressor (CART)}
+A single CART recursively bisects the feature space using greedy variance-reduction splitting without bagging, serving as a lower-complexity interpretable tree baseline.
+
+\subsubsection{5. Ordinary Least Squares (OLS) Linear Regression}
+Standard multilinear regression ($\hat{\boldsymbol{\beta}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}$) serving as a linear baseline to benchmark non-linear ensemble gains.
+
+\subsection{Hyperparameter Optimization and Training Protocol}
+\label{subsec:meth_hyperparameters}
+
+All models were trained using Python 3.10 with \texttt{scikit-learn} (v1.4.0) and \texttt{xgboost} (v2.0.3). Model hyperparameters were selected through iterative empirical evaluation on the chronological training partition to avoid lookahead contamination, without formal cross-validation splits. The finalized hyperparameter configurations are summarized in Table~\ref{tab:ml_hyperparameters}.
+
+\begin{table}[!htbp]\renewcommand{\arraystretch}{0.95}\scriptsize\setlength{\tabcolsep}{4pt}
+\centering
+\caption[Finalized model hyperparameter configurations]{Finalized model hyperparameter configurations for solar and load forecasting pipelines.}
+\label{tab:ml_hyperparameters}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|l|l|p{9.0cm}|}
+\hline
+\textbf{Model Algorithm} & \textbf{Forecasting Domain} & \textbf{Final Tuned Hyperparameters} \\
+\hline
+\textbf{Random Forest (Champion)} & Solar PV Generation & $n_{\text{estimators}} = 200$, $\text{max\_depth} = 15$, $\text{min\_samples\_leaf} = 5$, $\text{random\_state} = 42$, $n_{\text{jobs}} = -1$. \\
+\hline
+\textbf{Random Forest (Champion)} & Household Load & $n_{\text{estimators}} = 300$, $\text{max\_depth} = 20$, $\text{min\_samples\_leaf} = 3$, $\text{random\_state} = 42$, $n_{\text{jobs}} = -1$. \\
+\hline
+\textbf{XGBoost} & Solar PV Generation & $n_{\text{estimators}} = 200$, $\text{max\_depth} = 8$, $\text{learning\_rate} = 0.1$, $\text{subsample} = 0.8$, $\text{colsample\_bytree} = 0.8$, $\text{random\_state} = 42$, $n_{\text{jobs}} = -1$. \\
+\hline
+\textbf{XGBoost} & Household Load & $n_{\text{estimators}} = 300$, $\text{max\_depth} = 10$, $\text{learning\_rate} = 0.08$, $\text{subsample} = 0.8$, $\text{colsample\_bytree} = 0.8$, $\text{random\_state} = 42$, $n_{\text{jobs}} = -1$. \\
+\hline
+\textbf{Support Vector Regressor} & Solar PV Generation & $\text{Kernel} = \text{RBF}$, $C = 10.0$, $\gamma = \text{'scale'}$, $\epsilon = 0.01$, $\text{StandardScaler}$ applied, trained on 20,000 subsample. \\
+\hline
+\textbf{Support Vector Regressor} & Household Load & $\text{Kernel} = \text{RBF}$, $C = 10.0$, $\gamma = \text{'scale'}$, $\epsilon = 0.01$, $\text{StandardScaler}$ applied, trained on 20,000 subsample. \\
+\hline
+\textbf{Decision Tree (CART)} & Solar PV Generation & $\text{Criterion} = \text{'squared\_error'}$, $\text{max\_depth} = 12$, $\text{min\_samples\_leaf} = 10$, $\text{random\_state} = 42$. \\
+\hline
+\textbf{Decision Tree (CART)} & Household Load & $\text{Criterion} = \text{'squared\_error'}$, $\text{max\_depth} = 12$, $\text{min\_samples\_leaf} = 10$, $\text{random\_state} = 42$. \\
+\hline
+\textbf{Linear Regression (OLS)} & Solar / Load & $\text{fit\_intercept} = \text{True}$, $\text{copy\_X} = \text{True}$, $n_{\text{jobs}} = -1$. \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\section{Explainable AI (XAI) Framework}
+\label{sec:meth_xai_framework}
+
+\subsection{Shapley Additive Explanations (SHAP) and TreeSHAP Theory}
+\label{subsec:meth_shap_theory}
+
+Machine learning ensembles are frequently criticized as opaque ``black-box'' algorithms \cite{p35_aduama2026explainable, p36_devanathan2025explainable}. To guarantee transparent accountability, this project integrates the \textbf{TreeSHAP} framework \cite{p35_aduama2026explainable}, which computes the unique additive feature attribution vector $\boldsymbol{\phi} = (\phi_1, \dots, \phi_M)$ satisfying Local Accuracy, Missingness, and Consistency axioms.
+
+The model prediction $f(\mathbf{x})$ is decomposed into an additive linear sum of feature contributions anchored to the base expected value $\phi_0 = \mathbb{E}[f(\mathbf{X})]$:
+\begin{equation}
+f(\mathbf{x}) = \phi_0 + \sum_{i=1}^M \phi_i(\mathbf{x})
+\label{eq:shap_additive_property}
+\end{equation}
+where the Shapley value $\phi_i$ for feature $i$ is mathematically defined as the weighted average marginal contribution across all possible feature subsets $S \subseteq \mathcal{F} \setminus \{i\}$:
+\begin{equation}
+\phi_i(f, \mathbf{x}) = \sum_{S \subseteq \mathcal{F} \setminus \{i\}} \frac{|S|!(|\mathcal{F}| - |S| - 1)!}{|\mathcal{F}|!} \left[ f_{\mathbf{x}}(S \cup \{i\}) - f_{\mathbf{x}}(S) \right]
+\label{eq:shapley_exact_formula}
+\end{equation}
+
+\textbf{TreeSHAP Algorithmic Efficiency:} For arbitrary non-linear models, evaluating Equation~\eqref{eq:shapley_exact_formula} is NP-hard, scaling exponentially as $\mathcal{O}(M \cdot 2^M)$. The TreeSHAP algorithm developed by Lundberg et al.\ exploits the internal decision tree graph topology to compute exact Shapley attributions in low-order polynomial time:
+\begin{equation}
+\text{Complexity}_{\text{TreeSHAP}} = \mathcal{O}\left(B \cdot L \cdot D^2\right)
+\end{equation}
+where $B$ is the number of ensemble trees ($100$), $L$ is the maximum number of leaves, and $D$ is the maximum tree depth. This makes real-time edge-cloud explainability feasible on an hourly schedule.
+
+\subsection{Global and Local Interpretability Mechanics}
+\label{subsec:meth_shap_interpretability_mechanics}
+
+The XAI engine generates three complementary analytical views:
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Global Feature Importance:} Calculated as the mean absolute Shapley value across the entire test partition ($N_{\text{test}}$): $I_i = \frac{1}{N_{\text{test}}} \sum_{j=1}^{N_{\text{test}}} | \phi_i(\mathbf{x}^{(j)}) |$, ranking which physical inputs dominate model behavior globally.
+    \item \textbf{Summary Beeswarm Distributions:} Visualizes both feature magnitude (color gradient from blue=low to red=high) and directional impact on the output distribution ($\phi_i > 0$ driving higher generation/load, $\phi_i < 0$ suppressing demand).
+    \item \textbf{Local Waterfall Decompositions:} Computes step-by-step feature attributions for individual real-time inference timesteps, proving to the user exactly why the system permitted or denied a specific appliance switch.
+\end{enumerate}
+
+
+
+
+\section[Statistical Uncertainty Quantification]{Statistical Uncertainty Quantification\\(Heteroskedastic Risk Module)}
+\label{sec:meth_risk_module}
+
+\subsection{Heteroskedastic Error Dynamics and Point Forecast Limitations}
+\label{subsec:meth_heteroskedasticity}
+
+Conventional HEMS rely on deterministic point forecasts, inherently assuming zero forecast error \cite{p08_huy2023realtime, p22_irankhah2024optimized}. However, empirical error distributions are \textbf{strongly heteroskedastic}: forecast variance varies drastically with atmospheric state and diurnal routines. Under clear-sky conditions, $\sigma_{\text{solar}} = 0.0851\text{ kW}$; under overcast regimes, $\sigma_{\text{solar}} = 0.1386\text{ kW}$. At night, $\sigma_{\text{load}} = 0.2662\text{ kW}$; during evening peaks, $\sigma_{\text{load}} = 0.6075\text{ kW}$. A single global $\sigma$ over-protects during calm hours (solar curtailment) while under-protecting during volatile periods (power deficits).
+
+\subsection{Empirical Condition-Based Bucketing Formulation}
+\label{subsec:meth_condition_bucketing}
+
+To capture heteroskedastic risk accurately within the real-time decision engine without requiring complex non-parametric quantile networks, the system parameterizes an \textbf{empirical condition-bucketed uncertainty model} using standard deviation thresholds derived from offline residual calibration:
+
+\subsubsection{1. Solar Cloud-Cover Bucketing}
+The solar test partition ($N_{\text{test}} = 11,612$) is segmented into three meteorological regimes based on ground cloud-cover fraction $c_t \in [0, 100]\%$:
+\begin{equation}
+\sigma_{\text{solar}}(c_t) = 
+\begin{cases}
+\sigma_{\text{clear}} = 0.0851\text{ kW}, & 0\% \le c_t \le 20\% \quad (N = 4,166) \\
+\sigma_{\text{partly}} = 0.1317\text{ kW}, & 21\% \le c_t \le 60\% \quad (N = 1,481) \\
+\sigma_{\text{overcast}} = 0.1386\text{ kW}, & 61\% \le c_t \le 100\% \quad (N = 5,965)
+\end{cases}
+\label{eq:solar_bucketed_sigma}
+\end{equation}
+with a global baseline fallback of $\sigma_{\text{solar, global}} = 0.1225\text{ kW}$.
+
+\subsubsection{2. Household Load Diurnal Bucketing}
+The domestic load test partition ($N_{\text{test}} = 6,532$) is partitioned into four diurnal human-behavioral blocks based on clock hour $h_t \in [0, 23]$:
+\begin{equation}
+\sigma_{\text{load}}(h_t) = 
+\begin{cases}
+\sigma_{\text{night}} = 0.2662\text{ kW}, & h_t \in [0, 5] \quad (N = 1,634) \\
+\sigma_{\text{morning}} = 0.4800\text{ kW}, & h_t \in [6, 11] \quad (N = 1,626) \\
+\sigma_{\text{afternoon}} = 0.5114\text{ kW}, & h_t \in [12, 17] \quad (N = 1,631) \\
+\sigma_{\text{evening}} = 0.6075\text{ kW}, & h_t \in [18, 23] \quad (N = 1,641)
+\end{cases}
+\label{eq:load_bucketed_sigma}
+\end{equation}
+with a global baseline fallback of $\sigma_{\text{load, global}} = 0.4831\text{ kW}$.
+
+\subsection{Conservative Net Safe Surplus Formulation}
+\label{subsec:meth_safe_surplus_formulation}
+
+Using the condition-bucketed standard deviations, the Risk Module establishes the \textbf{Conservative Net Safe Surplus} ($S_{\text{safe}}$) available for transfer-switching:
+
+\begin{equation}
+P_{\text{solar, safe}}(t) = \max\left(0, \; \hat{P}_{\text{solar}}(t) - k_{\text{solar}} \cdot \sigma_{\text{solar}}(c_t)\right)
+\label{eq:safe_solar_formula}
+\end{equation}
+
+\begin{equation}
+P_{\text{load, conservative}}(t) = \hat{P}_{\text{load}}(t) + k_{\text{load}} \cdot \sigma_{\text{load}}(h_t)
+\label{eq:conservative_load_formula}
+\end{equation}
+
+\begin{equation}
+S_{\text{safe}}(t) = P_{\text{solar, safe}}(t) - P_{\text{load, conservative}}(t)
+\label{eq:safe_surplus_formula}
+\end{equation}
+where $k_{\text{solar}}, k_{\text{load}} \ge 0$ are user-configurable safety multipliers. Setting $k = 0$ collapses the model to a naive deterministic policy. Setting $k = 1.0$ algebraically discounts solar supply by one standard deviation of empirical atmospheric uncertainty while augmenting baseload demand by one standard deviation of domestic volatility, providing a conservative energy buffer.
+
+\textbf{Lead-Time Invariance and Heuristic Buffer Scope:} In the runtime decision engine, $\sigma_{\text{load}}(h_t)$ is parameterized strictly by the diurnal clock-hour bucket of the target slot ($h_t \in \{0, \dots, 23\}$) and does not scale or compound with recursive lead-time steps ($h$). Consequently, $k \cdot \sigma_{\text{load}}$ functions as an operational uncertainty buffer designed to absorb typical diurnal demand volatility, rather than a formally compounded multi-step confidence bound with probabilistic coverage guarantees across the full 24-hour recursive horizon.
+
+\textbf{Implementation Parameters and Calibration Protocol:} The discrete sigma values documented in Equations~\eqref{eq:solar_bucketed_sigma} and \eqref{eq:load_bucketed_sigma} serve as the concrete implementation parameters loaded into the FastAPI runtime decision engine. In accordance with the methodology disclosed in Chapter~5, these sigma values and the safety factor $k$ sensitivity sweep were estimated directly from the retrospective backtest partition of the frozen models to characterize observed empirical error distributions, rather than from an independent out-of-sample calibration split. The exhaustive empirical residual distribution analyses, empirical coverage validations across varying $k$, and cross-seasonal risk evaluations are comprehensively analyzed in Chapter~5.
+
+
+
+\section{Rule-Based Decision Engine and Energy Scheduling}
+\label{sec:meth_decision_engine}
+
+\subsection{Instantaneous and Duration-Aware Scheduling Logic}
+\label{subsec:meth_scheduling_logic}
+
+The decision engine coordinates the safe allocation of surplus solar energy to deferrable and thermostatically controlled domestic loads. 
+
+\subsubsection{1. Instantaneous Surplus Gating}
+For a target appliance $d$ requesting activation at timestamp $t$ with rated nominal electrical power $P_{\text{device}}$, the instantaneous decision rule is defined as:
+\begin{equation}
+\text{Decision}(d, t) = 
+\begin{cases}
+\text{ALLOW (Switch to Solar)}, & \text{if } S_{\text{safe}}(t) \ge P_{\text{device}} \\
+\text{DENY (Retain on Grid)}, & \text{if } S_{\text{safe}}(t) < P_{\text{device}}
+\end{cases}
+\end{equation}
+
+\subsubsection{2. Multi-Hour Duration-Aware Verification}
+For appliances requiring continuous uninterrupted runtime over an operational cycle duration $D$ (hours), instantaneous surplus at time $t$ is insufficient. In the backend implementation, the continuous duration $D$ is mapped into a discrete number of hourly forecast blocks via ceiling discretization:
+\begin{equation}
+n_{\text{hours}} = \max\left(1, \; \lceil D \rceil\right)
+\label{eq:duration_nhours}
+\end{equation}
+The decision engine evaluates the minimum projected safe surplus across consecutive discrete hourly forecast intervals:
+\begin{equation}
+S_{\text{window}}(t, n_{\text{hours}}) = \min_{\tau \in [t, \; t+n_{\text{hours}}-1]} S_{\text{safe}}(\tau)
+\end{equation}
+\begin{equation}
+\text{Decision}_{\text{duration}}(d, t, D) = 
+\begin{cases}
+\text{ALLOW}, & \text{if } S_{\text{window}}(t, n_{\text{hours}}) \ge P_{\text{device}} \\
+\text{DENY}, & \text{if } S_{\text{window}}(t, n_{\text{hours}}) < P_{\text{device}}
+\end{cases}
+\end{equation}
+The backend evaluates hourly forecast blocks (not sub-hourly curves): $n_{\text{hours}} = \max(1, \lceil D \rceil)$ maps cycle duration to discrete blocks.
+
+\textbf{24-Hour Scheduling Search:} Algorithm~\ref{alg:duration_aware_engine} (Appendix~\ref{app:algorithms}) formalizes the duration-aware feasibility primitive. The 24-hour advisory service iterates this primitive across candidate slots to find:
+\begin{equation}
+t^* = \arg\max_{t \in \mathcal{T}_{\text{ALLOW}}} S_{\text{window}}(t, n_{\text{hours}})
+\label{eq:t_star_schedule}
+\end{equation}
+where $\mathcal{T}_{\text{ALLOW}} = \{t \in \mathcal{T} \mid S_{\text{window}}(t, n_{\text{hours}}) \ge P_{\text{device}}\}$. If $\mathcal{T}_{\text{ALLOW}} = \emptyset$, no recommendation is returned. This search executes as an exhaustive $\mathcal{O}(|\mathcal{T}| \cdot n_{\text{hours}})$ enumeration, not a MILP/MINLP/DP solver.
+
+\subsection{Appliance Parameterization and Relay Hysteresis Protection}
+\label{subsec:meth_priority_hysteresis}
+
+The HEMS manages four discrete residential load channels parameterized according to verified repository configurations (\texttt{assistant\_tools.py}):
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Load 1 (Washing Machine -- Shiftable Laundry):} Rated at $P_{\text{rated}} = 1.20\text{ kW}$ with nominal cycle duration $45\text{ minutes}$ ($D = 0.75\text{ h}$, evaluating $n_{\text{hours}} = 1$ hourly block).
+    \item \textbf{Load 2 (Water Pump -- Shiftable Water Storage):} Rooftop tank pump rated at $P_{\text{rated}} = 0.75\text{ kW}$ with nominal duration $30\text{ minutes}$ ($D = 0.50\text{ h}$, evaluating $n_{\text{hours}} = 1$ hourly block).
+    \item \textbf{Load 3 (Refrigerator -- Inflexible Essential Baseload):} Rated at $P_{\text{rated}} = 0.15\text{ kW}$, operating as a 24/7 continuous essential baseload excluded from shift scheduling.
+    \item \textbf{Load 4 (Rice Cooker -- Shiftable Meal Preparation):} Rated at $P_{\text{rated}} = 0.70\text{ kW}$ with nominal duration $40\text{ minutes}$ ($D \approx 0.67\text{ h}$, evaluating $n_{\text{hours}} = 1$ hourly block).
+\end{itemize}
+
+\textbf{Anti-Chattering Dwell-Time Hysteresis:} Rapid cycling of electromechanical relays degrades contact lifespan and damages induction motor compressors. To prevent rapid oscillation under fluctuating cloud cover, the decision engine enforces:
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=*]
+    \item A \textbf{minimum dwell time} of $T_{\text{dwell}} = 180\text{ seconds}$ ($3\text{ minutes}$) during which a relay channel cannot be toggled after an actuation event.
+    \item A \textbf{power hysteresis band} of $\Delta P_{\text{hyst}} = 50\text{ W}$ requiring surplus to exceed $P_{\text{device}} + \Delta P_{\text{hyst}}$ to turn ON, and drop below $P_{\text{device}} - \Delta P_{\text{hyst}}$ to trigger shedding.
+\end{enumerate}
+
+\section{Cloud Backend and Software Architecture}
+\label{sec:meth_backend_architecture}
+
+\subsection{FastAPI Asynchronous Microservices Architecture}
+\label{subsec:meth_fastapi}
+
+The cloud infrastructure is built on the \textbf{FastAPI} asynchronous web framework running on Python 3.10 with an ASGI \texttt{uvicorn} server. The API exposes modular endpoints:
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \texttt{/ingest} (POST): Telemetry endpoint receiving RMS voltage, current, active power, energy, and relay states from the ESP32 node at a 3-second cadence.
+    \item \texttt{/api/device/status} (GET): Polling endpoint returning pending relay actuation commands to Core~0 at a 1.5-second cadence.
+    \item \texttt{/predict} (POST): Executes point forecasting for solar generation and household load across a 24-hour horizon.
+    \item \texttt{/risk} (POST): Evaluates condition-bucketed sigma values, computes Safe Surplus, and executes the decision engine algorithm.
+    \item \texttt{/xai/explain} (POST): Generates on-demand TreeSHAP waterfall and force plots for user-specified prediction timestamps.
+    \item \texttt{/chat} (POST): Powers the SolarMate AI conversational assistant.
+\end{itemize}
+
+\subsection{Database Schema and Optimistic Concurrency Synchronization}
+\label{subsec:meth_database_schema}
+
+Persistent storage is managed by a \textbf{Supabase PostgreSQL} cloud database with Row-Level Security (RLS) and schema-level integrity triggers (Figure~\ref{fig:database_schema_ss}). The schema comprises nine core tables: edge telemetry \texttt{sensor\_\allowbreak readings} ($V_{\text{RMS}}, I_{\text{RMS}}, P_{\text{active}}$, energy, calibration offsets), \texttt{device\_\allowbreak controls} (relay state with optimistic locking), \texttt{solar\_\allowbreak predictions} and \texttt{load\_\allowbreak predictions} (24-hour forecasts with bucketed $\sigma$), \texttt{device\_\allowbreak requests} (admission audit log with margins and refusal causality), \texttt{user\_\allowbreak actions} (manual toggle provenance), \texttt{profiles} (multi-tenant RBAC with quarantine-by-default), \texttt{chat\_\allowbreak messages} (per-user SolarMate AI history with RLS), and \texttt{user\_\allowbreak solar\_\allowbreak estimates} (rooftop solar configuration). Detailed column-level schemas are documented in Appendix~\ref{app:database_api}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[b]{0.88\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/ui_screenshots/overview_1.png}
+    \caption{Real-time energy telemetry dashboard.}
+    \label{fig:ui_dashboard_overview}
+\end{subfigure}
+\vskip 0.4\baselineskip
+\begin{subfigure}[b]{0.88\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/system_architecture/database_ss.png}
+    \caption{Supabase PostgreSQL relational schema.}
+    \label{fig:database_schema_ss}
+\end{subfigure}
+\caption[Cloud web dashboard and Supabase database architecture]{Cloud web dashboard and Supabase database architecture: (a) real-time energy telemetry and forecasting dashboard displaying active metrology and 24-hour safe surplus curves, and (b) Supabase PostgreSQL relational schema displaying real-time telemetry records persisted with optimistic locking.}
+\label{fig:cloud_dashboard_and_database}
+\end{figure}
+
+\textbf{Authentication, RBAC, and Approval:} The platform enforces a \textbf{quarantine-by-default} access control lifecycle: new registrations are assigned $\text{status} = \text{'pending'}$ and blocked from relay control (HTTP~403) until an administrator approves access via a dedicated portal (Figure~\ref{fig:admin_approval_portal}). The first user in a fresh deployment is auto-bootstrapped as admin. A PostgreSQL security trigger (\texttt{protect\_profile\_privileges}) prevents non-admin users from escalating roles at the database engine level. Per-user conversational histories with SolarMate~AI are isolated via Row-Level Security tied to \texttt{auth.users(id)}.
+
+\textbf{State Synchronization:} When a user toggles an appliance, the backend enforces a \textbf{15-second optimistic locking window} to prevent stale ESP32 telemetry from reverting the desired relay state during the network round-trip.
+
+\subsection{Conversational AI Assistant (SolarMate AI)}
+\label{subsec:meth_solarmate_ai}
+
+To bridge the gap between complex energy analytics and everyday residential users, the system integrates \textbf{SolarMate AI}, a domain-specialized conversational assistant powered by the Groq Llama-3.3-70B API service. 
+
+SolarMate AI is governed by strict system prompt guardrails that enforce factual grounding in the database state and prevent unauthorized hardware actuation:
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Autonomous Tool-Calling:} Interfaces directly with FastAPI backend services via structured JSON tool-calling, invoking read-only introspection endpoints: \texttt{get\_\allowbreak live\_\allowbreak telemetry}, \texttt{get\_\allowbreak hourly\_\allowbreak forecasts}, and \texttt{get\_\allowbreak schedule\_\allowbreak recommendation}.
+    \item \textbf{Transparent Explainability Translation:} Converts raw Shapley attribution values into plain language (e.g., explaining how cloud cover attenuates peak solar output).
+    \item \textbf{Strict Read-Only Advisory Safety Interlock:} In accordance with cyber-physical safety constraints, SolarMate AI operates strictly as an informational and advisory service. It has \textbf{zero relay actuation endpoints} and cannot toggle physical hardware. Requests to switch relays are refused and directed to manual dashboard controls.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[b]{0.88\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/ui_screenshots/admin_page.png}
+    \caption{Administrative quarantine portal (\texttt{/admin}).}
+    \label{fig:admin_approval_portal}
+\end{subfigure}
+\vskip 0.4\baselineskip
+\begin{subfigure}[b]{0.88\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/ui_screenshots/solarmate_ai.png}
+    \caption{SolarMate AI conversational interface.}
+    \label{fig:ui_solarmate_ai}
+\end{subfigure}
+\caption[Administrative access control and SolarMate AI interface]{Administrative access control and conversational intelligence interfaces: (a) administrative user approval portal enforcing quarantine-by-default access control for high-voltage switching security, and (b) SolarMate AI conversational assistant performing real-time safety verification grounded in live power margins.}
+\label{fig:admin_and_solarmate}
+\end{figure}
+
+As demonstrated in Figure~\ref{fig:ui_dashboard_overview}, the dashboard presents live mains load, ambient conditions, and the 24-hour safe surplus timeline. SolarMate AI (Figure~\ref{fig:ui_solarmate_ai}) computes deficit margins and provides natural-language guidance grounded in deterministic risk constraints.
+
+\section{Dual-Core ESP32 Edge Firmware and Hardware Engineering}
+\label{sec:meth_firmware_hardware}
+
+\subsection{Dual-Core FreeRTOS Task Partitioning}
+\label{subsec:meth_freertos_partitioning}
+
+The edge computing node is implemented on an \textbf{ESP32 DevKit V1} microcontroller featuring a dual-core 32-bit Xtensa LX6 microprocessor operating at $240\text{ MHz}$ with $520\text{ KB}$ SRAM (Figure~\ref{fig:hardware_and_prototype}). The physical prototype integrates precision metrology transducers, an 8-channel relay switching matrix, and manual toggle overrides according to the circuit schematic (Figure~\ref{fig:circuit_schematic}) and laboratory experimental setup (Figure~\ref{fig:physical_prototype}). To guarantee deterministic AC cycle sampling without Wi-Fi radio contention, tasks are partitioned strictly across processor cores under the \textbf{FreeRTOS} real-time operating system:
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[b]{0.95\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=8.2cm,keepaspectratio]{figures/hardware/circuit_design.png}
+    \caption{Hardware circuit layout and wiring topology.}
+    \label{fig:circuit_schematic}
+\end{subfigure}
+\vskip 0.25\baselineskip
+\begin{subfigure}[b]{0.88\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=6.8cm,keepaspectratio]{figures/hardware/updated_prototype.jpeg}
+    \caption{Assembled experimental hardware prototype.}
+    \label{fig:physical_prototype}
+\end{subfigure}
+\caption[Physical edge hardware circuitry and assembled prototype]{Physical edge implementation of the Solar-Aware HEMS: (a) complete circuit schematic and transducer wiring layout, and (b) physical laboratory testbed prototype operating with live AC mains and domestic appliances.}
+\label{fig:hardware_and_prototype}
+\end{figure}
+
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Core 1 -- Control, Metrology, and Actuation Task (\texttt{loop()} at Priority 1):} Pin-to-core RMS sampling of ADC1 channels 6 and 7 continuously across a $200\text{ ms}$ window ($10$ full $50\text{Hz}$ cycles at $1.5\text{--}2.0\text{ kHz}$ burst rate); digital debouncing of four source-selector toggle switches ($40\text{ ms}$ window); exclusive single-owner relay actuation with strict $300\text{ ms}$ break-before-make dead-time; and execution of factory zero-offset calibration routines upon receiving CLI or remote commands.
+    \item \textbf{Core 0 -- Network, Telemetry, and Provisioning Task (\texttt{TaskNetwork} at Priority 1):} Wi-Fi link management and reconnect state machine; background HTTP telemetry push to \texttt{/ingest} ($3000\text{ ms}$ cadence, $1000\text{ ms}$ socket timeout); background HTTP command polling from \texttt{/api/device/status} ($1500\text{ ms}$ cadence, $1000\text{ ms}$ socket timeout); and SmartProv SoftAP captive portal for secure credential provisioning into NVS flash.
+\end{itemize}
+
+\textbf{Thread-Safe Inter-Core Synchronization:} To prevent race conditions between Core~0 network callbacks and Core~1 metrology loops:
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=*]
+    \item Remote commands are dispatched from Core~0 to Core~1 via a FreeRTOS \texttt{QueueHandle\_t} (\texttt{remoteCommandQueue}) with a depth of 10 items.
+    \item Telemetry snapshots are copied from Core~1 to Core~0 through a shared memory buffer protected by a FreeRTOS binary mutex (\texttt{telemetryMutex}).
+\end{enumerate}
+
+\subsection{Analog Front-End Scaling and RMS Metrology Formulation}
+\label{subsec:meth_analog_metrology}
+
+The analog metrology interface utilizes dedicated ADC1 channels to avoid interference with the internal Wi-Fi radio (which commandeers ADC2):
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Voltage Sensing (ZMPT101B):} An active micro-precision AC voltage transformer connected to GPIO~35 (ADC1 Channel 7). The transformer isolates the $230\text{V}_{\text{AC}}$ mains and produces a proportional analog sinusoidal waveform biased at $V_{\text{ref}} \approx 1.65\text{V}$.
+    \item \textbf{Current Sensing (ACS712-20A/30A):} A Hall-effect current sensor module connected to GPIO~34 (ADC1 Channel 6). Because the sensor operates on a $5.0\text{V}$ supply with a quiescent output of $2.5\text{V}$, an external passive resistive voltage divider ($R_1 = 10\text{ k}\Omega, R_2 = 15\text{ k}\Omega$) scales the output down by a factor of $K_{\text{divider}} = \tfrac{R_2}{R_1 + R_2} = \tfrac{15}{10 + 15} = 0.600$, protecting the $3.3\text{V}$ ESP32 ADC input pins.
+\end{enumerate}
+
+\textbf{Discrete RMS Mathematical Formulation:} Across a discrete sampling window of $M \approx 300\text{--}400$ samples spanning $T_{\text{window}} = 200\text{ ms}$ ($10$ complete $50\text{Hz}$ AC cycles), discrete root-mean-square (RMS) voltage, RMS current, and real active power are numerically integrated:
+
+{\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}\setlength{\jot}{0pt}
+\begin{align}
+V_{\text{RMS}} &= \sqrt{\frac{1}{M} \sum_{m=1}^M \left( \text{ADC}_v[m] - V_{\text{zero}} \right)^2} \times K_{\text{voltage}} \label{eq:v_rms_discrete} \\
+I_{\text{RMS}} &= \frac{\sqrt{\frac{1}{M} \sum_{m=1}^M \left( \text{ADC}_i[m] - I_{\text{zero}} \right)^2} \times \left(\frac{V_{\text{ADC\_REF}}}{4095 \times K_{\text{divider}}}\right)}{\text{Sensitivity}_{\text{ACS712}}} \label{eq:i_rms_discrete} \\
+P_{\text{active}} &= \frac{1}{M} \sum_{m=1}^M v_{\text{inst}}[m] \cdot i_{\text{inst}}[m] \label{eq:p_active_discrete} \\
+E_{\text{accumulated}}(t) &= E_{\text{accumulated}}(t-1) + \frac{P_{\text{active}}(t) \times \Delta t_{\text{hours}}}{1000} \quad (\text{kWh})
+\end{align}}
+
+These mathematical expressions implement discrete root-mean-square integration over sampled AC waveforms. While the firmware executes this numerical RMS integration continuously on Core~1, formal experimental metrology accuracy benchmarking against independent laboratory reference instruments is evaluated in the later hardware validation and test-bench case-study phase.
+
+\subsection{Relay Switching Topology and Safety Interlocks}
+\label{subsec:meth_relay_topology_safety}
+
+The HEMS prototype incorporates eight Songle SRD-05VDC-SL-C electromechanical relays in a \textbf{dual-bank independent source selection topology} for four load channels (Figure~\ref{fig:circuit_schematic}): Grid Bank on GPIO~16--19 (Loads~1--4) and Represented-Solar Bank on GPIO~21--23, 13 (Loads~1--4). Detailed GPIO pinout tables are provided in Appendix~\ref{app:hardware}.
+
+\textbf{300~ms Software Break-Before-Make (BBM) Interlock:} To prevent hazardous short-circuit cross-conduction between unsynchronized AC power sources (the commercial utility grid and the local solar inverter), the firmware enforces a strict \textbf{Break-Before-Make timing sequence}:
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=*]
+    \item When transitioning Load $i$ from Grid to Solar (or vice versa), the active relay is immediately de-energized ($\text{Relay}_{\text{Grid}} \to \text{OFF}$).
+    \item The processor executes a software-enforced, blocking delay of $T_{\text{BBM}} = 300\text{ ms}$ dead-time on Core~1, exceeding nominal release ($10\text{ ms}$ datasheet specification, not experimentally measured).
+    \item Once the dead-time window has fully elapsed, the target relay is energized ($\text{Relay}_{\text{Solar}} \to \text{ON}$).
+\end{enumerate}
+
+\textbf{Mandatory Safety Disclosure:} The $300\text{ ms}$ BBM interlock is \textbf{software-enforced only} and does not constitute a certified mechanical ATS or hardware-interlocked contactor. Software interlocks cannot protect against welded contacts or catastrophic hardware failure; production systems require certified mechanical interlocks and anti-islanding protection.
+
+\subsection{Hardware Calibration and NVS Flash Persistence}
+\label{subsec:meth_calibration_nvs}
+
+Due to component tolerances in low-cost Hall-effect sensors and resistor dividers, factory calibration is essential:
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=*]
+    \item \textbf{Zero-Offset Calibration (\texttt{CAL\_ZERO}):} With all relays commanded OFF and zero load current flowing, the firmware samples $1000$ consecutive ADC readings on both channels to establish the true quiescent DC offsets ($V_{\text{zero}}, I_{\text{zero}}$).
+    \item \textbf{Voltage Scaling Calibration (\texttt{SET\_VCAL}):} A calibrated reference multimeter measures the mains terminal voltage ($V_{\text{ref}}$). The voltage calibration factor is adjusted via $K_{\text{voltage, new}} = K_{\text{voltage, old}} \times (V_{\text{ref}} / V_{\text{measured}})$.
+    \item \textbf{Current Sensitivity Parameterization (\texttt{SET\_SENS}):} Configured with the manufacturer nominal sensitivity rating ($I_{\text{sens}} = 0.100\text{ V/A}$) for the ACS712-20A Hall-effect module, scaled by the operational ADC conversion ratio, with physical bench test points documented in Chapter~\ref{chap:results}.
+\end{enumerate}
+
+The parameters $(V_{\text{zero}}, I_{\text{zero}}, V_{\text{cal}}, I_{\text{sens}})$ represent the firmware implementation calibration constants persisted in ESP32 Non-Volatile Storage (NVS) flash under the namespace \texttt{"hems\_cal"}: $(V_{\text{zero}} = 2539.65,$ $I_{\text{zero}} = 2537.18,$ $V_{\text{cal}} = 0.619060,$ $I_{\text{sens}} = 0.100000)$. At boot time, the firmware automatically queries NVS flash and restores these calibrated constants, ensuring permanent calibration retention across power cycles. These implementation constants configure the ADC baseline offsets and linear scaling factors for runtime execution; experimental metrology accuracy validation against physical reference load test points is evaluated in the dedicated hardware validation phase.
+
+\section{Chapter Summary}
+\label{sec:meth_chapter_summary}
+
+This chapter formulated the complete Solar-Aware HEMS methodology, spanning predictive modeling through physical hardware deployment. The core architectural components are summarized below:
+
+\begin{itemize}[noitemsep, topsep=1pt, parsep=0pt, partopsep=0pt, leftmargin=*]
+    \item \textbf{Predictive ML Pipeline:} Benchmarked five supervised regression models under chronological partitioning with non-circular feature sets, eliminating target leakage in both solar and load forecasting.
+    \item \textbf{Explainable AI Framework:} Designed a decoupled dual-layer architecture separating Layer~1 game-theoretic TreeSHAP feature attributions ($\sum \phi_i = \hat{f}(x) - E[f(x)]$ ) from Layer~2 rule-based causal decision explanations.
+    \item \textbf{Uncertainty Quantification:} Formulated a heteroskedastic condition-bucketed risk module ($\sigma_{\text{solar}}, \sigma_{\text{load}}$), yielding an $O(1)$ closed-form Conservative Net Safe Surplus ($S_{\text{safe}}$) with user-tunable risk tolerance $k$.
+    \item \textbf{Decision Engine \& Cloud Platform:} Implemented instantaneous and duration-aware appliance admission with dwell-time anti-chattering, backed by a FastAPI cloud backend with Supabase PostgreSQL and RBAC.
+    \item \textbf{Edge Firmware \& Safety Interlocks:} Engineered dual-core FreeRTOS ESP32 firmware decoupling $200\text{ ms}$ discrete RMS metrology (Core~1) from Wi-Fi telemetry, $300\text{ ms}$ BBM interlocks, and NVS flash calibration persistence (Core~0).
+\end{itemize}
+
+Chapter~\ref{chap:results} presents the empirical evaluation, validating each methodological component through quantitative benchmarking, automated API testing, and physical hardware metrology measurements.

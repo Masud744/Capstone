@@ -1,0 +1,27 @@
+\begin{table}[!htbp]
+\centering
+\caption[Mapping of literature limitations to implemented solutions]{Systematic mapping of identified literature limitations across the six thematic pillars to our implemented architectural solutions and core academic contributions.}
+\label{tab:synthesis_gap_mapping}
+\renewcommand{\arraystretch}{1.04}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|>{\RaggedRight\arraybackslash}p{2.5cm}|>{\RaggedRight\arraybackslash}p{3.4cm}|>{\RaggedRight\arraybackslash}p{2.0cm}|>{\RaggedRight\arraybackslash}p{4.0cm}|>{\RaggedRight\arraybackslash}p{4.3cm}|}
+\hline
+\textbf{Thematic Pillar} & \textbf{Prevailing Limitations (Corpus)} & \textbf{Key Studies} & \textbf{Proposed System Architectural Solution} & \textbf{Core Academic Contribution} \\
+\hline
+1. HEMS\newline Optimization & Heavy computational overhead in MILP/MINLP; black-box DRL opacity and constraint violations. & Nejati Amiri~\cite{p01_nejati2026explainable}, Yuan~\cite{p03_yuan2025smart}, Huy~\cite{p08_huy2023realtime}, Javadi~\cite{p31_javadi2021conditional} & Closed-form risk-aware rule engine ($S_{\text{safe}} = \hat{P}_{\text{solar}} - \hat{P}_{\text{load}} - k\sigma$) executing in $O(1)$ complexity. & Desktop-solver-free real-time decision engine with duration-aware deferral ($t^*$). \\
+\hline
+2. Solar\newline Forecasting & Target circularity / data leakage from simultaneous GTI; non-deployable pyranometer assumptions. & Brester~\cite{p18_brester2023evaluating}, Hossain~\cite{p19_hossain2020shortterm}, Aduama~\cite{p35_aduama2026explainable} & Non-circular retrospective pipeline ingesting Open-Meteo reanalysis variables (GTI excluded). & Methodological demonstration of non-circular feature engineering ($R^2 = 0.9547$, $\text{MAE} = 0.0641\text{ kW}$). \\
+\hline
+3. Load\newline Forecasting & Data leakage from contemporaneous sub-metering/current; high volatility in single-home profiles. & G~R~\cite{p20_g2025advanced}, Irankhah~\cite{p22_irankhah2024optimized}, Forootani~\cite{p25_forootani2022shortterm}, Devanathan~\cite{p36_devanathan2025explainable} & Non-leaky autoregressive lag features ($P_{t-1}, P_{t-24}$) and cyclical temporal encodings. & Single-home load forecasting ($R^2 = 0.5929$ vs $0.3500$ persistence, absolute gain $+0.2429$, $24.69\%$ MAE reduction). \\
+\hline
+4. Uncertainty\newline Quantification & Ubiquitous reliance on deterministic point forecasts or computationally heavy scenario trees. & Sesay~\cite{p26_sesay2026beyond}, Suresh~\cite{p27_suresh2026nonparametric}, Javadi~\cite{p31_javadi2021conditional}, van der Meer~\cite{p32_van2021alternative} & Empirical residual safety margin ($k\sigma$) with heteroskedastic conditional error bucketing. & Empirically grounded coverage calibration ($k=1.0 \rightarrow 93.9\%$ solar, $88.4\%$ load coverage). \\
+\hline
+5. Explainable AI & Post-hoc XAI applied only to model predictions without explaining downstream relay decision causality. & Nejati Amiri~\cite{p01_nejati2026explainable}, Aduama~\cite{p35_aduama2026explainable}, Devanathan~\cite{p36_devanathan2025explainable}, Teixeira~\cite{p39_teixeira2025explainable} & Decoupled dual-layer XAI (Layer 1: TreeSHAP model drivers; Layer 2: Rule-based causal natural language). & Architectural decoupling of feature importance from appliance admission/deferral causality. \\
+\hline
+6. Hardware\newline Realization & Simulation-only validation; lack of phase-isolation dead-time; single-threaded blocking loops. & Yuan~\cite{p03_yuan2025smart}, Huy~\cite{p08_huy2023realtime}, de Sousa~\cite{p42_de2026espsbased}, Pradhan~\cite{p43_pradhan2025iotbased}, Singh~\cite{p44_singh2025iotbased} & Dual-core FreeRTOS ESP32 node with $300\text{ ms}$ software break-before-make dead-time delay. & ESP32 prototype with discrete RMS voltage calibration ($K_V = 0.619060$, $1.40\%$ residual offset vs DMM ref) and safety delays. \\
+\hline
+\end{tabular}%
+}
+\end{table}

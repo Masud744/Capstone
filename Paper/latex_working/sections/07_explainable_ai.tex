@@ -1,0 +1,19 @@
+% =============================================================================
+% SECTION VII: EXPLAINABLE ARTIFICIAL INTELLIGENCE (XAI) FRAMEWORK
+% =============================================================================
+\subsection{Dual-Layer Explainable Artificial Intelligence Framework}
+\label{sec:explainable_ai}
+
+To provide audit-ready transparency while avoiding human-facing causal confusion, the framework decouples explainability into two separate operational layers:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textit{Layer 1 (Mathematical Model Attribution via TreeSHAP):} Rooted in cooperative game theory~\cite{shapley1953value}, TreeSHAP~\cite{lundberg2017unified, lundberg2020local} evaluates exact Shapley values ($\boldsymbol{\phi} \in \mathbb{R}^M$) across all input features. The efficiency property guarantees exact additive reconstruction of the model output:
+    \begin{equation}
+    f(\mathbf{x}) = \mathbb{E}[f(\mathbf{X})] + \sum_{i=1}^M \phi_i(\mathbf{x})
+    \label{eq:shap_efficiency}
+    \end{equation}
+    where $\mathbb{E}[f(\mathbf{X})] = \phi_0$ is the dataset expected base value. Layer~1 is designed for machine learning engineers and regulatory auditors, verifying numerical reconstruction fidelity and feature ranking consistency without asserting unverified physical or causal ground truth. TreeSHAP evaluates exact conditional expectations by traversing tree ensemble structures in low polynomial time $\mathcal{O}(T L D^2)$, where $T$ is the ensemble tree count ($T = 200$ for solar, $T = 300$ for load, matching the trained architectures in Table~\ref{tab:model_hyperparameters}), $L$ is the maximum number of leaves, and $D$ is the maximum tree depth.
+    \item \textit{Layer 2 (Deterministic Physical-Deficit Operational Explanations):} Directed at residential occupants, Layer~2 translates physical power margins ($\Delta P = S_{\text{net,safe}} - P_{\text{device}}$, expressed in Watts) and earliest feasible deferral windows ($t^*$) into deterministic natural-language guidance. Layer~2 deliberately avoids citing regression weights or statistical correlations, ensuring that occupants receive intuitive, first-principles physical transparency based on energy conservation without confusing statistical jargon or unbacked causal assertions.
+\end{enumerate}
+
+\textit{SolarMate Conversational AI Read-Only Advisory Boundary:} The framework enhances homeowner interaction through SolarMate AI, an interactive LLM conversational agent that can explain system states and deliver contextual recommendations in natural language. To ensure absolute cyber-physical safety, SolarMate is strictly confined to a read-only software sandbox, with its tool schema limited to \texttt{get\_live\_telemetry()}, \texttt{get\_relay\_status()}, and \texttt{evaluate\_appliance\_safety()}. Relay actuation commands are fundamentally prohibited within the LLM; all physical transfer switching is mediated deterministically by the rule-based safety engine or manual hardware override switches.

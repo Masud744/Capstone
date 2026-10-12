@@ -1,0 +1,33 @@
+\begin{table}[!htbp]
+\centering
+\caption[Comparison of edge microcontroller platforms and IoT testbeds]{Comparison of edge microcontroller platforms, metrology sensors, telemetry, relay switching, safety interlocks, sampling, and firmware models across hardware testbeds.}
+\label{tab:hardware_iot}
+\renewcommand{\arraystretch}{1.08}
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|>{\RaggedRight\arraybackslash}p{2.1cm}|>{\RaggedRight\arraybackslash}p{1.9cm}|>{\RaggedRight\arraybackslash}p{1.9cm}|>{\RaggedRight\arraybackslash}p{1.5cm}|>{\RaggedRight\arraybackslash}p{1.8cm}|>{\RaggedRight\arraybackslash}p{1.8cm}|>{\RaggedRight\arraybackslash}p{1.65cm}|>{\RaggedRight\arraybackslash}p{2.6cm}|}
+\hline
+\textbf{Study \&}\newline\textbf{Citation} & \textbf{Processor /}\newline\textbf{MCU} & \textbf{Metrology}\newline\textbf{Sensor} & \textbf{Telemetry} & \textbf{Relay /}\newline\textbf{Switching} & \textbf{Safety}\newline\textbf{Interlocks} & \textbf{Sampling} & \textbf{Firmware}\newline\textbf{Model} \\
+\hline
+Yuan et al. (2025) \cite{p03_yuan2025smart} & Typhoon HIL 402 + TI DSP & Industrial HIL bus voltage/current & High-speed HIL link & Contactor switching emulation & HIL electronic protection limits & $10\text{ kHz}$ & Deterministic real-time DSP control loop. \\
+\hline
+Huy et al. (2023) \cite{p08_huy2023realtime} & Raspberry Pi 4 Model B & Modbus smart meter & MQTT / HTTP & Commercial smart switches & Software threshold protection & $1\text{ s}$ & Linux Python daemon; non-deterministic. \\
+\hline
+de Sousa et al. (2026) \cite{p42_de2026espsbased} & Custom ESP32-S3 PCB & ADE7953 dedicated energy IC & HTTP / Docker & 2-Channel latching relays & Overcurrent software trip & $1\text{ Hz}$ & Dual-core FreeRTOS metrology and network tasks. \\
+\hline
+Pradhan et al. (2025) \cite{p43_pradhan2025iotbased} & ESP32 NodeMCU \mbox{DevKit} & PZEM-004T AC meter via UART & HTTP / Firebase & 4-Channel electromechanical relays & Overvoltage/\allowbreak overcurrent trip & $1\text{ Hz}$ & Single-threaded loop with blocking delays. \\
+\hline
+Singh et al. (2025) \cite{p44_singh2025iotbased} & ESP32 Microcontroller & Dual SCT-013 CTs + ZMPT101B & MQTT Broker & 4-Channel SPDT relay board & Threshold-based overcurrent cut-off & $1\text{ Hz}$ & Event-driven single-core MQTT callback. \\
+\hline
+Siregar et al. (2023) \cite{p45_siregar2023smart} & ESP32 \mbox{DevKit} & PZEM-004T AC meter via UART & Blynk IoT App & Single relay power cut-off & Over-energy budget automatic trip & $1\text{ Hz}$ & Blynk cloud polling loop. \\
+\hline
+Franco et al. (2021) \cite{p47_franco2021iot} & Commercial Smart Plugs + RPi & Internal smart plug metrology & ZigBee / Z-Wave & Plug-level internal relay & None (Appliance monitoring only) & $10\text{ s}$ & Centralized coordinator polling edge nodes. \\
+\hline
+Rivkin et al. (2025) \cite{p51_rivkin2025aiot} & Raspberry Pi 4 + Smart Plugs & ZigBee power monitoring plugs & Home Assistant & ZigBee socket switching & None (Software automation only) & $5\text{ s}$ & Python Home Assistant event loop. \\
+\hline
+\textbf{Proposed System} & \textbf{ESP32 30-Pin}\newline\textbf{DevKit (Dual}\newline\textbf{Xtensa LX6)} & \textbf{ZMPT101B (Voltage) + ACS712-20A (Current)} & \textbf{HTTPS REST API (JSON)} & \textbf{8-Channel Dual-Bank (Grid/Solar SPDT)} & \textbf{300ms software break-before-make dead-time delay} & \textbf{1.5--2.0 kHz burst (200ms window)} & \textbf{Dual-Core FreeRTOS:}\newline\textbf{Core~1: metrology (1s) / switch (40ms);}\newline\textbf{Core~0: telemetry (3s) / poll (1.5s).} \\
+\hline
+\end{tabular}%
+}
+\end{table}
