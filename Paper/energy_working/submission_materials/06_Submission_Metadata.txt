@@ -1,0 +1,169 @@
+# Elsevier Editorial Manager — Online Submission Helper Data
+**Journal:** *Energy* (ISSN: 0360-5442)  
+**Article Type:** Original Research Paper (Full Length Article)  
+
+---
+
+## 1. Article Basic Metadata
+
+### Article Title
+```text
+Risk-Aware and Explainable AI for Solar-Integrated Residential Energy Management Under Forecast Uncertainty: An IoT-Enabled Framework
+```
+
+### Short Title / Running Head (max 50 characters)
+```text
+Solar-Aware Risk-Gated HEMS
+```
+
+### Abstract (205 words / max 250 words)
+```text
+Residential rooftop photovoltaic (PV) integration introduces critical challenges for Home Energy Management Systems (HEMS) due to generation intermittency and AC transfer hazards between asynchronous power sources. Existing solutions largely rely on unhedged deterministic forecasts and lack operational transparency. This study presents Solar-Aware HEMS, an explainable, risk-aware cyber-physical framework combining physical edge actuation with non-circular machine learning. At the predictive layer, Random Forest estimators achieve high fidelity for modeled rooftop PV generation from exogenous meteorological reanalysis (R^2 = 0.9547, MAE = 0.0641 kW) and one-step-ahead household load (R^2 = 0.5929, MAE = 0.3321 kW, a +65.41% relative improvement over persistence). To mitigate forecast volatility, an empirical condition-stratified uncertainty engine dynamically gates appliance transfers (k = 0.5), achieving a 99.43% non-hazardous safety rate for 0.50 kW loads (1 incorrect admission across 176 synthetic test pairs, with 8/9 precision), while heavy 1.20 kW loads are constrained by array headroom (S_net,safe <= 0.418 kW under k = 1.0 gating). System transparency is provided through TreeSHAP attributions and a read-only Large Language Model advisory interface. At the hardware edge, a dual-core FreeRTOS ESP32 firmware executes a 300 ms break-before-make software dead-time safeguard across an 8-channel relay matrix, complemented by edge metrology verified across 5,244 live telemetry packets during a 4.37-hour bench run. The framework demonstrates the operational feasibility of risk-buffered, explainable supervisory switching for residential prosumers.
+```
+
+### Keywords (Separate by commas or semicolons in system)
+```text
+Home energy management, Rooftop photovoltaics, Uncertainty quantification, Explainable AI, Internet of Things, Risk-aware scheduling
+```
+
+---
+
+## 2. Authors and Affiliations
+
+### Author 1 (First Author)
+- **First Name:** Shahriar Alom
+- **Last Name:** Masud
+- **Institution:** University of Frontier Technology, Bangladesh (UFTB)
+- **Department:** Department of Internet of Things and Robotics Engineering
+- **City:** Kaliakair, Gazipur
+- **Postal Code:** 1750
+- **Country:** Bangladesh
+- **Email:** `shahriar0002@std.uftb.ac.bd`
+
+### Author 2 (Co-Author)
+- **First Name:** Mehedi Hasan
+- **Last Name:** Shohid
+- **Institution:** University of Frontier Technology, Bangladesh (UFTB)
+- **Department:** Department of Internet of Things and Robotics Engineering
+- **City:** Kaliakair, Gazipur
+- **Postal Code:** 1750
+- **Country:** Bangladesh
+- **Email:** `shohid0003@std.uftb.ac.bd`
+
+### Author 3 (Corresponding Author)
+- **First Name:** Farzana
+- **Last Name:** Akter
+- **Role:** Corresponding Author
+- **Position:** Assistant Professor
+- **Institution:** University of Frontier Technology, Bangladesh (UFTB)
+- **Department:** Department of Internet of Things and Robotics Engineering
+- **City:** Kaliakair, Gazipur
+- **Postal Code:** 1750
+- **Country:** Bangladesh
+- **Email:** `farzana0001@uftb.ac.bd`
+
+### Author 4 (Co-Author)
+- **First Name:** Saurav Chandra
+- **Last Name:** Das
+- **Institution:** University of Frontier Technology, Bangladesh (UFTB)
+- **Department:** Department of Internet of Things and Robotics Engineering
+- **City:** Kaliakair, Gazipur
+- **Postal Code:** 1750
+- **Country:** Bangladesh
+- **Email:** `saurav0001@uftb.ac.bd`
+
+### Author 5 (Co-Author)
+- **First Name:** Mostafiz
+- **Last Name:** Ahammed
+- **Institution:** University of Frontier Technology, Bangladesh (UFTB)
+- **Department:** Department of Internet of Things and Robotics Engineering
+- **City:** Kaliakair, Gazipur
+- **Postal Code:** 1750
+- **Country:** Bangladesh
+- **Email:** `mostafiz0003@uftb.ac.bd`
+
+---
+
+## 3. Highlights (3 to 5 bullets, max 85 characters each)
+```text
+- Risk-aware HEMS with condition-stratified uncertainty gating
+- Non-circular ML solar and load forecasting without leakage
+- ESP32 dual-core edge node with break-before-make relay safety
+- TreeSHAP explainability verified across 18,144 predictions
+- 99.43% non-hazardous safety rate for 0.50 kW appliance loads
+```
+
+---
+
+## 4. Suggested Reviewers (Enter in Editorial Manager Wizard)
+
+### Reviewer 1
+- **Full Name:** Prof. / Dr. B. Devanathan
+- **Email:** `devanathan@ieee.org` / `b_devanathan@cb.amrita.edu`
+- **Institution:** Amrita Vishwa Vidyapeetham
+- **Department:** Department of Electrical and Electronics Engineering, Amrita School of Engineering
+- **Country:** India
+- **Areas of Expertise:** Residential energy forecasting, LSTM solar modeling, explainable AI (XAI) in smart distribution grids
+- **Reason:** Published on explainable residential load prediction and cloud-integrated HEMS architectures in IEEE Access and Applied Energy.
+
+### Reviewer 2
+- **Full Name:** Prof. / Dr. Aakash Bhandary
+- **Email:** `aakash.bhandary@spt.pdpu.ac.in`
+- **Institution:** Pandit Deendayal Energy University (PDEU)
+- **Department:** Department of Electrical Engineering, School of Technology
+- **Country:** India
+- **Areas of Expertise:** Household energy consumption prediction, tree-based ensemble architectures (XGBoost/LightGBM), TreeSHAP interpretability
+- **Reason:** Expert in gradient-boosted tree modeling and explainable machine learning for domestic smart meter data.
+
+### Reviewer 3
+- **Full Name:** Dr. Xiaoling Chen / Prof. Stephanie Stockar
+- **Email:** `stockar.1@osu.edu` / `chen.8890@osu.edu`
+- **Institution:** The Ohio State University
+- **Department:** Center for Automotive Research / Department of Mechanical and Aerospace Engineering
+- **Country:** United States
+- **Areas of Expertise:** Online home energy management strategies, solar PV coordination, residential load control under forecast uncertainty
+- **Reason:** Authors of leading HEMS load coordination and solar integration benchmarks published directly in *Energy* (Elsevier, 2023).
+
+### Reviewer 4
+- **Full Name:** Dr. Rui Pinto / Prof. Ricardo J. Bessa
+- **Email:** `rbessa@inesctec.pt` / `rui.pinto@inesctec.pt`
+- **Institution:** INESC TEC — Institute for Systems and Computer Engineering, Technology and Science
+- **Department:** Centre for Power and Energy Systems (CPES)
+- **Country:** Portugal
+- **Areas of Expertise:** Prosumer flexibility forecasting, low-voltage smart grids, uncertainty modeling and reserve sizing
+- **Reason:** Prominent research team publishing prosumer scheduling, reserve margins, and uncertainty quantification in *Energy*.
+
+---
+
+## 5. Author CRediT Contributor Roles
+```text
+Shahriar Alom Masud: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data Curation, Writing – original draft, Visualization.
+Mehedi Hasan Shohid: Investigation, Validation, Writing – review & editing.
+Farzana Akter: Supervision, Project administration, Writing – review & editing.
+Saurav Chandra Das: Investigation, Validation, Writing – review & editing.
+Mostafiz Ahammed: Investigation, Data Curation, Writing – review & editing.
+```
+
+---
+
+## 6. Declarations & Form Field Confirmations
+
+### Competing Interests / Conflict of Interest Statement
+```text
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+```
+
+### Generative AI and AI-Assisted Technologies Statement
+```text
+During the preparation of this work the authors utilized Grammarly and Google Gemini (Gemini Flash) in order to improve language readability and check grammatical consistency. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
+```
+
+### Funding Statement
+```text
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+```
+
+### Research Data Availability Statement
+```text
+The raw and processed datasets (UCI Individual Household Electric Power Consumption dataset and Kaliakair Open-Meteo solar reanalysis), trained model pipelines, ESP32 firmware, and telemetry verification logs supporting the findings of this study are openly available on GitHub at: https://github.com/Masud744/solar-aware-hems.
+```

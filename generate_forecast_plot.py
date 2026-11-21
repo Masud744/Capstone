@@ -23,8 +23,8 @@ fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.16, 3.2), dpi=300, sharex=False)
 
 # --- Panel (a): Solar PV ---
 ax1.plot(sub_solar["time"], sub_solar["solar_power_kW"], label="Actual Generation", color="#08519c", lw=1.6, zorder=3)
-ax1.plot(sub_solar["time"], sub_solar["pred_rf"], label="RF Champion ($R^2 = 0.9547$)", color="#d94801", lw=1.5, ls="-", zorder=4)
-ax1.plot(sub_solar["time"], sub_solar["pred_xgb"], label="XGBoost ($R^2 = 0.9532$)", color="#2ca25f", lw=1.2, ls="--", zorder=2)
+ax1.plot(sub_solar["time"], sub_solar["pred_rf"], label=r"Random Forest ($R^2 = 0.9547$)", color="#d94801", lw=1.5, ls="-", zorder=4)
+ax1.plot(sub_solar["time"], sub_solar["pred_xgb"], label=r"XGBoost ($R^2 = 0.9532$)", color="#2ca25f", lw=1.2, ls="--", zorder=2)
 ax1.fill_between(sub_solar["time"], sub_solar["solar_power_kW"], sub_solar["pred_rf"], color="#d94801", alpha=0.15, label="Prediction Residual")
 
 ax1.set_title("(a) Solar Photovoltaic Generation: 72-Hour Continuous Held-Out Test Trajectory (Kaliakair, BD)", fontweight="bold", pad=4)
@@ -37,8 +37,8 @@ ax1.xaxis.set_major_locator(mdates.HourLocator(byhour=[0, 12]))
 
 # --- Panel (b): Household Load ---
 ax2.plot(sub_load["DateTime"], sub_load["Global_active_power"], label="Actual Demand", color="#08519c", lw=1.6, zorder=3)
-ax2.plot(sub_load["DateTime"], sub_load["pred_rf"], label="RF Champion ($R^2 = 0.5929$)", color="#d94801", lw=1.5, ls="-", zorder=4)
-ax2.plot(sub_load["DateTime"], sub_load["pred_xgb"], label="XGBoost ($R^2 = 0.5792$)", color="#2ca25f", lw=1.2, ls="--", zorder=2)
+ax2.plot(sub_load["DateTime"], sub_load["pred_rf"], label=r"Random Forest ($R^2 = 0.5929$)", color="#d94801", lw=1.5, ls="-", zorder=4)
+ax2.plot(sub_load["DateTime"], sub_load["pred_xgb"], label=r"XGBoost ($R^2 = 0.5792$)", color="#2ca25f", lw=1.2, ls="--", zorder=2)
 ax2.fill_between(sub_load["DateTime"], sub_load["Global_active_power"], sub_load["pred_rf"], color="#d94801", alpha=0.15, label="Prediction Residual")
 
 ax2.set_title("(b) Residential Electrical Load: 72-Hour Continuous Held-Out Test Trajectory (Sceaux Benchmark)", fontweight="bold", pad=4)
@@ -50,6 +50,11 @@ ax2.xaxis.set_major_formatter(mdates.DateFormatter('%b %d, %H:00'))
 ax2.xaxis.set_major_locator(mdates.HourLocator(byhour=[0, 12]))
 
 plt.tight_layout()
-output_path = "Paper/06_Manuscript/figures/fig_forecast_trajectories.png"
-plt.savefig(output_path, dpi=300, bbox_inches="tight")
-print("Regenerated with tight bbox:", output_path)
+output_paths = [
+    "Paper/energy_working/figures/fig_forecast_trajectories.png",
+    "Paper/energy_working/figures/diagrams/fig_forecast_trajectories.png",
+    "Paper/06_Manuscript/figures/fig_forecast_trajectories.png"
+]
+for p in output_paths:
+    plt.savefig(p, dpi=300, bbox_inches="tight")
+    print("Saved clean forecast plot to:", p)

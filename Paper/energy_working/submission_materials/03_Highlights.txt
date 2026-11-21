@@ -1,0 +1,5 @@
+- Risk-aware HEMS with condition-stratified uncertainty gating
+- Non-circular ML solar and load forecasting without leakage
+- ESP32 dual-core edge node with break-before-make relay safety
+- TreeSHAP explainability verified across 18,144 predictions
+- 99.43% non-hazardous safety rate for 0.50 kW appliance loads

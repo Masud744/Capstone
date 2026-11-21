@@ -1,0 +1,8 @@
+\section{Conclusions}
+\label{sec:conclusion}
+
+This article presented Solar-Aware HEMS, an explainable and risk-aware cyber-physical architecture for residential energy management under predictive uncertainty. By enforcing strict feature quarantine against contemporaneous sensor leakage, Random Forest models achieved reliable generalization for exogenous solar generation ($R^2 = 0.9547$) and residential electrical load ($R^2 = 0.5929$, a $65.41\%$ relative improvement over naive persistence). Rather than relying on unhedged point forecasts, an empirical condition-stratified uncertainty engine dynamically buffers appliance transfers, securing a $99.43\%$ non-hazardous safety rate for $0.50$~kW loads ($k = 0.5$) across 176 synthetic test scenarios while strictly observing rooftop array headroom limits.
+
+At the interpretability layer, TreeSHAP verified that model decisions align with astronomical geometry and human behavioral routines, while an advisory natural-language interface provided clear explanations without actuation authority. At the hardware edge, a dual-core ESP32 controller executed continuous RMS metrology and a $300$~ms break-before-make interlock, successfully handling $5{,}244$ consecutive live telemetry packets during a $4.37$~h bench test.
+
+Future research will extend this framework by implementing inductive split-conformal prediction for distribution-free finite-sample guarantees, integrating residential battery storage under time-of-use tariffs, adding dedicated energy metering silicon (ADE7953), and transitioning from software dead-times to utility-certified automatic transfer switchgear complying with UL~1008, IEC~60947-6-1, and IEEE~1547 standards.

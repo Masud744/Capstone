@@ -1,0 +1,143 @@
+\section{Introduction}
+\label{sec:introduction}
+
+The ongoing transition toward decentralized renewable energy has made residential rooftop photovoltaic (PV) installations a common sight across modern distribution grids~\cite{halder2015energy, mondal2010future, baky2017development}. Driven by progressive net-metering policies and tiered electricity tariffs, residential electricity consumers are steadily transforming into active prosumers~\cite{bpdb_annual_report_2023, sreda_net_metering_2019}. In this setting, maximizing on-site solar consumption directly lowers electricity bills and reduces stress on feeder lines during peak demand periods. To coordinate these flows, Internet of Things (IoT) architectures and edge computing have become vital enablers for Home Energy Management Systems (HEMS), offering continuous telemetry, circuit-level monitoring, and automated scheduling right at the grid edge.
+
+However, effectively integrating residential solar power remains challenging due to the stark temporal mismatch between rooftop generation and household consumption. While solar irradiance peaks around mid-day and remains prone to sharp drops from passing clouds and aerosol variations, residential electricity demand typically peaks twice a day---once in the early morning and again during late evening hours. In systems without expensive battery storage (BESS), surplus daytime electricity is often curtailed or exported without compensation, while evening peaks must rely entirely on high-tariff grid power. Although many demand-side management and appliance scheduling algorithms have shown promise in simulation, bringing them onto actual edge hardware reveals critical shortcomings across the literature.
+
+\subsection{Literature review}
+\label{sec:literature_review}
+
+Over the past decade, residential energy management has progressed from simple timer-based relays to intelligent HEMS capable of orchestrating rooftop solar, predictive models, and IoT-driven actuation~\cite{p52_zhang2025opportunities, p54_rezaei2026from}. Yet, building a truly proactive and safe system remains difficult due to a series of unresolved hurdles: the sharp volatility of rooftop solar generation, erratic domestic demand spikes~\cite{p54_rezaei2026from, p58_machlev2022explainable}, rigid deterministic dispatch schedules that ignore forecast errors~\cite{p26_sesay2026beyond, p31_javadi2021conditional}, black-box decision models that homeowners cannot interpret~\cite{p01_nejati2026explainable, p58_machlev2022explainable}, and a noticeable lack of edge prototypes equipped with hardware-verified transfer switching interlocks~\cite{p01_nejati2026explainable, p42_de2026espsbased}. As a result, modern research remains divided into two separate silos: complex mathematical algorithms tested only inside theoretical simulations, and physical microcontroller prototypes driven by static heuristics without any predictive intelligence or statistical risk margins~\cite{p02_devanathan2025cloudintegrated, p42_de2026espsbased, p52_zhang2025opportunities}.
+
+\subsubsection{Solar generation and residential demand forecasting}
+Anticipating on-site solar generation and household electricity demand over multi-step horizons is essential for coordinating appliance schedules effectively~\cite{p18_brester2023evaluating, p19_hossain2020shortterm, p20_g2025advanced}. In solar forecasting, physical models calculate output using thermodynamic panel equations and optical angles; however, their practical adoption in homes is limited because residential rooftops rarely have the specialized pyranometers or local weather stations these equations require~\cite{p18_brester2023evaluating}. Data-driven machine learning models bypass this barrier by learning non-linear empirical relationships directly from publicly available numerical weather predictions (NWP)~\cite{p16_jannah2024recent, p18_brester2023evaluating}. To handle temporal dependencies, recurrent models such as Long Short-Term Memory (LSTM) networks and convolutional hybrids have demonstrated solid performance across intra-day forecasting windows~\cite{p02_devanathan2025cloudintegrated, p19_hossain2020shortterm, p22_irankhah2024optimized}.
+
+At the same time, individual household load profiles show far greater volatility and sharper consumption spikes than smooth, aggregated utility grids~\cite{p20_g2025advanced}. Although deep learning models can model rich temporal relationships, Forootani et al.~\cite{p25_forootani2022shortterm} highlighted that tree-based ensembles, particularly Random Forest and XGBoost, frequently match or outperform recurrent neural networks on tabular residential load datasets. Tree ensembles train in a fraction of the time, require far fewer hyperparameter adjustments, and avoid common deep-learning pitfalls such as vanishing gradients.
+
+Despite these modeling improvements, many published benchmarks suffer from target leakage and circular feature engineering~\cite{p18_brester2023evaluating, p20_g2025advanced, p35_aduama2026explainable}. In rooftop solar research, studies often include contemporaneous ground pyranometer measurements---such as Global Tilted Irradiance (GTI) at time $t$---as model inputs~\cite{p02_devanathan2025cloudintegrated, p18_brester2023evaluating}, turning the predictive problem into a simple geometrical scaling exercise ($R^2 \approx 1.0$) that collapses during real-world inference when future pyranometer data are not available. Similarly, several load benchmarks feed contemporaneous current or voltage readings ($I_t, V_t$) or unshifted centered moving averages directly into the model~\cite{p20_g2025advanced, p25_forootani2022shortterm, p36_devanathan2025explainable}, effectively testing Ohm's law rather than forecasting actual consumption.
+
+\subsubsection{Uncertainty quantification and risk-aware dispatch}
+Most existing HEMS controllers make appliance dispatch decisions based on deterministic point forecasts ($\hat{P}_{\text{solar}}, \hat{P}_{\text{load}}$)~\cite{p04_real2024optimization, p06_wang2024dayahead}. While traditional optimization methods---such as Mixed-Integer Linear Programming (MILP)~\cite{p03_yuan2025smart, p31_javadi2021conditional}, Model Predictive Control (MPC)~\cite{p03_yuan2025smart, p32_van2021alternative}, supervised MILP neural surrogates~\cite{p11_dinh2022supervisedlearningbased}, and Reinforcement Learning (RL)~\cite{p01_nejati2026explainable, p04_real2024optimization}---achieve cost efficiency under smooth test conditions, relying on single numbers leaves households exposed when conditions shift. Passing clouds or sudden consumption surges can quickly create unexpected deficits, causing major schedule disruptions and costly grid import charges.
+
+To manage forecast uncertainty, recent literature has explored probabilistic methods, including quantile regression trained with pinball loss~\cite{p26_sesay2026beyond, p30_ruas2022multiquantile, p33_bracale2020multivariate}, conformal prediction~\cite{p27_suresh2026nonparametric}, and Conditional Value-at-Risk (CVaR) scenarios~\cite{p31_javadi2021conditional, p32_van2021alternative}. Nonetheless, deep quantile models often suffer from quantile-crossing artifacts, while stochastic programming introduces combinatorial burdens that easily overwhelm low-cost microcontrollers. Closed-form condition-stratified error buffers ($k\sigma$) offer a far more practical path: by grouping historical residuals according to weather regimes and time of day, safety margins can adapt dynamically in real time with $O(1)$ computational complexity.
+
+\subsubsection{Explainable artificial intelligence in energy systems}
+As automated learning systems take over physical control in homes, explaining why decisions are made is crucial for building user trust and catching system errors~\cite{p35_aduama2026explainable, p36_devanathan2025explainable, p58_machlev2022explainable}. In energy applications, explainability usually relies on post-hoc methods like Local Interpretable Model-agnostic Explanations (LIME) and Shapley Additive Explanations (SHAP)~\cite{p35_aduama2026explainable, p36_devanathan2025explainable, p40_van2024harnessing, p41_bhandary2024enhancing}. However, Devanathan et al.~\cite{p36_devanathan2025explainable} pointed out that LIME often yields unstable, inconsistent attributions when energy variables are correlated. By comparison, TreeSHAP provides mathematically rigorous, game-theoretic attributions in polynomial time ($O(T L D^2)$), satisfying foundational axioms including efficiency, symmetry, and additivity.
+
+Even so, existing studies commonly confuse statistical feature importance with operational control logic~\cite{p01_nejati2026explainable, p36_devanathan2025explainable, p39_teixeira2025explainable}. Showing raw SHAP values to ordinary homeowners does little to explain why a washing machine was turned on or deferred. A dependable HEMS must separate mathematical validation (TreeSHAP for engineering audits) from homeowner-facing guidance (natural-language recommendations derived from physical surplus margins under strict read-only safety limits).
+
+\subsubsection{Embedded edge metrology and transfer switching safety}
+Deploying IoT microcontrollers enables localized metering and automated switching across modern distribution grids~\cite{p03_yuan2025smart, p42_de2026espsbased, p43_pradhan2025iotbased, p45_siregar2023smart, p47_franco2021iot, p55_biswal2024review}, while agentic language interfaces offer convenient ways to interpret user preferences~\cite{p48_el2026agentic, p49_liu2026lightweight, p51_rivkin2025aiot}. However, running real-time AC metrology alongside Wi-Fi communications on affordable dual-core chips like the ESP32 introduces hardware-level bottlenecks~\cite{p42_de2026espsbased, p43_pradhan2025iotbased}. Specifically, using the internal ADC2 peripheral alongside active Wi-Fi causes driver conflicts that corrupt sensor readings, while running unpinned single-threaded code introduces timing jitter that starves high-frequency sampling~\cite{p43_pradhan2025iotbased, p45_siregar2023smart}. Reliable operation requires dedicating FreeRTOS tasks to specific cores and restricting analog sensors strictly to ADC1 channels.
+
+When households switch circuits between an off-grid solar inverter and the utility grid ($230$~V AC, 50~Hz), the two sources operate asynchronously. If opposing relays close at the same moment, phase mismatch can cause severe cross-conduction, tripping breakers and welding relay contacts~\cite{ul1008_standard, ieee1547_standard}. Despite this danger, existing dispatch literature almost always treats switching as an idealized binary action ($x_{i,t} \in \{0, 1\}$)~\cite{p01_nejati2026explainable, p04_real2024optimization, p08_huy2023realtime}, overlooking real mechanical transit times ($5$--$15$~ms) and contact arcing. Safe operation requires a physical Break-Before-Make (BBM) switching topology with software-enforced dead-time delays between disengaging one source and connecting the other. A comparative taxonomy summarizing representative studies is presented in Table~\ref{tab:literature_comparison}.
+
+% --- TABLE 1: MASTER COMPARATIVE SYNTHESIS TABLE ---
+\ifdefined\isReviewFormat
+\begin{sidewaystable}
+\centering
+\caption{Comprehensive taxonomy and methodological comparison of residential HEMS across the reviewed literature corpus.}
+\label{tab:literature_comparison}
+\renewcommand{\arraystretch}{0.96}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textheight}{@{} 
+  >{\RaggedRight\arraybackslash\hsize=0.85\hsize}X 
+  >{\RaggedRight\arraybackslash\hsize=1.00\hsize}X 
+  >{\RaggedRight\arraybackslash\hsize=0.78\hsize}X 
+  >{\RaggedRight\arraybackslash\hsize=0.78\hsize}X 
+  >{\RaggedRight\arraybackslash\hsize=0.78\hsize}X 
+  >{\RaggedRight\arraybackslash\hsize=0.85\hsize}X 
+  >{\RaggedRight\arraybackslash\hsize=1.16\hsize}X 
+  >{\RaggedRight\arraybackslash\hsize=1.80\hsize}X @{}}
+\toprule
+\textbf{Study \& Citation} & \textbf{Optimization / Decision} & \textbf{Solar Forecast} & \textbf{Load Forecast} & \textbf{Uncertainty (UQ)} & \textbf{Explainable AI (XAI)} & \textbf{Hardware / Testbed} & \textbf{Observations / Limitations} \\
+\midrule
+Nejati Amiri et al. (2026)~\cite{p01_nejati2026explainable} & PPO RL with battery degradation penalty & Synthetic PV profiles & Simulated residential load & None (Deterministic) & TreeSHAP on actor-critic policy & Simulation only (Python/Gym) & High compute complexity in continuous action space; linear battery degradation. \\
+\midrule
+Devanathan et al. (2025)~\cite{p02_devanathan2025cloudintegrated} & Greedy priority heuristic scheduler & LSTM + Open-Meteo & Deterministic multi-scale & None (Point forecasts) & None in scheduler & Virtual web platform (No IoT) & Lacks uncertainty margin; virtual web evaluation without physical sensing. \\
+\midrule
+Yuan et al. (2025)~\cite{p03_yuan2025smart} & Closed-loop MPC and MILP & Not explicit & Smart meter feedback & Receding horizon buffer & None & Typhoon HIL 402 + DSP & Industrial HIL platform is cost-prohibitive; not deployable on low-cost MCUs. \\
+\midrule
+Huy et al. (2023)~\cite{p08_huy2023realtime} & Supervised ANN surrogate of MILP & Historical PV timeseries & Historical KEPCO load & None (Point surrogate) & None & Raspberry Pi 4 edge node & Supervised surrogate risks suboptimal dispatch during extreme price spikes. \\
+\midrule
+Sesay et al. (2026)~\cite{p26_sesay2026beyond} & Heuristic battery dispatch & Not evaluated & Quantile CNN-LSTM & Pinball loss ($q_{0.1}, q_{0.5}, q_{0.9}$) & None & Simulation only (MATLAB) & Pinball loss risks quantile crossing; lacks explainability and physical actuation. \\
+\midrule
+Javadi et al. (2021)~\cite{p31_javadi2021conditional} & CVaR-constrained MILP & Static scenario tree & Static scenario tree & CVaR tail loss bounding & None & Simulation only (GAMS/CPLEX) & Requires static scenario trees; lacks ML forecasting and edge MCU interface. \\
+\midrule
+Devanathan et al. (2025)~\cite{p36_devanathan2025explainable} & None (Forecasting benchmark) & Not evaluated & XGBoost / LightGBM & None (Point forecasts) & Dual TreeSHAP \& LIME & Simulation only (UCI dataset) & Discrepancies between LIME and SHAP; lacks downstream control optimization. \\
+\midrule
+Teixeira et al. (2025)~\cite{p39_teixeira2025explainable} & Rule-based building automation & Rooftop PV generation & LightGBM building load & None (Point forecasts) & TreeSHAP to natural language & Commercial BMS (Siemens) & Rigid text templates; lacks micro-level residential relay actuation. \\
+\midrule
+de Sousa et al. (2026)~\cite{p42_de2026espsbased} & None (Telemetry alerts) & Not integrated & Autoregressive edge load & None (Point estimation) & None & Custom ESP32-S3 + ADE7953 & Forecasting limited to simple autoregression; lacks optimization and XAI. \\
+\midrule
+Rivkin et al. (2025)~\cite{p51_rivkin2025aiot} & Multi-agent LLM coordination & Not integrated & Device state parsing & None (Heuristic loops) & Prompt reasoning traces & Home Assistant + Smart Plugs & High token costs, LLM nondeterminism, and lack of numerical solar/load models. \\
+\midrule
+\textbf{Proposed System} & \textbf{Rule-based risk engine ($S_{\text{safe}}$) + deferral ($t^*$)} & \textbf{RF/XGBoost (Forecast-oriented met features)} & \textbf{RF/XGBoost (Lag features $P_{t-1}, P_{t-24}$)} & \textbf{Empirical $k\sigma$ buffer, error bucketing ($k=0.5$)} & \textbf{Dual-layer: TreeSHAP + Natural Language Rules} & \textbf{ESP32 + ZMPT101B Discrete RMS Metrology + 300~ms BBM Relays} & Synthetic cross-regional dataset pairing; empirical condition-stratified backtest ($k=0.5$). \\
+\bottomrule
+\end{tabularx}
+\end{sidewaystable}
+\else
+% --- TABLE 1: MASTER COMPARATIVE SYNTHESIS TABLE ---
+\begin{table*}[t]
+\centering
+\caption{Comprehensive taxonomy and methodological comparison of residential HEMS across the reviewed literature corpus.}
+\label{tab:literature_comparison}
+\renewcommand{\arraystretch}{0.94}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{} >{\RaggedRight\arraybackslash}p{2.0cm} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}p{1.6cm} >{\RaggedRight\arraybackslash}p{1.6cm} >{\RaggedRight\arraybackslash}p{1.6cm} >{\RaggedRight\arraybackslash}p{1.6cm} >{\RaggedRight\arraybackslash}p{1.8cm} >{\RaggedRight\arraybackslash}X @{}}
+\toprule
+\textbf{Study \&}\newline\textbf{Citation} & \textbf{Optimization /}\newline\textbf{Decision} & \textbf{Solar}\newline\textbf{Forecast} & \textbf{Load}\newline\textbf{Forecast} & \textbf{Uncertainty}\newline\textbf{(UQ)} & \textbf{Explainable AI}\newline\textbf{(XAI)} & \textbf{Hardware /}\newline\textbf{Testbed} & \textbf{Observations} \\
+\midrule
+Nejati Amiri et al. (2026)~\cite{p01_nejati2026explainable} & PPO RL with battery degradation penalty & Synthetic PV profiles & Simulated residential load & None (Deterministic) & TreeSHAP on actor-critic policy & Simulation only (Python/Gym) & High compute complexity in continuous action space; linear battery degradation. \\
+\midrule
+Devanathan et al. (2025)~\cite{p02_devanathan2025cloudintegrated} & Greedy priority heuristic scheduler & LSTM + Open-Meteo & Deterministic multi-scale & None (Point forecasts) & None in scheduler & Virtual web platform (No IoT) & Lacks uncertainty margin; virtual web evaluation without physical sensing. \\
+\midrule
+Yuan et al. (2025)~\cite{p03_yuan2025smart} & Closed-loop MPC and MILP & Not explicit & Smart meter feedback & Receding horizon buffer & None & Typhoon HIL 402 + DSP & Industrial HIL platform is cost-prohibitive; not deployable on low-cost MCUs. \\
+\midrule
+Huy et al. (2023)~\cite{p08_huy2023realtime} & Supervised ANN surrogate of MILP & Historical PV timeseries & Historical KEPCO load & None (Point surrogate) & None & Raspberry Pi 4 edge node & Supervised surrogate risks suboptimal dispatch during extreme price spikes. \\
+\midrule
+Sesay et al. (2026)~\cite{p26_sesay2026beyond} & Heuristic battery dispatch & Not evaluated & Quantile CNN-LSTM & Pinball loss\newline($q_{0.1}, q_{0.5},$\newline$q_{0.9}$) & None & Simulation only (MATLAB) & Pinball loss risks quantile crossing; lacks explainability and physical actuation. \\
+\midrule
+Javadi et al. (2021)~\cite{p31_javadi2021conditional} & CVaR-constrained MILP & Static scenario tree & Static scenario tree & CVaR tail loss bounding & None & Simulation only (GAMS/CPLEX) & Requires static scenario trees; lacks ML forecasting and edge MCU interface. \\
+\midrule
+Devanathan et al. (2025)~\cite{p36_devanathan2025explainable} & None (Forecasting benchmark) & Not evaluated & XGBoost / LightGBM & None (Point forecasts) & Dual TreeSHAP \& LIME & Simulation only (UCI dataset) & Discrepancies between LIME and SHAP; lacks downstream control optimization. \\
+\midrule
+Teixeira et al. (2025)~\cite{p39_teixeira2025explainable} & Rule-based building automation & Rooftop PV generation & LightGBM building load & None (Point forecasts) & TreeSHAP to natural language & Commercial BMS (Siemens) & Rigid text templates; lacks micro-level residential relay actuation. \\
+\midrule
+de Sousa et al. (2026)~\cite{p42_de2026espsbased} & None (Telemetry alerts) & Not integrated & Autoregressive edge load & None (Point estimation) & None & Custom ESP32-S3 + ADE7953 & Forecasting limited to simple autoregression; lacks optimization and XAI. \\
+\midrule
+Rivkin et al. (2025)~\cite{p51_rivkin2025aiot} & Multi-agent LLM coordination & Not integrated & Device state parsing & None (Heuristic loops) & Prompt reasoning traces & Home Assistant + Smart Plugs & High token costs, LLM nondeterminism, and lack of numerical solar/load models. \\
+\midrule
+\textbf{Proposed System} & \textbf{Rule-based risk engine}\newline\textbf{($S_{\text{safe}}$) + deferral ($t^*$)} & \textbf{RF/XGBoost (Forecast-}\newline\textbf{oriented met features)} & \textbf{RF/XGBoost (Lag}\newline\textbf{features $P_{t-1}, P_{t-24}$)} & \textbf{Empirical $k\sigma$}\newline\textbf{buffer, error}\newline\textbf{bucketing ($k=0.5$)} & \textbf{Dual-layer: TreeSHAP}\newline\textbf{+ Natural Language Rules} & \textbf{ESP32 + ZMPT101B}\newline\textbf{Discrete RMS Metrology}\newline\textbf{+ 300~ms Dead-Time Relays} & Synthetic cross-regional dataset pairing; empirical condition-stratified backtest ($k=0.5$). \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+\fi
+
+\subsection{Research gaps}
+\label{sec:research_gaps}
+
+A critical synthesis of the reviewed literature reveals five fundamental vulnerabilities that compromise the practical viability of smart home energy management systems:
+
+\begin{enumerate}
+    \item \textit{Vulnerability of deterministic point forecasting (Gap G1):} Deployed HEMS overwhelmingly optimize schedules against unhedged point expectations ($\hat{P}_{\text{solar}}, \hat{P}_{\text{load}}$)~\cite{p02_devanathan2025cloudintegrated, p04_real2024optimization}. Overlooking forecast error variance causes severe schedule infeasibility: sudden cloud attenuation or occupant demand spikes force unbudgeted grid import, incurring peak tariffs and breaker trip risks.
+    \item \textit{Black-box model opacity and lack of axiomatic interpretability (Gap G2):} Advanced ensemble and deep neural architectures operate as opaque black boxes~\cite{p01_nejati2026explainable, p58_machlev2022explainable}. Occupants and auditors cannot inspect why an appliance was scheduled or rejected, nor can engineers verify whether predictions reflect physical atmospheric thermodynamics or spurious statistical artifacts.
+    \item \textit{Prevalent target leakage in published benchmarks (Gap G3):} In solar modeling, benchmarks frequently admit contemporaneous pyranometer GTI as a predictive feature~\cite{p02_devanathan2025cloudintegrated, p35_aduama2026explainable}. In load modeling, contemporaneous metrology ($V_t, I_t$) and unshifted rolling lookaheads are often admitted~\cite{p20_g2025advanced, p25_forootani2022shortterm, p36_devanathan2025explainable}. This yields trivial $R^2 > 0.99$ that collapse upon deployment.
+    \item \textit{Cyber-physical disconnect between simulation and embedded hardware (Gap G4):} Prior research is split between algorithmic studies without hardware validation~\cite{p03_yuan2025smart, p04_real2024optimization} and embedded IoT studies with simplistic heuristics that ignore ML forecasts and uncertainty~\cite{p42_de2026espsbased, p43_pradhan2025iotbased}.
+    \item \textit{Omission of phase-crossing safety in transfer switching (Gap G5):} Published algorithms model switching as an instantaneous binary decision ($x_{i,t} \in \{0, 1\}$)~\cite{p01_nejati2026explainable, p08_huy2023realtime}, neglecting mechanical contact release times, arcing, and transfer dead-time protection.
+\end{enumerate}
+
+\subsection{Contributions}
+\label{sec:contributions}
+
+To tackle these intertwined cyber-physical challenges, this paper presents \textit{Solar-Aware HEMS}, an explainable, risk-aware framework designed for intelligent residential energy management. The primary contributions are summarized as follows:
+
+\begin{enumerate}
+    \item \textit{Leakage-free predictive machine learning pipeline:} Strictly non-circular Random Forest forecasting models for modeled rooftop solar generation and residential demand that eliminate contemporaneous sensor leakage while preserving chronological temporal integrity.
+    \item \textit{Condition-stratified heteroskedastic uncertainty engine:} An empirical residual-partitioning model that dynamically scales safety margins across cloud cover strata and diurnal hour quadrants, preventing premature appliance admission under forecast volatility.
+    \item \textit{Dual-layer explainability architecture:} A decoupled explainability pipeline providing exact mathematical feature attribution via TreeSHAP alongside natural-language operational guidance through an advisory LLM agent bounded by strict read-only safety guardrails.
+    \item \textit{Cyber-physical edge framework:} A dual-core ESP32 edge architecture that isolates real-time analog metrology from cloud telemetry, implementing a break-before-make (BBM) relay dead-time switching sequence on a physical benchtop testbed.
+\end{enumerate}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:system_architecture} describes the three-tier system architecture. Section~\ref{sec:methodology} presents the methodology covering predictive models, uncertainty quantification, explainability, and hardware implementation. Section~\ref{sec:results_and_discussion} reports experimental results and discussion. Finally, Section~\ref{sec:conclusion} concludes the paper and outlines future research directions.

@@ -1,0 +1,72 @@
+SUBMISSION DOSSIER: ENERGY (ELSEVIER)
+Manuscript Title: Risk-Aware and Explainable AI for Solar-Integrated Residential Energy Management Under Forecast Uncertainty: An IoT-Enabled Framework
+Journal: Energy (ISSN: 0360-5442), Elsevier
+Target Article Type: Original Research Paper (Full Length Article)
+
+================================================================================
+DIRECTORY CONTENTS & SUBMISSION MAPPING
+================================================================================
+
+1. 01_Manuscript.pdf
+   - Type in Portal: Manuscript
+   - Description: Complete 18-page manuscript formatted in Elsevier's official double-column template (5p,twocolumn). All figures and tables are integrated in-text.
+
+2. 02_Cover_Letter.pdf
+   - Type in Portal: Cover Letter
+   - Description: Formal 1-page submission letter addressed to the Editor-in-Chief of Energy detailing journal fit, study novelty, and author metadata.
+
+3. 03_Highlights.pdf / 03_Highlights.txt
+   - Type in Portal: Highlights
+   - Description: 5 core bullet points, strictly within Elsevier's 85-character limit per point.
+
+4. 04_Graphical_Abstract.png
+   - Type in Portal: Graphical Abstract
+   - Description: High-resolution (4000 x 2250, 16:9) conceptual diagram illustrating the three-tier cyber-physical architecture.
+
+5. 05_Declaration_of_Competing_Interests.pdf
+   - Type in Portal: Declaration of Interest
+   - Description: Formal declaration certifying no competing financial or personal conflicts of interest.
+
+6. 06_Submission_Metadata.txt
+   - Description: Reference text document containing the title, 205-word abstract, keywords, author affiliations, 4 suggested international reviewers, and mandatory declaration statements for direct entry into the Editorial Manager form.
+
+7. 07_LaTeX_Source_Files.zip
+   - Type in Portal: Manuscript Source Files (if requested)
+   - Description: Verified, self-contained archive containing main.tex, references.bib, elsarticle.cls, section files, and all figure assets.
+
+8. Elsevier_Energy_Guide_for_Authors.pdf
+   - Description: Official Elsevier Guide for Authors document for Energy, providing authoritative guidelines on file formats, policies, and submission rules.
+
+9. source_files/
+   - Description: Subfolder containing editable LaTeX source files for the cover letter, highlights, and declaration documents.
+
+================================================================================
+EDITORIAL MANAGER SUBMISSION SEQUENCE
+================================================================================
+
+Step 1: Portal Access
+- Access the Editorial Manager portal for Energy: https://www.editorialmanager.com/egy/
+- Log in and select "Submit New Manuscript".
+
+Step 2: Article Type Selection
+- Select "Full Length Article".
+
+Step 3: File Attachment
+- Attach 01_Manuscript.pdf as "Manuscript".
+- Attach 02_Cover_Letter.pdf as "Cover Letter".
+- Attach 03_Highlights.pdf (or .txt) as "Highlights".
+- Attach 04_Graphical_Abstract.png as "Graphical Abstract".
+- Attach 05_Declaration_of_Competing_Interests.pdf as "Declaration of Interest".
+
+Step 4: Manuscript Details
+- Enter Title, Short Title ("Solar-Aware Risk-Gated HEMS"), Abstract, and Keywords directly from 06_Submission_Metadata.txt.
+
+Step 5: Authors & Reviewers
+- Verify author list and institutional affiliations.
+- Enter suggested peer reviewers from Section 4 of 06_Submission_Metadata.txt.
+
+Step 6: Policy Declarations
+- Confirm Competing Interests, Generative AI disclosure, Funding statement, and Data availability link from Section 6 of 06_Submission_Metadata.txt.
+
+Step 7: PDF Generation & Approval
+- Build PDF for approval, verify page layout, and finalize submission.

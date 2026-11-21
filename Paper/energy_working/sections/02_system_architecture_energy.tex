@@ -1,0 +1,120 @@
+\section{System architecture and design}
+\label{sec:system_architecture}
+
+The Solar-Aware HEMS framework is structured as an end-to-end cyber-physical architecture designed to decouple deterministic, hard real-time edge metrology and physical transfer switching from cloud-hosted machine learning forecasting, statistical risk dispatch, and explainable advisory reasoning. Fig.~\ref{fig:system_architecture} illustrates the overall hardware-software subsystem integration across the physical electrical interconnects, embedded sensing, cloud predictive services, and user interfaces.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{diagrams/fig4_2_hardware_software_block_diagram.png}
+\caption{Cyber-physical system architecture and three-tier subsystem integration of the Solar-Aware HEMS.}
+\label{fig:system_architecture}
+\end{figure*}
+
+\subsection{Cyber-physical system architecture and operational flow}
+\label{sec:system_methodology}
+
+As shown in Fig.~\ref{fig:system_architecture}, the system coordinates residential energy management across three interconnected operational tiers comprising seven functional subsystems:
+
+\textit{1) Physical and embedded edge tier:} Interfaces a modeled $2.115$~kWp rooftop solar PV array and an off-grid inverter with commercial utility grid mains ($230$~V AC, $50$~Hz). Dual-bank electromechanical relays govern routing to four residential appliance circuits: Load~1 (Washing Machine, $1.20$~kW, shiftable), Load~2 (Water Booster Pump, $0.50$~kW, shiftable), Load~3 (Refrigerator / Standby Baseload, $0.10$~kW, continuous), and Load~4 (PC Workstation, $0.30$~kW, deferrable). These appliances map across synthetic evaluation tiers ($0.10, 0.30, 0.50, 1.20$~kW), while benchtop validation is conducted on an inductive $60$~W fan. Edge metrology isolates voltage (ZMPT101B potential transformer) and circuit current (ACS712-20A Hall-effect IC) exclusively onto ESP32 ADC1 pins to prevent Wi-Fi baseband arbiter contention, while a DHT22 records ambient temperature and humidity. An Espressif ESP32 microcontroller executes under FreeRTOS, dedicating Core~1 to high-frequency analog sampling ($1.5$--$2.0$~kHz) and relay actuation, while Core~0 manages network polling, API requests, and cloud telemetry.
+
+\textit{2) Cloud predictive and risk intelligence tier:} Hosted on an asynchronous FastAPI middleware layer that ingests real-time telemetry, orchestrates multi-hour lookahead scheduling, and manages database transactions. The predictive engine executes non-circular machine learning regressors for solar generation and household load, coupled with a condition-stratified heteroskedastic uncertainty engine ($k\sigma$), deterministic surplus gating, and TreeSHAP attribution modules.
+
+\textit{3) Persistence and user presentation tier:} Continuous telemetry streams and historical dispatch logs are archived in a PostgreSQL database. A responsive React/Vite dashboard provides real-time metrology visualization, 24-hour lookahead trajectories, and manual overrides, complemented by SolarMate AI---an advisory conversational agent operating under a strict read-only boundary with zero physical actuation authority.
+
+\textit{Cross-cutting safety and cyber-physical partitioning:} The architecture partitions memory-intensive tree ensembles and TreeSHAP evaluations ($\mathcal{O}(T L D^2)$ complexity) entirely to the cloud tier, preserving the ESP32's $520$~KB SRAM for deterministic, sub-second tasks: discrete RMS integration and relay transfer switching on Core~1. To eliminate the risk of AC cross-conduction during asynchronous transfers, the edge firmware enforces a non-preemptible $300$~ms software break-before-make (BBM) blocking dead-time ($\Delta t_{\text{BBM}}$). In the event of a brownout, power transient, or communication loss, the relays automatically de-energize and fail safe to their Normally-Open (NO) contacts (detailed in Section~\ref{sec:hardware_implementation}).
+
+\subsection{Residential appliance load portfolio and energy balance formulations}
+\label{sec:appliance_portfolio}
+
+To ground predictive scheduling in realistic domestic demand profiles, the smart home architecture manages four controllable appliance circuits mapped to distinct physical operational categories (Table~\ref{tab:appliance_portfolio}). Shiftable appliances (Load~1: Washing Machine, $1.20$~kW; Load~2: Water Booster Pump, $0.50$~kW; Load~4: Desktop Workstation, $0.30$~kW) can tolerate operational deferral within daily occupancy deadlines, whereas baseload consumption (Load~3: Refrigerator / Standby Electronics, $0.10$~kW) represents uninterrupted non-deferrable demand that must be served continuously.
+
+\begin{table}[t]
+\centering
+\caption{Residential appliance load portfolio, power ratings, cycle durations, and dispatch categories.}
+\label{tab:appliance_portfolio}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\columnwidth}{@{}l l c c >{\RaggedRight\arraybackslash}X@{}}
+\toprule
+\textbf{Channel} & \textbf{Appliance} & $\boldsymbol{P_{\text{device}}}$ & $\boldsymbol{D}$ & \textbf{Dispatch Category} \\
+& & \textbf{[kW]} & \textbf{[h]} & \\
+\midrule
+Load 1 & Washing Machine & $1.20$ & $1.5$ & Shiftable (Wet cleaning cycle) \\
+Load 2 & Water Booster Pump & $0.50$ & $1.0$ & Shiftable (Hydro pressurization) \\
+Load 3 & Refrigerator / Standby & $0.10$ & $24.0$ & Non-shiftable (Critical baseload) \\
+Load 4 & PC Workstation & $0.30$ & $1.0$ & Deferrable (Discretionary load) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+At each hourly dispatch interval $t$, the net electrical power imported from the commercial utility grid ($P_{\text{grid}}(t)$) and the instantaneous solar power self-consumed on-site ($P_{\text{self}}(t)$) are governed by the instantaneous power conservation balance:
+\begin{equation}
+P_{\text{grid}}(t) = \max\left(0, \; P_{\text{load}}(t) + \sum_{i=1}^4 x_i(t) P_{\text{device}, i} - P_{\text{PV}}(t)\right),
+\label{eq:grid_power_balance}
+\end{equation}
+\begin{equation}
+P_{\text{self}}(t) = \min\left(P_{\text{PV}}(t), \; P_{\text{load}}(t) + \sum_{i=1}^4 x_i(t) P_{\text{device}, i}\right),
+\label{eq:self_consumption_power}
+\end{equation}
+where $x_i(t) \in \{0, 1\}$ denotes the binary transfer admission state committed by the risk-aware scheduling engine (Section~\ref{sec:uncertainty_risk}) for appliance circuit $i$, and $P_{\text{load}}(t)$ represents the unmanaged background residential baseload. Over a finite evaluation horizon of $H$ hours, the operational efficacy of the HEMS is quantified by the Solar Self-Consumption Ratio ($\text{SCR}$), the Self-Sufficiency Ratio ($\text{SSR}$, or solar fraction), and the cumulative avoided grid energy ($E_{\text{avoided}}$):
+\begin{equation}
+\text{SCR} = \frac{\sum_{t=1}^H P_{\text{self}}(t)}{\sum_{t=1}^H P_{\text{PV}}(t)} \times 100\%,
+\label{eq:scr_definition}
+\end{equation}
+\begin{equation}
+\text{SSR} = \frac{\sum_{t=1}^H P_{\text{self}}(t)}{\sum_{t=1}^H \left(P_{\text{load}}(t) + \sum_{i=1}^4 x_i(t) P_{\text{device}, i}\right)} \times 100\%,
+\label{eq:ssr_definition}
+\end{equation}
+\begin{equation}
+E_{\text{avoided}} = \sum_{t=1}^H P_{\text{self}}(t) \cdot \Delta t,
+\label{eq:avoided_energy}
+\end{equation}
+where $\Delta t = 1.0$~h. Maximizing $\text{SCR}$ and minimizing $P_{\text{grid}}(t)$ reduces peak demand strain on distribution substations while shielding prosumers from retail electricity tariff volatility.
+
+\subsection{Physical rooftop solar PV generation modeling}
+
+To model realistic residential generation, we consider an urban rooftop installation in Kaliakair, Bangladesh ($24.07^\circ$N, $90.21^\circ$E), driven by hourly meteorological data from the ERA5-Land reanalysis archive via Open-Meteo~\cite{dataset_openmeteo_era5_solar}. The array comprises five monocrystalline modules ($N_{\text{panels}} = 5$, $P_{\text{rated}} = 423$~Wp, total peak capacity $P_{\text{peak}} = 2.115$~kWp, collective surface area $A_{\text{total}} = 12.10$~m$^2$, nominal cell efficiency $\eta_{\text{cell}} = 19.0\%$, and system performance ratio $\mathrm{PR} = 0.92$). Given Global Tilted Irradiance ($\text{GTI}(t)$, in W/m$^2$), theoretical electrical generation ($P_{\text{PV}}(t)$, in kW) follows from standard physical conversion principles~\cite{duffie2013solar}:
+\begin{equation}
+\begin{aligned}
+P_{\text{PV}}(t) &= \text{GTI}(t) \times A_{\text{total}} \times \eta_{\text{cell}} \times \mathrm{PR} \times 10^{-3} \\
+&= \text{GTI}(t) \times 0.00211508
+\end{aligned}
+\label{eq:solar_target_equation}
+\end{equation}
+where the constant array scaling factor $C_{\text{PV}} = 0.00211508$~kW/(W/m$^2$).
+
+\textit{Quarantine of global tilted irradiance:} Because generation $P_{\text{PV}}(t)$ is directly proportional to $\text{GTI}(t)$ via Eq.~(\ref{eq:solar_target_equation}), admitting contemporaneous irradiance into the feature space allows regressors to trivially learn $C_{\text{PV}}$, inducing artificial $R^2 = 1.0$ target leakage. To preserve methodological validity, $\text{GTI}(t)$ and direct radiation variables are strictly quarantined. The solar feature space is restricted to seven non-circular exogenous meteorological and astronomical inputs:
+\begin{equation}
+\mathbf{x}_{\text{solar}}(t) = [c(t), T(t), \text{RH}(t), v_{\text{wind}}(t), h_t, m_t, \text{DoY}_t]^T \in \mathbb{R}^7
+\label{eq:solar_feature_vector}
+\end{equation}
+where $c(t)$ is cloud cover (\%), $T(t)$ is 2-m ambient temperature ($^\circ$C), $\text{RH}(t)$ is relative humidity (\%), $v_{\text{wind}}(t)$ is wind speed (km/h), $h_t \in [0, 23]$ is hour of the day, $m_t \in [1, 12]$ is month of the year, and $\text{DoY}_t \in [1, 366]$ is day of the year.
+
+\textit{Household electrical load feature formulation and leakage prevention:} In benchmark residential consumption datasets (such as UCI~\cite{dataset_uci_household_load}), contemporaneous metrology ($V_t, I_t, \text{Sub}_i$) trivially discloses active power ($P \approx V \cdot I \cos\theta$), creating artificial test correlations ($R^2 > 0.99$) that collapse in production. To enforce realistic non-anticipative forecasting, all contemporaneous electrical channels are purged. Historical rolling window statistics are evaluated with a strict one-step lag ($k \ge 1$) over trailing windows $W$:
+\begin{equation}
+\begin{aligned}
+\mu_W(t) &= \frac{1}{W}\sum_{k=1}^W P(t-k), \\
+\sigma_W(t) &= \sqrt{\frac{1}{W}\sum_{k=1}^W \bigl(P(t-k) - \mu_W(t)\bigr)^2}
+\end{aligned}
+\label{eq:rolling_statistics}
+\end{equation}
+The resulting non-circular residential load feature vector is formulated as:
+\begin{equation}
+\mathbf{x}_{\text{load}}(t) = \begin{bmatrix}
+\mathbf{x}_{\text{autoreg}}(t) \\
+\mathbf{x}_{\text{rolling}}(t) \\
+\mathbf{x}_{\text{calendar}}(t) \\
+T_{2\text{m}}(t)
+\end{bmatrix} \in \mathbb{R}^{16}
+\label{eq:load_feature_vector}
+\end{equation}
+spanning 16 non-leaky variables structured into four distinct groups: (i) seven autoregressive historical lags $\mathbf{x}_{\text{autoreg}}(t) = [P_{t-1}, \allowbreak P_{t-2}, \allowbreak P_{t-3}, \allowbreak P_{t-12}, \allowbreak P_{t-24}, \allowbreak P_{t-48}, \allowbreak P_{t-168}]^T$ capturing short-term momentum, diurnal baselines, and weekly periodicity; (ii) four shifted rolling window statistics $\mathbf{x}_{\text{rolling}}(t) = [\mu_{3\text{h}}, \mu_{24\text{h}}, \sigma_{24\text{h}}, \mu_{168\text{h}}]^T$ reflecting consumption mean and volatility; (iii) four cyclical calendar indicators $\mathbf{x}_{\text{calendar}}(t) = [h_t, \text{DoW}_t, m_t, \mathbb{I}_{\text{weekend}}]^T$; and (iv) exogenous ambient temperature $T_{2\text{m}}(t)$ from NASA POWER reanalysis capturing space and water heating thermal demand.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{diagrams/HEMS.drawio.png}
+\caption{Operational lifecycle flowchart across edge metrology, cloud intelligence, and risk-gated execution tiers.}
+\label{fig:operational_flowchart}
+\end{figure*}
+
+\textit{End-to-end operational lifecycle:} Fig.~\ref{fig:operational_flowchart} details the operational lifecycle across three execution zones: \mbox{\textit{Zone~1 (Embedded Edge)}} executes high-frequency discrete RMS metrology and handles physical BBM transfer switching under FreeRTOS Core~1; \textit{Zone~2 (Cloud Predictive Engine)} ingests telemetry, updates 24-hour ML forecasts, evaluates TreeSHAP attributions, and computes condition-stratified residual error bands; and \textit{Zone~3 (Deterministic Risk Gate)} applies safe surplus thresholds, performs multi-hour lookahead deferral searches, and delivers advisory recommendations.

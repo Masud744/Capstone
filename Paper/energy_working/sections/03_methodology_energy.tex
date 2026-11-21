@@ -1,0 +1,223 @@
+\section{Methodology}
+\label{sec:methodology}
+
+This section presents the four core methodological pillars of the Solar-Aware HEMS framework: (i) leakage-free predictive machine learning formulations, (ii) the condition-stratified heteroskedastic risk engine, (iii) the dual-layer explainable AI architecture, and (iv) the hardware edge implementation and metrology calibration.
+
+\subsection{Leakage-free predictive machine learning formulations}
+\label{sec:forecasting_models}
+
+\textit{Candidate supervised regression architectures:} To establish a reliable benchmark for solar generation and electrical load forecasting without target leakage, five supervised regression models were evaluated alongside standard chronological persistence baselines, implemented via scikit-learn~\cite{pedregosa2011scikit} and XGBoost~\cite{chen2016xgboost}: Random Forest~\cite{breiman2001random} ($B=200$ for solar, $B=300$ for load), gradient boosted trees (XGBoost)~\cite{chen2016xgboost}, Classification and Regression Trees (CART), Support Vector Regression (SVR with RBF kernel)~\cite{drucker1997support}, and Ordinary Least Squares (OLS) linear regression. Naive baselines include 24-hour seasonal persistence for solar ($\hat{P}_{\text{solar}}(t) = P_{\text{solar}}(t - 24\text{ h})$) and 1-hour lag persistence for household load ($\hat{P}_{\text{load}}(t) = P_{\text{load}}(t - 1\text{ h})$). Table~\ref{tab:model_hyperparameters} details the tuned hyperparameters and optimization loss functions for each candidate.
+
+\begin{table*}[t]
+\centering
+\caption{Benchmark model architectures and hyperparameter configurations.}
+\label{tab:model_hyperparameters}
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l l@{}}
+\toprule
+\textbf{Model} & \textbf{Tuned Hyperparameters} & \textbf{Loss / Objective} \\
+\midrule
+Random Forest & Solar: $B=200, d_{\max}=15$; Load: $B=300, d_{\max}=20, n_{\text{leaf}}=3$ & Mean Squared Error \\
+XGBoost & Solar: $M=200, d_{\max}=8, \eta=0.10$; Load: $M=300, d_{\max}=10, \eta=0.08$ & Second-Order Taylor Loss \\
+SVR (RBF) & Kernel $=$ RBF, $C=10.0$, $\epsilon=0.01$, $\gamma=\text{scale}$ & $\epsilon$-Insensitive Loss \\
+CART & $d_{\max}=12$, $n_{\text{leaf}}=10$, greedy recursive splitting & MSE Node Variance \\
+OLS Linear & Intercept fit, SVD pseudo-inverse, unpenalized & Euclidean Residual Norm \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\textit{Chronological partitioning protocol and evaluation metrics:} To strictly prevent lookahead bias and temporal data contamination, both datasets were partitioned chronologically without random shuffling, using an $80\%$ training and $20\%$ test split. Missing load timestamps were marked as NaN through hourly reindexing; any rows affected by missing readings or unshifted boundary lags were completely dropped prior to feature engineering without synthetic interpolation. Random seeds were fixed at $\texttt{random\_state}=42$ across bootstrap sampling, gradient subsampling, and feature permutations. Hyperparameters were tuned systematically through chronological grid search on the training split ($B \in [100, 300]$, $d_{\max} \in [8, 25]$, $\eta \in [0.03, 0.15]$).
+
+Specifically, the solar meteorological archive ($58{,}056$ hourly records) partitions into a training split spanning January 1, 2020 to April 19, 2025 ($N_{\text{train}} = 46{,}444$) and a held-out test split spanning April 19, 2025 to August 15, 2026 ($N_{\text{test}} = 11{,}612$). The household demand dataset ($32{,}660$ hourly records) partitions into a training split spanning December 16, 2006 to January 27, 2010 ($N_{\text{train}} = 26{,}128$) and a held-out test split spanning January 27, 2010 to November 26, 2010 ($N_{\text{test}} = 6{,}532$).
+
+Predictive performance across all models is evaluated using standard regression metrics: Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), coefficient of determination ($R^2$), and Mean Absolute Percentage Error (MAPE, evaluated strictly during daylight hours with non-zero generation $y_t > 0$)~\cite{pedregosa2011scikit}.
+
+\subsection{Condition-stratified heteroskedastic risk engine}
+\label{sec:uncertainty_risk}
+
+To transition from vulnerable deterministic point forecasts to risk-hedged physical dispatch, forecast errors are modeled as condition-stratified heteroskedastic distributions rather than uniform noise.
+
+\subsubsection{Condition-stratified heteroskedastic dispersion}
+Let chronological predictions be $\hat{P}_{\text{solar}}(t)$ and $\hat{P}_{\text{load}}(t)$, with observed realizations $P_{\text{solar, actual}}(t)$ and $P_{\text{load, actual}}(t)$. The prediction residuals are:
+\begin{equation}
+\begin{aligned}
+e_{\text{solar}}(t) &= P_{\text{solar, actual}}(t) - \hat{P}_{\text{solar}}(t), \\
+e_{\text{load}}(t) &= P_{\text{load, actual}}(t) - \hat{P}_{\text{load}}(t)
+\end{aligned}
+\label{eq:residuals}
+\end{equation}
+Rather than assuming constant Gaussian variance across all operating conditions, empirical residuals are grouped according to physical operating regimes. The dispersion parameters $\sigma_{\text{solar}}(c_t)$ and $\sigma_{\text{load}}(h_t)$ parameterize an empirical risk lookup table, enabling fast $\mathcal{O}(1)$ real-time gating that dynamically scales safety buffers with physical volatility:
+
+\textit{1) Solar cloud-cover stratification:} Residual dispersion expands significantly under turbulent cloud movement. Residuals are partitioned across three cloud-cover strata ($c_t \in [0, 100\%]$):
+\begin{equation}
+\sigma_{\text{solar}}(c_t) = \begin{cases}
+\sigma_{\text{clear}}, & \text{if } c_t \in [0, 20\%] \\
+\sigma_{\text{partly}}, & \text{if } c_t \in (20\%, 60\%] \\
+\sigma_{\text{overcast}}, & \text{if } c_t \in (60\%, 100\%]
+\end{cases}
+\label{eq:solar_stratification}
+\end{equation}
+
+\textit{2) Load diurnal clock-hour stratification:} Household consumption volatility is governed by occupant diurnal routines rather than weather variations, partitioned across four temporal quadrants ($h_t \in [0, 23]$):
+\begin{equation}
+\sigma_{\text{load}}(h_t) = \begin{cases}
+\sigma_{\text{night}}, & h_t \in [0, 5] \quad (\text{Baseload}) \\
+\sigma_{\text{morning}}, & h_t \in [6, 11] \quad (\text{Activity Rise}) \\
+\sigma_{\text{afternoon}}, & h_t \in [12, 17] \quad (\text{Variable Midday}) \\
+\sigma_{\text{evening}}, & h_t \in [18, 23] \quad (\text{Peak Spikes})
+\end{cases}
+\label{eq:load_stratification}
+\end{equation}
+
+\textit{3) Conservative net safe surplus evaluation:} The dispatch engine hedges against renewable deficits by applying asymmetric safety multipliers ($k \cdot \sigma$) to generation and demand:
+\begin{align}
+S_{\text{safe}}(t) &= \max\left(0, \; \hat{P}_{\text{solar}}(t) - k \cdot \sigma_{\text{solar}}(c_t)\right), \label{eq:safe_solar} \\
+P_{\text{cons}}(t) &= \hat{P}_{\text{load}}(t) + k \cdot \sigma_{\text{load}}(h_t), \label{eq:cons_load} \\
+S_{\text{net,safe}}(t) &= S_{\text{safe}}(t) - P_{\text{cons}}(t) \label{eq:net_safe_surplus}
+\end{align}
+where $S_{\text{safe}}(t)$ is the conservative generation lower bound (clamped at zero at night), $P_{\text{cons}}(t)$ is the conservative demand upper bound, and $S_{\text{net,safe}}(t)$ represents net usable renewable headroom exclusively available for shiftable appliance transfer. The aggregate proportion of forecasted generation preserved under risk factor $k$ is quantified by the conservative solar availability ratio: $\eta_{\text{avail}}(k) = \left( \sum_{t} S_{\text{safe}}(t; k) / \sum_{t} \hat{P}_{\text{solar}}(t) \right) \times 100\%$.
+
+\subsubsection{Receding-horizon admission control and anti-chattering constraints}
+For an appliance request characterized by rated active power $P_{\text{device}}$ (kW) and continuous operational cycle duration $D$ (hours, rounded up to $n_{\text{hours}} = \lceil D \rceil$ discrete hourly blocks):
+\begin{equation}
+\text{Decision}(t) = \begin{cases}
+\text{ALLOW}, & \text{if } S_{\text{net,safe}}(t) \ge P_{\text{device}} \\
+\text{DENY}, & \text{otherwise}
+\end{cases}
+\label{eq:admission_decision}
+\end{equation}
+When immediate transfer is denied ($S_{\text{net,safe}}(t) < P_{\text{device}}$), the decision engine executes a lookahead search across the 24-hour horizon ($H = 24$) to identify the earliest continuous window satisfying:
+\begin{equation}
+\begin{aligned}
+t^* = \min \Bigl\{ & \tau \in [t+1, \; t+H-n_{\text{hours}}] \; \Big| \\
+& \min_{j \in [0, n_{\text{hours}}-1]} S_{\text{net,safe}}(\tau + j) \ge P_{\text{device}} \Bigr\}
+\end{aligned}
+\label{eq:optimal_window}
+\end{equation}
+Under Receding Horizon Control (RHC), physical relay transfer is committed strictly for the immediate step ($h=1$), while multi-hour trajectory $t^*$ serves as non-binding guidance re-evaluated hourly, preventing multi-step recursive error compounding. \mbox{Algorithm~\ref{alg:risk_aware_scheduling}} synthesizes the complete admission and lookahead procedure.
+
+\begin{algorithm}[t]
+\caption{Risk-Aware Appliance Admission and Lookahead Scheduling Procedure}
+\label{alg:risk_aware_scheduling}
+\small
+\begin{algorithmic}[1]
+\REQUIRE Forecast horizon $H = 24$, appliance rating $P_{\text{device}}$, operational duration $n_{\text{hours}} = \lceil D \rceil$, safety multiplier $k$, current hour $t$, cloud cover $c_t$, hour quadrant $h_t$.
+\ENSURE Operational decision: $\text{ALLOW}$ (immediate transfer), $\text{DEFER}$ (to hour $t^*$), or $\text{DENY}$ (grid retention).
+\STATE Retrieve point forecasts $\hat{P}_{\text{solar}}(\tau), \hat{P}_{\text{load}}(\tau)$ for $\tau \in [t, t+H]$
+\FOR{$\tau = t$ \TO $t+H$}
+    \STATE Retrieve condition dispersion $\sigma_{\text{solar}}(c_\tau)$ and $\sigma_{\text{load}}(h_\tau)$ via (\ref{eq:solar_stratification}), (\ref{eq:load_stratification})
+    \STATE $S_{\text{safe}}(\tau) \gets \max\left(0, \; \hat{P}_{\text{solar}}(\tau) - k \cdot \sigma_{\text{solar}}(c_\tau)\right)$
+    \STATE $P_{\text{cons}}(\tau) \gets \hat{P}_{\text{load}}(\tau) + k \cdot \sigma_{\text{load}}(h_\tau)$
+    \STATE $S_{\text{net,safe}}(\tau) \gets S_{\text{safe}}(\tau) - P_{\text{cons}}(\tau)$
+\ENDFOR
+\IF{$S_{\text{net,safe}}(t) \ge P_{\text{device}}$}
+    \STATE Dispatch transfer command to edge node (Core~1 executes BBM sequence (\ref{eq:bbm_sequence}))
+    \RETURN $\text{ALLOW} \quad (\text{Grant admission for solar transfer})$
+\ELSE
+    \STATE Search earliest start hour satisfying continuous duration:
+    \STATE $t^* \gets \min \Bigl\{ \tau \in [t+1, t+H-n_{\text{hours}}] \;\Big|\; \min_{j=0}^{n_{\text{hours}}-1} S_{\text{net,safe}}(\tau + j) \ge P_{\text{device}} \Bigr\}$
+    \IF{$t^*$ exists}
+        \RETURN $\text{DEFER} \quad (\text{Schedule deferral to hour } t^*)$
+    \ELSE
+        \RETURN $\text{DENY} \quad (\text{Retain on utility grid mains})$
+    \ENDIF
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+
+\textit{Operational mechanics and computational complexity:} \mbox{Algorithm~\ref{alg:risk_aware_scheduling}} operates with total time complexity $\mathcal{O}(H)$, executing three deterministic stages: (i) condition-stratified safe surplus evaluation via Eq.~(\ref{eq:net_safe_surplus}) requiring $\mathcal{O}(1)$ operations per hourly step; (ii) immediate threshold gating via Eq.~(\ref{eq:admission_decision}) to commit transfers to edge Core~1; and (iii) a linear scan across $H$ to locate the earliest continuous deferral window $t^*$ via Eq.~(\ref{eq:optimal_window}) or safely enforce grid baseload retention.
+
+\textit{State reconciliation holdoff and anti-chattering interlocks:} To prevent race conditions across cloud telemetry networks, a 15-second state-reconciliation holdoff is enforced following each actuation command. Furthermore, to eliminate rapid relay cycling under intermittent cloud shadows, the cyber-physical architecture enforces two hardware-level hysteresis constraints:
+\begin{equation}
+T_{\text{dwell}} \ge 180\text{ s}, \quad \Delta P_{\text{hyst}} \ge 50\text{ W}
+\label{eq:hysteresis_filters}
+\end{equation}
+ensuring relays cannot toggle faster than once every 180~seconds, and state transitions require a surplus margin delta exceeding 50~Watts.
+
+\subsection{Dual-layer explainable artificial intelligence framework}
+\label{sec:explainable_ai}
+
+To provide audit-ready transparency while avoiding human-facing causal confusion, the framework decouples explainability into two separate operational layers:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textit{Layer 1 (Mathematical model attribution via TreeSHAP):} Rooted in cooperative game theory~\cite{shapley1953value}, TreeSHAP~\cite{lundberg2017unified, lundberg2020local} evaluates exact Shapley values ($\boldsymbol{\phi} \in \mathbb{R}^M$) across all input features. The efficiency property guarantees exact additive reconstruction of the model output:
+    \begin{equation}
+    f(\mathbf{x}) = \mathbb{E}[f(\mathbf{X})] + \sum_{i=1}^M \phi_i(\mathbf{x})
+    \label{eq:shap_efficiency}
+    \end{equation}
+    where $\mathbb{E}[f(\mathbf{X})] = \phi_0$ is the dataset expected base value. Layer~1 is designed for machine learning engineers and regulatory auditors, verifying numerical reconstruction fidelity and feature ranking consistency without asserting unverified physical or causal ground truth. TreeSHAP evaluates exact conditional expectations by traversing tree ensemble structures in low polynomial time $\mathcal{O}(T L D^2)$, where $T$ is the ensemble tree count ($T = 200$ for solar, $T = 300$ for load), $L$ is the maximum number of leaves, and $D$ is the maximum tree depth.
+    \item \textit{Layer 2 (Deterministic physical-deficit operational explanations):} Directed at residential occupants, Layer~2 translates physical power margins ($\Delta P = S_{\text{net,safe}} - P_{\text{device}}$, expressed in Watts) and earliest feasible deferral windows ($t^*$) into deterministic natural-language guidance. Layer~2 deliberately avoids citing regression weights or statistical correlations, ensuring that occupants receive intuitive, first-principles physical transparency based on energy conservation.
+\end{enumerate}
+
+\textit{SolarMate conversational AI read-only advisory boundary:} The framework enhances homeowner interaction through SolarMate AI, an interactive LLM conversational agent that can explain system states and deliver contextual recommendations in natural language. To ensure absolute cyber-physical safety, SolarMate is strictly confined to a read-only software sandbox, with its tool schema limited to \texttt{get\_live\_telemetry()}, \texttt{get\_relay\_status()}, and \texttt{evaluate\_appliance\_safety()}. Relay actuation commands are fundamentally prohibited within the LLM; all physical transfer switching is mediated deterministically by the rule-based safety engine or manual hardware override switches.
+
+\subsection{Hardware edge implementation and metrology calibration}
+\label{sec:hardware_implementation}
+
+The physical interface is anchored by an embedded IoT edge node deployed on an Espressif ESP32 DevKit V1 microcontroller, interfaced with AC mains metrology transducers and an 8-channel electromechanical relay board. Fig.~\ref{fig:hardware_system} illustrates both the complete circuit wiring schematic and the commissioned physical benchtop prototype.
+
+\begin{figure*}[!t]
+\centering
+\subfloat[Electrical circuit wiring schematic.\label{fig:circuit_schematic}]{\includegraphics[width=0.70\textwidth]{hardware/circuit_design.png}}
+\\[4pt]
+\subfloat[Commissioned physical benchtop prototype.\label{fig:physical_prototype}]{\includegraphics[width=0.50\textwidth]{hardware/updated_prototype.jpeg}}
+\caption{Hardware testbed implementation: (a) electrical circuit wiring schematic, and (b) commissioned physical prototype.}
+\label{fig:hardware_system}
+\end{figure*}
+
+\subsubsection{Microcontroller architecture and analog front-end interfacing}
+The edge node uses an Espressif ESP32 microcontroller, featuring dual 32-bit Xtensa LX6 cores running at $240$~MHz, $520$~KB SRAM, and $4$~MB external flash memory. All analog metrology channels are isolated strictly on ADC1: terminal AC voltage is sampled using GPIO~35 (ADC1 Channel~7), while load current is sampled using GPIO~34 (ADC1 Channel~6). Dual-bank relay coils are controlled using active-LOW GPIOs (GPIO~16--19 and 21--23/13), manual SPDT source-selector toggle switches are debounced on GPIO~26, 27, 32, and 33 ($3.3$~V internal pull-down, $40$~ms software debounce filter), and ambient room temperature and humidity are read from a DHT22 sensor via GPIO~4.
+
+\textit{FreeRTOS dual-core concurrency and task partitioning:} To prevent non-deterministic cloud network latency from corrupting periodic AC waveform sampling, task execution is partitioned under FreeRTOS~\cite{barry2020freertos} across both processor cores:
+
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textit{Core 1 (Metrology, control, and relay actuation, \texttt{loopTask}):} Priority 1. Executes continuous discrete AC integration over a $200$~ms sampling window (capturing 10 complete $50$~Hz AC cycles at a burst rate of $1.5$--$2.0$~kHz), handles physical switch debouncing ($40$~ms filter), and holds exclusive write access to relay GPIO registers.
+    \item \textit{Core 0 (Cloud telemetry, polling, and provisioning, \texttt{networkTask}):} Priority 1. Transmits JSON telemetry to \texttt{/ingest} every $3000$~ms, polls \texttt{/api/device/status} every $1500$~ms, and manages automatic Wi-Fi reconnection state machines.
+    \item \textit{Thread-safe inter-core primitives:} Inter-core synchronization uses a 16-depth FreeRTOS queue (\texttt{remoteCommandQueue}) and a binary mutex (\texttt{telemetryMutex}) to prevent read-after-write memory tearing during JSON serialization.
+\end{itemize}
+
+\textit{Voltage and current transducer front-end conditioning:} Mains voltage ($230$~V AC, nominal per IEC~60038~\cite{iec60038_standard}) is stepped down and galvanically isolated ($>4000$~V dielectric rating) using an active ZMPT101B potential transformer, with an onboard LM358 op-amp conditioning circuit providing DC midpoint biasing within the $0.5$~V to $2.8$~V linear span of the ESP32 ADC ($11$~dB attenuation). The load current is measured with an ACS712ELCTR-20A-T Hall-effect IC with nominal sensitivity $S_{\text{nom}} = 0.100$~V/A, midpoint operating voltage $V_{\text{zero, nom}} = 2.50$~V, and $5.0$~V DC supply. A precision resistive divider ($R_1 = 10$~k$\Omega \pm 1\%$, $R_2 = 15$~k$\Omega \pm 1\%$) attenuates the signal by $\alpha_{\text{divider}} = R_2 / (R_1 + R_2) = 0.600$, capping maximum pin potential at $V_{\text{pin, max}} = 5.00 \times 0.600 = 3.00$~V $\le 3.30$~V ($0.30$~V operating margin below the supply rail).
+
+\subsubsection{Discrete sampled RMS metrology and calibration state machine}
+During each $200$~ms sampling burst, Core~1 collects $M \approx 300$--$400$ synchronized raw ADC pairs $(\text{ADC}_v[m], \text{ADC}_i[m])$. Defining zero-centered deviations as $\Delta v_m = \text{ADC}_v[m] - V_{\text{zero}}$ and $\Delta i_m = \text{ADC}_i[m] - I_{\text{zero}}$, discrete-time RMS voltage and current are evaluated as:
+\begin{equation}
+V_{\text{RMS}} = K_V \sqrt{\frac{1}{M} \sum_{m=1}^M \Delta v_m^2}, \quad I_{\text{RMS}} = K_I \sqrt{\frac{1}{M} \sum_{m=1}^M \Delta i_m^2}
+\label{eq:rms_metrology}
+\end{equation}
+where $K_V$ is the calibrated voltage scaling factor (V/count). The effective current conversion factor $K_I$ is derived analytically:
+\begin{equation}
+\begin{aligned}
+K_I &= \frac{V_{\text{ADC\_REF}}}{4095 \times \alpha_{\text{divider}} \times S_{\text{nom}}} \\
+&= \frac{3.300\text{ V}}{4095 \times 0.600 \times 0.100\text{ V/A}} \approx 0.013431\text{ A/count}
+\end{aligned}
+\label{eq:current_scale_factor}
+\end{equation}
+Synchronized instantaneous active power, apparent power, and power factor are evaluated over the $M$ discrete samples as:
+\begin{equation}
+\begin{aligned}
+P_{\text{real}} &= \frac{1}{M} \sum_{m=1}^M v_{\text{inst}}[m] \cdot i_{\text{inst}}[m], \\
+S_{\text{apparent}} &= V_{\text{RMS}} \cdot I_{\text{RMS}}, \quad \text{PF} = \frac{P_{\text{real}}}{S_{\text{apparent}}}
+\end{aligned}
+\label{eq:power_calculations}
+\end{equation}
+
+\textit{Four-stage metrology calibration state machine:} Calibration parameters are managed through an on-chip four-stage state machine and committed to ESP32 Non-Volatile Storage (NVS) flash under namespace \texttt{"hems\_cal"}:
+
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textit{Stage 1: Quiescent zero-offset calibration (\texttt{CAL\_ZERO}):} With all relay channels de-energized ($I = 0.00$~A) and a settling delay of $400$~ms, Core~1 samples continuous raw ADC pairs across a $3000$~ms window to determine empirical quiescent midpoint DC biases $V_{\text{zero}}$ and $I_{\text{zero}}$ ($V_{\text{zero}} \approx 2539$ counts, $I_{\text{zero}} \approx 2537$ counts).
+    \item \textit{Stage 2: Voltage scale factor derivation (\texttt{SET\_VCAL}):} The linear voltage gain $K_V = V_{\text{ref}} / \text{ADC}_{\text{RMS\_swing}}$ is derived against an independent digital multimeter (DMM) AC RMS reference voltage ($V_{\text{ref}}$) across nominal mains swings.
+    \item \textit{Stage 3: Current sensitivity configuration (\texttt{SET\_SENS}):} Initialized to datasheet nominal sensitivity ($S_{\text{nom}} = 0.100$~V/A), with a programmable noise-floor cutoff ($I_{\text{noise\_cutoff}} = 50$~mA) to suppress quiescent quantization flutter and phantom energy accumulation.
+    \item \textit{Stage 4: Known-load bench validation:} Known residential appliance loads are energized to verify end-to-end discrete integration and power telemetry. Empirical calibration coefficients, residuals, and benchtop load measurements are reported in Section~\ref{sec:results_and_discussion}.
+\end{enumerate}
+
+\subsubsection{Relay transfer switching and fail-safe firmware execution}
+The physical testbed is organized as a dual-bank independent topology switching commercial grid power via Relays 1--4 to Loads 1--4, and solar inverter power via Relays 5--8 to Loads 1--4. Core~1 mitigates cross-conduction through a software \textit{Break-Before-Make (BBM)} sequence enforcing a $300$~ms blocking dead-time ($\Delta t_{\text{BBM}}$). Using Active-LOW optocoupled drivers, the sequence executes deterministically:
+\begin{equation}
+\mathrm{Coil}_{\text{active}} \to \text{HIGH} \;\xrightarrow{\Delta t_{\text{BBM}} = 300\text{ ms}}\; \mathrm{Coil}_{\text{target}} \to \text{LOW}
+\label{eq:bbm_sequence}
+\end{equation}
+This $300$~ms dead-time provides an operating buffer exceeding nominal relay armature release times ($10$~ms) by a factor of 30, mitigating simultaneous contact conduction under nominal switching. However, because software de-energization cannot detect or overcome mechanically welded contacts caused by inductive arcing, this implementation serves as an exploratory benchtop safeguard rather than a certified mechanical ATS or interlocked contactor assembly.
+
+\textit{Fail-safe firmware and physical scope boundaries:} To prevent hazardous states during power interruptions, all appliance circuits are routed through the Normally-Open (NO) relay terminals. Upon total DC power loss, microcontroller brownout, or reboot, both relay banks immediately de-energize, physically isolating all appliance loads from both utility and inverter feeds. FreeRTOS task watchdog timers (\texttt{esp\_task\_wdt}) monitor both \texttt{loopTask} and \texttt{networkTask}; if either core hangs for $>5000$~ms, a hardware reset is triggered to return all outputs to the de-energized fail-safe state.

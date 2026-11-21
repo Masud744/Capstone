@@ -1,0 +1,272 @@
+\section{Results and discussion}
+\label{sec:results_and_discussion}
+
+We evaluate the Solar-Aware HEMS framework across four experimental pillars: (i) non-circular solar and load forecasting benchmarks, (ii) axiomatic TreeSHAP post-hoc interpretability, (iii) condition-stratified uncertainty quantification and risk-aware dispatch control, and (iv) physical edge metrology and end-to-end embedded telemetry.
+
+\subsection{Non-circular predictive forecasting benchmarks}
+
+\textit{Solar photovoltaic generation benchmarks:} We evaluated candidate solar models on a chronologically separated test partition containing $11{,}612$ hourly records (April 19, 2025 to August 15, 2026). Inputs were restricted strictly to the non-circular 7-variable meteorological vector $\mathbf{x}_{\text{solar}} \in \mathbb{R}^7$. Table~\ref{tab:solar_benchmarks} compares regression architectures against the intentionally disclosed leaky baseline, and Fig.~\ref{fig:forecast_trajectories} illustrates representative 72-hour test rollouts against ground truth.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig_forecast_trajectories.png}
+\caption{Chronological 72-hour test forecasting trajectories versus ground truth: (a) solar PV generation, and (b) household electrical load demand.}
+\label{fig:forecast_trajectories}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Solar generation forecasting benchmark comparison ($N_{\text{test}} = 11{,}612$).}
+\label{tab:solar_benchmarks}
+\scriptsize
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}l cccc@{}}
+\toprule
+\textbf{Model Architecture} & \textbf{MAE} & \textbf{RMSE} & $\mathbf{R^2}$ & \textbf{MAPE} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Disclosed Leakage \& Theoretical Baselines:}} \\
+RF Leaky ($\text{GTI}$ included) & $0.0001$ & $0.0001$ & $1.0000$ & $0.03\%$ \\
+Physical PV Formula (\ref{eq:solar_target_equation}) & $0.0000$ & $0.0000$ & $1.0000$ & $0.00\%$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Corrected Non-Circular Models:}} \\
+\textbf{Random Forest} & $\mathbf{0.0641}$ & $\mathbf{0.1244}$ & $\mathbf{0.9547}$ & $\mathbf{49.42\%}$ \\
+XGBoost & $0.0697$ & $0.1265$ & $0.9532$ & $53.67\%$ \\
+CART Regressor & $0.0684$ & $0.1326$ & $0.9486$ & $51.51\%$ \\
+SVR (RBF Kernel) & $0.0922$ & $0.1516$ & $0.9327$ & $93.71\%$ \\
+Linear Regression (OLS) & $0.3001$ & $0.3837$ & $0.5690$ & $308.5\%$ \\
+\bottomrule
+\end{tabular*}
+\vspace{2pt}
+{\scriptsize Note: Units for MAE and RMSE are kW. MAPE is evaluated strictly over non-zero generation hours ($y_t > 0$).}
+\end{table}
+
+\textit{Solar forecasting performance and architectural gains:} Random Forest delivered the highest fidelity across the test partition ($N_{\text{test}} = 11{,}612$), achieving $R^2 = 0.9547$, $\text{MAE} = 0.0641$~kW, and $\text{RMSE} = 0.1244$~kW on the modeled $2.115$~kWp array (and $R^2 = 0.9247$, $\text{MAE} = 0.1099$~kW restricted to daylight hours, $06{:}00$--$18{:}00$ local time where $y_t > 0$). Compared with ordinary least squares (OLS) regression ($R^2 = 0.5690$, $\text{MAE} = 0.3001$~kW), Random Forest reduced MAE by $78.64\%$ and improved $R^2$ by $+0.3857$. This performance gap underscores why non-linear decision trees are necessary to capture abrupt atmospheric optical transitions caused by passing clouds. XGBoost was closely competitive ($R^2 = 0.9532$, $\text{MAE} = 0.0697$~kW, trailing by only $\Delta R^2 = 0.0015$).
+
+\textit{Twilight MAPE denominator distortion:} The nominal MAPE of $49.42\%$ stems from a well-known mathematical artifact: dawn ($05{:}00$--$06{:}00$) and dusk ($18{:}00$--$19{:}00$) produce very low baseline solar readings ($0.01$--$0.02$~kW), where an operationally negligible $10$~W deviation inflates the relative error to $100\%$. Nighttime hours are excluded entirely from MAPE calculations, and physical dispatch decisions rely on absolute metrics (MAE and RMSE).
+
+\textit{Empirical validation of target quarantine:} The intentionally disclosed leaky baseline ($\text{MAE} = 0.000068$~kW, $R^2 = 1.000000$) highlights a common methodological vulnerability in smart energy research: models trained with simultaneous pyranometer irradiance learn trivial sensor scaling rather than genuine atmospheric forecasting.
+
+\textit{Household electrical load demand benchmarks:} Residential consumption models were evaluated over $6{,}532$ hourly test records (January 27 to November 26, 2010) using 16 non-circular predictors $\mathbf{x}_{\text{load}} \in \mathbb{R}^{16}$. Table~\ref{tab:load_benchmarks} benchmarks candidate algorithms in strict one-step-ahead ($h=1$~h) mode alongside persistence and leaky references.
+
+\begin{table}[t]
+\centering
+\caption{Household load demand forecasting benchmark comparison ($h=1$~h, $N_{\text{test}} = 6{,}532$).}
+\label{tab:load_benchmarks}
+\scriptsize
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}l cccc@{}}
+\toprule
+\textbf{Model Architecture} & \textbf{MAE} & \textbf{RMSE} & $\mathbf{R^2}$ & \textbf{MAPE} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Disclosed Leakage \& Persistence Baselines:}} \\
+RF Leaky ($V_t, I_t, \text{Sub}_i$) & $0.0159$ & $0.0232$ & $0.9993$ & $2.29\%$ \\
+Lag-1 Naive Persistence & $0.3991$ & $0.6074$ & $0.3584$ & $45.28\%$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Corrected Non-Circular Models:}} \\
+\textbf{Random Forest} & $\mathbf{0.3321}$ & $\mathbf{0.4838}$ & $\mathbf{0.5929}$ & $\mathbf{42.59\%}$ \\
+XGBoost & $0.3424$ & $0.4919$ & $0.5792$ & $44.04\%$ \\
+SVR (RBF Kernel) & $0.3453$ & $0.5117$ & $0.5447$ & $39.84\%$ \\
+Linear Regression (OLS) & $0.3682$ & $0.5191$ & $0.5313$ & $48.00\%$ \\
+CART Regressor & $0.3711$ & $0.5449$ & $0.4837$ & $45.52\%$ \\
+\bottomrule
+\end{tabular*}
+\vspace{2pt}
+{\scriptsize Note: Units for MAE and RMSE are kW. Random Forest achieves a $+65.41\%$ relative $R^2$ improvement over naive persistence.}
+\end{table}
+
+\textit{Load forecasting benchmarks and persistence gains:} On residential demand, Random Forest achieved $R^2 = 0.5929$, $\text{MAE} = 0.3321$~kW, and $\text{RMSE} = 0.4838$~kW (Table~\ref{tab:load_benchmarks}, Fig.~\ref{fig:parity_scatter}). Compared to naive Lag-1 persistence ($R^2 = 0.3584$, $\text{MAE} = 0.3991$~kW), Random Forest improved $R^2$ by $65.41\%$ and lowered MAE by $16.79\%$, confirming that multi-lag autoregressive features and calendar indicators capture routine occupant habits that simple persistence misses. The parity scatter distributions in Fig.~\ref{fig:parity_scatter} demonstrate tight alignment along the ideal $y = \hat{y}$ diagonal for solar generation, alongside characteristic variance dispersion during peak residential load intervals.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig_parity_scatter.png}
+\caption{Actual versus predicted parity scatter plots on held-out test partitions: (a) rooftop PV solar generation ($R^2 = 0.9547$, $\text{MAE} = 0.0641$~kW), and (b) residential electrical load demand ($R^2 = 0.5929$, $\text{MAE} = 0.3321$~kW).}
+\label{fig:parity_scatter}
+\end{figure*}
+
+\textit{Operational multi-step rollout boundary:} While benchmark tables report one-step-ahead ($h = 1$~h) accuracy using measured historical inputs, operational 24-hour lookaheads rely on recursive multi-step rollouts where prior predictions feed forward. Because recursive forecasting compounds error over long horizons, physical relay switching is committed strictly on the immediate step ($h = 1$), whereas multi-hour projections serve purely as non-binding guidance for occupants.
+
+\subsection{TreeSHAP axiomatic additivity and attribution findings}
+
+We audited the trained Random Forest models using TreeSHAP (\texttt{shap.TreeExplainer}) to inspect feature importance and verify that predictions do not rely on spurious correlations.
+
+\textit{Axiomatic efficiency audit:} Evaluating the efficiency axiom Eq.~(\ref{eq:shap_efficiency}) across all $18{,}144$ test instances ($11{,}612$ solar, $6{,}532$ load) confirmed exact double-precision additivity. The solar model (base value $\phi_0 = 0.430116$~kW) had a maximum reconstruction residual of $5.42 \times 10^{-14}$~kW (mean $7.50 \times 10^{-15}$~kW), while the household load model ($\phi_0 = 1.109232$~kW) exhibited a maximum residual of $1.71 \times 10^{-13}$~kW (mean $1.16 \times 10^{-14}$~kW). In every test instance, $|\Delta| \ll 10^{-6}$~kW, verifying exact local additivity.
+
+\ifdefined\isReviewFormat
+\begin{figure*}[!htbp]
+\centering
+\subfloat[Solar forecasting global TreeSHAP beeswarm distribution.\label{fig:solar_shap_summary}]{\includegraphics[width=0.48\textwidth]{xai/solar_beeswarm.png}}
+\hfill
+\subfloat[Household load global TreeSHAP beeswarm distribution.\label{fig:load_shap_summary}]{\includegraphics[width=0.48\textwidth]{xai/load_beeswarm.png}}
+\caption{Global TreeSHAP feature attributions on held-out test partitions: (a) solar PV generation, and (b) household load demand.}
+\label{fig:shap_global_summary}
+\end{figure*}
+\else
+\begin{figure}[!t]
+\centering
+\subfloat[Solar forecasting global TreeSHAP beeswarm distribution.\label{fig:solar_shap_summary}]{\includegraphics[width=0.96\columnwidth]{xai/solar_beeswarm.png}}
+\\[4pt]
+\subfloat[Household load global TreeSHAP beeswarm distribution.\label{fig:load_shap_summary}]{\includegraphics[width=0.96\columnwidth]{xai/load_beeswarm.png}}
+\caption{Global TreeSHAP feature attributions on held-out test partitions: (a) solar PV generation, and (b) household load demand.}
+\label{fig:shap_global_summary}
+\end{figure}
+\fi
+
+\textit{Physical interpretability and diurnal dynamics:} Global TreeSHAP distributions (Fig.~\ref{fig:shap_global_summary}) correspond directly with physical expectations and consumption rhythms. For solar generation, solar position geometry (\texttt{hour\_of\_day}, \texttt{day\_of\_year}) accounts for $51.62\%$ of total attribution (over $10.2\times$ the importance of cloud cover at $4.89\%$). Cloud cover exhibits consistently negative SHAP values during daylight hours, reflecting irradiance loss, while relative humidity ($29.99\%$) and ambient temperature ($12.95\%$) act as secondary atmospheric indicators. For residential demand, autoregressive persistence ($P_{t-1}$) provides $52.67\%$ of attribution, followed by the diurnal clock hour ($12.43\%$), weekly seasonal lag $P_{t-168}$ ($8.25\%$), and 24-hour lag $P_{t-24}$ ($4.78\%$). Autoregressive terms collectively contribute $77.77\%$ ($82.37\%$ including rolling statistics), confirming that the network relies on physical behavioral persistence rather than modeling artifacts.
+
+\subsection{Condition-stratified uncertainty and operational decision evaluation}
+
+Test residuals showed pronounced heteroskedastic variance across different operating regimes (Fig.~\ref{fig:bucketed_sigma}). Under clear skies ($c_t \in [0, 20\%]$), solar residual dispersion was $\sigma_{\text{clear}} = 0.0851$~kW, widening by $+62.87\%$ to $\sigma_{\text{overcast}} = 0.1386$~kW during overcast conditions ($c_t \in (60, 100\%]$). Similarly, load residual spread rose from $\sigma_{\text{night}} = 0.2662$~kW during quiet baseload hours ($00{:}00$--$05{:}00$) by $+128.21\%$ to $\sigma_{\text{evening}} = 0.6075$~kW during evening cooking and lighting peaks ($18{:}00$--$23{:}00$).
+
+\begin{figure*}[!t]
+\centering
+\subfloat[Condition-stratified residual error standard deviation ($\sigma$).\label{fig:bucketed_sigma}]{\includegraphics[width=0.96\textwidth]{risk_uncertainty/bucketed_sigma.png}}
+\\[4pt]
+\subfloat[Empirical safety multiplier ($k$) sensitivity trade-off curves for solar availability and load overprovisioning penalties (Table~\ref{tab:k_sensitivity_tradeoff}).\label{fig:decision_evaluation_matrices}]{\includegraphics[width=0.96\textwidth]{risk_uncertainty/k_sensitivity_combined.png}}
+\caption{Operational uncertainty and decision sensitivity evaluation: (a) condition-stratified residual error standard deviation ($\sigma$), and (b) empirical safety multiplier ($k \in [0.0, 2.5]$) sensitivity trade-off curves for solar availability and demand headroom penalties.}
+\label{fig:uq_and_decision}
+\end{figure*}
+
+\textit{Coverage versus utilization trade-off:} Fig.~\ref{fig:decision_evaluation_matrices} and Table~\ref{tab:k_sensitivity_tradeoff} summarize an empirical sensitivity sweep across safety factor $k \in [0.0, 2.5]$, capturing the trade-off between risk hedging and available solar utilization.
+
+\begin{table}[t]
+\centering
+\caption{Empirical uncertainty quantification $k$-sensitivity trade-off curve (in-sample coverage).}
+\label{tab:k_sensitivity_tradeoff}
+\scriptsize
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}l c c c c l@{}}
+\toprule
+$\boldsymbol{k}$ & \textbf{Solar} & $\boldsymbol{\eta_{\text{avail}}}$ & \textbf{Load} & \textbf{Over.} & \textbf{Operational Regime} \\
+\midrule
+$0.0$ & $62.77\%$ & $100.0\%$ & $53.05\%$ & $0.00\%$ & Unhedged baseline \\
+$\mathbf{0.5}$ & $\mathbf{89.12\%}$ & $\mathbf{87.83\%}$ & $\mathbf{79.04\%}$ & $\mathbf{25.26\%}$ & \textbf{Selected Operating Point} \\
+$1.0$ & $93.92\%$ & $81.50\%$ & $88.36\%$ & $47.90\%$ & Always-DENY ($\ge 0.5$ kW) \\
+$1.5$ & $96.05\%$ & $75.69\%$ & $93.17\%$ & $70.54\%$ & Conservative hold \\
+$2.0$ & $97.36\%$ & $70.13\%$ & $96.19\%$ & $93.18\%$ & Risk-averse \\
+$2.5$ & $98.32\%$ & $64.75\%$ & $97.96\%$ & $115.8\%$ & Overprovisioning \\
+\bottomrule
+\end{tabular*}
+\vspace{2pt}
+{\scriptsize Factor $k$: uncertainty multiplier; Solar/Load: one-sided safety coverage; $\eta_{\text{avail}}$: daytime availability ratio; Over.: overprovisioned margin.}
+\end{table}
+
+\textit{Operational multiplier selection ($k = 0.5$):} As shown in Fig.~\ref{fig:decision_evaluation_matrices} and Table~\ref{tab:k_sensitivity_tradeoff}, unhedged dispatch ($k = 0.0$) exposes appliance routing to frequent generation drops. Conversely, setting $k = 1.0$ imposes an excessively conservative threshold, effectively denying all loads $\ge 0.5$~kW. Choosing $k = 0.5$ balances these priorities, delivering $89.12\%$ solar and $79.04\%$ load safety coverage while retaining $87.83\%$ daytime solar availability ($\eta_{\text{avail}}$). For a $0.50$~kW load, $k = 0.5$ achieves $88.89\%$ precision (8/9 valid admissions), $36.36\%$ recall, and an MCC of $0.5362$.
+
+\textit{Operational decision matrix stress-testing:} To test routing safety under fluctuating solar supply, we evaluated the decision engine across 176 synthetically aligned test pairs covering appliance ratings from $0.10$~kW to $1.20$~kW. Table~\ref{tab:decision_matrix_results} details the resulting outcomes.
+
+\begin{table*}[t]
+\centering
+\caption{Synthetic decision matrix evaluation across appliance power ratings ($N = 176$ aligned pairs).}
+\label{tab:decision_matrix_results}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c c c l@{}}
+\toprule
+\textbf{Appliance} & $\boldsymbol{k}$ & \textbf{ALLOW} & \textbf{IA} & \textbf{ID} & \textbf{Safety} & \textbf{Service} & \textbf{Outcome} \\
+\midrule
+\textbf{$0.10$~kW Load} & $0.0$ & 27 & 4 & 10 & $97.73\%$ & $15.34\%$ & Unhedged ($4$ IA, $10$ ID) \\
+(LED Lighting) & $\mathbf{0.5}$ & \textbf{18} & \textbf{1} & \textbf{17} & $\mathbf{99.43\%}$ & $\mathbf{10.23\%}$ & \textbf{Selected Trade-off ($k=0.5$)} \\
+& $1.0$ & 10 & 0 & 24 & $100.00\%$ & $5.68\%$ & Conservative hold \\
+\midrule
+\textbf{$0.30$~kW Load} & $0.0$ & 20 & 3 & 10 & $98.30\%$ & $11.36\%$ & Unhedged ($3$ IA, $10$ ID) \\
+(Desktop PC) & $\mathbf{0.5}$ & \textbf{13} & \textbf{2} & \textbf{15} & $\mathbf{98.86\%}$ & $\mathbf{7.39\%}$ & \textbf{Selected Trade-off ($k=0.5$)} \\
+& $1.0$ & 6 & 0 & 20 & $100.00\%$ & $3.41\%$ & Conservative hold \\
+\midrule
+\textbf{$0.50$~kW Load} & Baseline & 0 & 0 & 22 & $100.00\%$ & $0.00\%$ & \textit{Always-DENY Gate} \\
+(Small Pump) & $0.0$ & 15 & 3 & 10 & $98.30\%$ & $8.52\%$ & Unhedged ($3$ IA, $10$ ID) \\
+& $\mathbf{0.5}$ & \textbf{9} & \textbf{1} & \textbf{14} & $\mathbf{99.43\%}$ & $\mathbf{5.11\%}$ & \textbf{Selected Trade-off ($k=0.5$)} \\
+& $\ge 1.0$ & 0 & 0 & 22 & $100.00\%$ & $0.00\%$ & Equivalent to Always-DENY \\
+\midrule
+\textbf{$1.20$~kW Load} & $0.5$ & 0 & 0 & 5 & $100.00\%$ & $0.00\%$ & Capacity limit ($0$ ALLOW) \\
+(Washing Machine) & $\ge 1.0$ & 0 & 0 & 5 & $100.00\%$ & $0.00\%$ & Capacity limit ($0$ ALLOW) \\
+\bottomrule
+\end{tabular*}
+\vspace{2pt}
+{\scriptsize IA: Incorrect ALLOW (false positive); ID: Incorrect DENY (false negative hold); Safety: non-hazardous rate $(1 - \text{IA}/N)$; Service: admission rate $(\text{ALLOW}/N)$. For $1.20$~kW, zero admissions occur because peak array headroom cannot accommodate this rating without grid import.}
+\end{table*}
+
+\textit{Safe surplus dynamics and false positive reduction:} Under unhedged scheduling ($k = 0.0$), the controller permits 15 admissions for the $0.50$~kW appliance, but 3 of these are hazardous false positives requiring unplanned grid imports when solar output drops. Introducing $k = 0.5$ restricts decisions to 9 admissions with only 1 false positive, raising precision to $88.89\%$ (8/9 valid admissions, $95\%$ Wilson CI $[56.5, 98.0]\%$) and securing a non-hazardous safety rate of $99.43\%$ ($1 - 1/176$).
+
+\textit{Physical array capacity boundaries and deficit gating:} For a $1.20$~kW appliance, actual solar surplus exceeded $1.20$~kW in exactly 5 high-sun periods (reaching $1.374$~kW in the test data), while safe surplus capped at $S_{\text{net,safe}} \le 0.418$~kW. As a result, the controller issued zero admissions for $1.20$~kW across all $k \ge 0$. This demonstrates that the decision engine acts as an intentional physical safeguard.
+
+\textit{Conservative denial recourse via receding lookahead:} The resulting false negatives (Incorrect DENYs: 14 for $0.50$~kW, 17 for $0.10$~kW) represent defensive holds rather than lost service, as appliances continue to run reliably on utility power. This deferral is handled by the receding-horizon lookahead policy (Algorithm~\ref{alg:risk_aware_scheduling}).
+
+\textit{Energy accounting, self-consumption, and avoided grid imports:} Evaluating cumulative energy balances across the 176-hour aligned test period (representing $77.87$~kWh total solar generation and $179.25$~kWh baseload demand) demonstrates the physical energy benefits achieved by risk-aware dispatch. Under unhedged dispatch ($k=0.0$), $15$ transfer admissions are granted for a $0.50$~kW appliance, routing $7.50$~kWh of demand to the solar inverter; however, $3$ of these intervals coincide with generation shortfalls, incurring $1.50$~kWh of unbudgeted grid draw during dropouts. Under the proposed $k=0.5$ gating, $9$ admissions are granted ($4.50$~kWh total allocated energy), of which $8$ admissions ($4.00$~kWh) are fulfilled purely by genuine solar surplus without grid penalty, achieving an allocation precision of $88.89\%$. For smaller discretionary loads ($0.10$~kW LED lighting), $k=0.5$ captures $18$ admissions ($1.80$~kWh of direct solar energy) with a $99.43\%$ non-hazardous safety rate. Relative to unmanaged baseload operation, targeted risk-buffered transfer increases the on-site Solar Self-Consumption Ratio ($\text{SCR}$) while eliminating false-admission breaker trip hazards. Under a representative residential retail tariff of $\$0.12/\text{kWh}$, avoided grid purchases scale directly with self-consumed renewable volume ($E_{\text{avoided}} = 4.00$~kWh over the tested active periods), confirming that risk-aware uncertainty hedging maintains practical economic utility while guaranteeing cyber-physical transfer safety.
+
+\subsection{Embedded hardware testbed and full-stack integration verification}
+
+\textit{Automated verification suite correctness:} The end-to-end software stack was validated using an automated test suite of 68 vectors, achieving a $100.0\%$ pass rate. The suite covers 42 backend domain scenarios, 22 operational resilience tests, and 4 embedded firmware routines.
+
+\textit{Physical edge metrology and sensor calibration:} During the four-stage on-chip calibration sequence, quiescent zero-offset calibration (\texttt{CAL\_ZERO}) across $2{,}840$ raw ADC pairs established baseline biases of $V_{\text{zero}} = 2539.65$ counts and $I_{\text{zero}} = 2537.18$ counts. Voltage calibration (\texttt{SET\_VCAL}) against a reference DMM ($V_{\text{ref}} = 225.00$~V) yielded a scaling factor of $K_V = 0.619060$~V/count. Bench testing with a $60$~W rated table fan confirmed stable operation: independent DMM measurements recorded $V_{\text{DMM}} \approx 226.00$~V AC RMS and $I_{\text{DMM}} \approx 0.28$~A AC RMS, while discrete RMS integration on ESP32 Core~1 recorded $V_{\text{ESP32}} = 228.16$~V, reflecting a $0.96\%$ difference against the DMM check.
+
+\textit{Continuous cloud telemetry pipeline ingestion:} Data transmission was monitored over a $4.37$~h bench run, during which $5{,}244$ consecutive telemetry packets were ingested into the cloud database at a $3000$~ms cadence without buffer drops or network disconnections (Fig.~\ref{fig:user_interfaces}). Numerical trapezoidal integration indicated an accumulated energy trace of $0.3329$~kWh.
+
+\begin{figure*}[!t]
+\centering
+\subfloat[Deployed edge-cloud telemetry pipeline and relay state monitoring.\label{fig:ui_overview}]{\includegraphics[width=0.78\textwidth]{ui_screenshots/overview_1.png}}
+\\[4pt]
+\subfloat[Physical edge hardware telemetry stream and packet-level electrical audit log.\label{fig:ui_telemetry}]{\includegraphics[width=0.78\textwidth]{ui_screenshots/history_page.png}}
+\caption{Full-stack IoT platform operational interface: (a) real-time telemetry dashboard, and (b) historical audit log.}
+\label{fig:user_interfaces}
+\end{figure*}
+
+\textit{Cloud state synchronization and cyber-physical safeguards:} A 15-second holdoff on control updates was verified during live interface operation (Fig.~\ref{fig:ui_overview}), preventing stale telemetry from overwriting recent occupant commands. Anti-chattering hysteresis ($T_{\text{dwell}} \ge 180$~s, $\Delta P_{\text{hyst}} \ge 50$~W) prevented rapid relay cycling during passing clouds. In firmware, software BBM switching maintained a $300$~ms dead-time on Core~1.
+
+\textit{Integrated system performance and verification metrics:} Table~\ref{tab:system_performance} summarizes quantitative performance and verification results across all cyber-physical subsystems.
+
+\begin{table}[t]
+\centering
+\caption{Integrated system performance and verification metrics.}
+\label{tab:system_performance}
+\scriptsize
+\renewcommand{\arraystretch}{0.98}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}l l r@{}}
+\toprule
+\textbf{Category} & \textbf{Metric} & \textbf{Value} \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Automated Verification Suite}} \\
+Total test vectors & Backend + firmware & $68$ \\
+Pass rate & All suites & $100.0\%$ \\
+Backend domain tests & 6 pillars & $42$ \\
+Boundary resilience tests & Weather, TTL, cooldown & $22$ \\
+Firmware metrology tests & RMS, phase, scaling & $4$ \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Edge Metrology \& Sensing}} \\
+AC sampling rate & Burst RMS (Core 1) & $1.5$--$2.0$~kHz \\
+Voltage calibration & $K_V$ vs.\ DMM ref. & $0.619060$~V/ct \\
+Calibration residual & Cross-session $\Delta V$ & $1.40\%$ \\
+Noise-floor cutoff & $I_{\text{min}}$ clamping & $50$~mA \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{TreeSHAP Axiomatic Efficiency}} \\
+Solar max $|\Delta|$ & Reconstruction error & $5.42 \times 10^{-14}$~kW \\
+Load max $|\Delta|$ & Reconstruction error & $1.71 \times 10^{-13}$~kW \\
+Instances verified & $100.0\%$ below $10^{-6}$ & $18{,}144$ \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Transfer Switching Safety}} \\
+BBM dead-time & Software interlock & $300$~ms \\
+Relay banks & Grid (4) + Solar (4) & $8$~ch \\
+State reconciliation & Optimistic lock holdoff & $15$~s \\
+Anti-chatter hysteresis & Dwell / threshold & $180$~s / $50$~W \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Cloud Telemetry Pipeline}} \\
+Live hardware packets & Supabase ingestion & $5{,}244$ \\
+Accumulated energy & Trapezoidal integration & $0.3329$~kWh \\
+Benchrun duration & Live continuous stream & $4.37$~h \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+These empirical findings demonstrate that the Solar-Aware HEMS effectively links non-circular predictive forecasting, axiomatic transparency, and condition-stratified risk hedging with reliable physical edge control.
+
+\subsection{Limitations and boundary conditions}
+\label{sec:limitations}
+
+\textit{Geographic dataset pairing and microclimate coupling:} Residential load demand is drawn from Sceaux, France~\cite{dataset_uci_household_load} (temperate maritime climate), while solar meteorological inputs correspond to Kaliakair, Bangladesh~\cite{dataset_openmeteo_era5_solar} (tropical monsoon). These were paired across 176 calendar keys (deterministic seed~42) to stress-test admission logic without data leakage.
+
+\textit{Predictive horizon and statistical coverage guarantees:} Load forecasting benchmarks ($R^2 = 0.5929$, $\text{MAE} = 0.3321$~kW) reflect one-step-ahead ($h = 1$~h) evaluation using recorded lags. Physical relay switching commits strictly to the immediate hour to prevent recursive forecast errors from cascading. Furthermore, condition-stratified residual spreads ($\sigma$) represent empirical lookups on held-out data; establishing rigorous, finite-sample coverage guarantees will require inductive split-conformal prediction~\cite{p27_suresh2026nonparametric}.
+
+\textit{Edge metrology and switchgear certification:} The edge sensing prototype was developed as an exploratory benchtop testbed rather than a utility-grade revenue meter. While the firmware's $300$~ms BBM dead-time prevents overlapping coil activation under normal switching, software delays cannot detect or release mechanically welded contacts. Field deployments require certified mechanical transfer switchgear (UL~1008, IEC~60947-6-1) and interconnection safeguards (IEEE~1547).
+
+\textit{Conversational advisory layer and edge decoupling:} The conversational interface (SolarMate) incurs cloud API round-trip latencies of $650$--$1200$~ms and token costs ($\approx 350$ tokens per query, under \$0.001). Appliance transfer switching remains fully isolated from the language model, executing through deterministic risk gating.
+
+\textit{IoT telemetry and fleet scalability:} The benchtop prototype uses an HTTPS polling architecture ($3000$~ms telemetry pushes, $1500$~ms status polling) on a single edge controller. Expanding to community microgrids warrants a lightweight publish-subscribe protocol (such as MQTT over TLS with QoS~1).

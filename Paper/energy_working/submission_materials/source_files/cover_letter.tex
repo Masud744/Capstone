@@ -1,0 +1,75 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[top=0.7in,bottom=0.7in,left=0.75in,right=0.75in]{geometry}
+\usepackage{times}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt minus 1pt}
+
+\begin{document}
+
+\begin{flushright}
+\textbf{Date:} November 1, 2026
+\end{flushright}
+
+\textbf{To:}\\
+The Editor-in-Chief, \textit{Energy} (ISSN: 0360-5442), Elsevier Science
+
+\vspace{0.2em}
+\textbf{Subject: Submission of Original Research Article}
+
+\textbf{Title:} \textit{Risk-Aware and Explainable AI for Solar-Integrated Residential Energy Management Under Forecast Uncertainty: An IoT-Enabled Framework}
+
+\textbf{Manuscript Type:} Original Research Paper (Full Length Article) \quad | \quad \textbf{Word Count:} $\sim$10,000 words\\
+\textbf{Corresponding Author:} Farzana Akter (\texttt{farzana0001@uftb.ac.bd})
+
+\vspace{0.3em}
+Dear Editor-in-Chief,
+
+We are pleased to submit our original research manuscript titled \textbf{``Risk-Aware and Explainable AI for Solar-Integrated Residential Energy Management Under Forecast Uncertainty: An IoT-Enabled Framework''} for consideration for publication in \textit{Energy}.
+
+\textbf{Fit with the Aim and Scope of \textit{Energy}:}\\
+\textit{Energy} is the premier international journal for energy engineering, thermal/electrical systems, and demand-side management. Our study addresses a fundamental challenge in low-voltage distribution grids: how to securely and intelligently orchestrate residential rooftop photovoltaic (PV) generation and household demand under realistic forecast volatility, while preventing asynchronous AC phase-crossing and arcing hazards on actual physical edge hardware.
+
+\textbf{Key Novel Contributions and Scientific Advances:}
+\begin{enumerate}
+    \setlength{\itemsep}{1.5pt}
+    \item \textbf{Target Leakage-Free Predictive Machine Learning:} Strict quarantine against contemporaneous sensor leakage, demonstrating non-anticipative forecasting for rooftop solar ($R^2 = 0.9547$, $\text{MAE} = 0.0641$~kW) and residential demand ($R^2 = 0.5929$, a $+65.41\%$ relative gain over persistence).
+    \item \textbf{Condition-Stratified Heteroskedastic Uncertainty Engine:} Empirical residual-partitioning stratified across cloud-cover tiers and diurnal hour blocks. Under safety multiplier $k = 0.5$, the gating engine achieves a $99.43\%$ non-hazardous safety rate for $0.50$~kW loads across 176 test scenarios ($8/9$ precision), while heavy $1.20$~kW loads are conservatively constrained ($S_{\text{net,safe}} \le 0.418$~kW).
+    \item \textbf{Dual-Layer Explainability (XAI):} Verifies mathematical efficiency of TreeSHAP ($|\Delta| < 10^{-13}$~kW across 18,144 instances) and couples it with a physical deficit translation layer enclosed within a read-only Large Language Model (LLM) advisory interface.
+    \item \textbf{Physical IoT Edge Hardware and Transfer Dead-Time Interlock:} A dual-core FreeRTOS ESP32 edge node isolating high-frequency discrete RMS metrology (1.5--2.0~kHz on ADC1) from Wi-Fi telemetry with a non-preemptible $300$~ms break-before-make (BBM) software dead-time interlock across an 8-channel relay matrix, verified across 5,244 live telemetry packets and 68 automated verification tests ($100\%$ pass rate).
+\end{enumerate}
+
+Given its comprehensive cyber-physical scope spanning predictive ML, uncertainty gating, TreeSHAP interpretability, and edge hardware validation, the manuscript spans 18 camera-ready pages. Should the editorial board prefer condensation, supplementary telemetry logs can be partitioned into an Online Supplementary Material archive.
+
+This manuscript represents original work not published previously and not under consideration elsewhere. Its submission has been approved by all authors and the host institution. Thank you for your consideration.
+
+\vspace{0.6em}
+Sincerely,
+
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Shahriar Alom Masud} (First Author)\\
+Department of Internet of Things and Robotics Engineering\\
+University of Frontier Technology, Bangladesh (UFTB)\\
+Email: \texttt{shahriar0002@std.uftb.ac.bd}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Farzana Akter} (Corresponding Author)\\
+Department of Internet of Things and Robotics Engineering\\
+University of Frontier Technology, Bangladesh (UFTB)\\
+Email: \texttt{farzana0001@uftb.ac.bd}
+\end{minipage}
+
+\end{document}

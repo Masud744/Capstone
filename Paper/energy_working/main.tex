@@ -1,0 +1,138 @@
+\documentclass[final,5p,times,twocolumn]{elsarticle}
+
+\usepackage{amssymb,amsmath,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{url}
+\usepackage{subfig}
+\usepackage{microtype}
+\usepackage{ragged2e}
+\usepackage{rotating}
+
+\biboptions{sort&compress}
+\setlength{\bibsep}{2.0pt plus 0.5pt minus 0.5pt}
+
+% Float placement parameters
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.92}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+
+% Colors and hyperref setup
+\definecolor{elsevierblue}{RGB}{0, 128, 172}
+\definecolor{blue}{RGB}{0, 128, 172}
+
+\usepackage[colorlinks=true,
+            linkcolor=elsevierblue,
+            citecolor=elsevierblue,
+            urlcolor=elsevierblue]{hyperref}
+
+% Email formatting in Elsevier cyan
+\makeatletter
+\gdef\emailauthor#1#2{\stepcounter{ead}%
+     \g@addto@macro\@elseads{\raggedright%
+      \let\corref\@gobble
+      \eadsep{\href{mailto:#1}{\color{elsevierblue}\texttt{#1}}}%
+      \space(#2)\def\eadsep{\unskip,\space}}%
+}
+\makeatother
+
+\graphicspath{{figures/}}
+\hyphenation{op-ti-cal net-works semi-conduc-tor Free-RTOS Tree-SHAP}
+
+\journal{Energy}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Risk-Aware and Explainable AI for Solar-Integrated Residential Energy Management Under Forecast Uncertainty: An IoT-Enabled Framework}
+
+\author[uftb]{Shahriar~Alom~Masud}
+\ead{shahriar0002@std.uftb.ac.bd}
+
+\author[uftb]{Mehedi~Hasan~Shohid}
+\ead{mehedi0002@std.uftb.ac.bd}
+
+\author[uftb]{Farzana~Akter\corref{cor1}}
+\cortext[cor1]{Corresponding author.}
+\ead{farzana0001@uftb.ac.bd}
+
+\author[uftb]{Saurav~Chandra~Das}
+\ead{saurav0001@uftb.ac.bd}
+
+\author[uftb]{Mostafiz~Ahammed}
+\ead{mostafiz0003@uftb.ac.bd}
+
+\affiliation[uftb]{organization={Department of Internet of Things and Robotics Engineering, University of Frontier Technology, Bangladesh (UFTB)},
+            city={Kaliakair, Gazipur},
+            postcode={1750},
+            country={Bangladesh}}
+
+\begin{abstract}
+Residential rooftop photovoltaic (PV) integration introduces critical challenges for Home Energy Management Systems (HEMS) due to generation intermittency and AC transfer hazards between asynchronous power sources. Existing solutions largely rely on unhedged deterministic forecasts and lack operational transparency. This study presents Solar-Aware HEMS, an explainable, risk-aware cyber-physical framework combining physical edge actuation with non-circular machine learning. At the predictive layer, Random Forest estimators achieve high fidelity for modeled rooftop PV generation from exogenous meteorological reanalysis ($R^2 = 0.9547$, $\text{MAE} = 0.0641$~kW) and one-step-ahead household load ($R^2 = 0.5929$, $\text{MAE} = 0.3321$~kW, a $+65.41\%$ relative improvement over persistence). To mitigate forecast volatility, an empirical condition-stratified uncertainty engine dynamically gates appliance transfers ($k=0.5$), achieving a $99.43\%$ non-hazardous safety rate for $0.50$~kW loads ($1$ incorrect admission across $176$ synthetic test pairs, with $8/9$ precision), while heavy $1.20$~kW loads are constrained by array headroom ($S_{\text{net,safe}} \le 0.418$~kW under $k=1.0$ gating). System transparency is provided through TreeSHAP attributions and a read-only Large Language Model advisory interface. At the hardware edge, a dual-core FreeRTOS ESP32 firmware executes a $300$~ms break-before-make software dead-time safeguard across an 8-channel relay matrix, complemented by edge metrology verified across 5,244 live telemetry packets during a 4.37-hour bench run. The framework demonstrates the operational feasibility of risk-buffered, explainable supervisory switching for residential prosumers.
+\end{abstract}
+
+\begin{keyword}
+Home energy management \sep Rooftop photovoltaics \sep Uncertainty quantification \sep Explainable AI \sep Internet of Things \sep Risk-aware scheduling
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/nomenclature}
+\input{sections/01_introduction_energy}
+\input{sections/02_system_architecture_energy}
+\input{sections/03_methodology_energy}
+\input{sections/04_results_discussion_energy}
+\input{sections/05_conclusions_energy}
+
+\newpage
+\begingroup
+\footnotesize
+\vspace{4pt}
+\noindent\textbf{CRediT authorship contribution statement}\par
+\vspace{1pt}
+\noindent\textbf{Shahriar Alom Masud:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data Curation, Writing -- Original Draft, Visualization.\\
+\noindent\textbf{Mehedi Hasan Shohid:} Investigation, Validation, Writing -- Review \& Editing.\\
+\noindent\textbf{Farzana Akter:} Supervision, Project administration, Writing -- Review \& Editing.\\
+\noindent\textbf{Saurav Chandra Das:} Investigation, Validation, Writing -- Review \& Editing.\\
+\noindent\textbf{Mostafiz Ahammed:} Investigation, Data Curation, Writing -- Review \& Editing.
+
+\vspace{4pt}
+\noindent\textbf{Declaration of Generative AI and AI-assisted technologies in the writing process}\par
+\vspace{1pt}
+\noindent During the preparation of this paper, the authors utilised Grammarly and Google Gemini (Gemini Flash) to improve English grammar, and overall writing quality. Following the use of these tools, the authors thoroughly reviewed and edited all content. The authors take full responsibility for the accuracy and integrity of the final version of the paper.
+
+\vspace{4pt}
+\noindent\textbf{Declaration of competing interest}\par
+\vspace{1pt}
+\noindent The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\vspace{4pt}
+\noindent\textbf{Data availability}\par
+\vspace{1pt}
+\noindent All raw and processed datasets (UCI household electrical demand~\cite{dataset_uci_household_load} and Kaliakair Open-Meteo solar meteorology~\cite{dataset_openmeteo_era5_solar}), feature engineering pipelines, trained model checkpoints, synthetic evaluation benchmarks, firmware, and full-stack telemetry software are openly accessible at \url{https://github.com/Masud744/solar-aware-hems}.
+\vspace{4pt}
+\endgroup
+
+\begingroup
+\footnotesize
+\setlength{\bibsep}{2.5pt plus 0.5pt minus 0.5pt}
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+\endgroup
+
+\end{document}

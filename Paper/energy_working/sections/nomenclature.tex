@@ -1,0 +1,102 @@
+\ifdefined\isReviewFormat
+\section*{Nomenclature}
+\label{sec:nomenclature}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{longtable}{@{} p{1.6cm} p{4.9cm} r @{\hspace{10pt}} p{1.4cm} p{5.1cm} @{}}
+\toprule
+\textbf{Symbol} & \textbf{Description} & \textbf{Unit} & \textbf{Abbrev.} & \textbf{Full Description} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Description} & \textbf{Unit} & \textbf{Abbrev.} & \textbf{Full Description} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r@{}}{\footnotesize\textit{Continued on next page\dots}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+$A_{\text{total}}$ & Total PV array surface area & m$^2$ & ATS & Automatic Transfer Switch \\
+$B$ & Bootstrap trees count in RF & -- & BBM & Break-Before-Make switching \\
+$C_{\text{PV}}$ & Array scaling factor & kW/(W/m$^2$) & BESS & Battery Energy Storage System \\
+$D$ & Appliance cycle run duration & h & CVaR & Conditional Value-at-Risk \\
+$d_{\max}$ & Maximum tree depth & -- & GTI & Global Tilted Irradiance \\
+$e(t)$ & Prediction residual at time $t$ & kW & HEMS & Home Energy Management \\
+$E_{\text{avoided}}$ & Avoided grid energy import & kWh & LLM & Large Language Model \\
+$f(\mathbf{x})$ & Model prediction function & kW & MAE & Mean Absolute Error \\
+$H$ & Forecast horizon (24 hours) & h & MAPE & Mean Absolute Percentage Error \\
+$h$ & Forecast step horizon ($1$~h) & h & MILP & Mixed-Integer Linear Prog. \\
+$h_t$ & Hour of day ($0$--$23$) & -- & MPC & Model Predictive Control \\
+$I_{\text{RMS}}$ & Discrete-sampled RMS current & A & NWP & Numerical Weather Prediction \\
+$k$ & Safety multiplier factor & -- & PV & Photovoltaic \\
+$K_I$ & Current scaling factor & A/count & RHC & Receding Horizon Control \\
+$K_V$ & Voltage calibration factor & V/count & RL & Reinforcement Learning \\
+$M$ & ADC samples per burst & -- & RMSE & Root Mean Squared Error \\
+$N$ & Number of test samples & -- & RMS & Root Mean Square \\
+$n_{\text{hours}}$ & Discrete hourly blocks ($\lceil D \rceil$) & -- & SCR & Solar Self-Consumption Ratio \\
+$P_{\text{cons}}$ & Conservative demand bound & kW & SHAP & SHapley Additive exPlanations \\
+$P_{\text{device}}$ & Rated appliance active power & kW & SSR & Self-Sufficiency Ratio \\
+$P_{\text{grid}}$ & Net active power from grid & kW & ToU & Time-of-Use electricity pricing \\
+$P_{\text{load}}$ & Household electrical demand & kW & UQ & Uncertainty Quantification \\
+$P_{\text{PV}}$ & Rooftop PV generation power & kW & XAI & Explainable Artificial Intell. \\
+$P_{\text{real}}$ & Instantaneous active power & W & & \\
+$P_{\text{self}}$ & Solar self-consumption & kW & & \\
+$\hat{P}$ & Predicted (forecast) power & kW & & \\
+$R^2$ & Coefficient of determination & -- & & \\
+$S_{\text{apparent}}$ & Apparent electrical power & VA & & \\
+$S_{\text{net,safe}}$ & Net safe surplus after gating & kW & & \\
+$S_{\text{safe}}$ & Conservative PV lower bound & kW & & \\
+$t$ & Chronological time index & -- & & \\
+$t^*$ & Earliest feasible deferral hour & h & & \\
+$T$ & Ensemble tree count & -- & & \\
+$V_{\text{RMS}}$ & Discrete-sampled RMS voltage & V & & \\
+$\alpha_{\text{divider}}$ & Resistive divider ratio & -- & & \\
+$\Delta t_{\text{BBM}}$ & BBM dead-time delay & ms & & \\
+$\eta_{\text{avail}}$ & Solar availability ratio & \% & & \\
+$\eta_{\text{cell}}$ & Nominal cell efficiency & \% & & \\
+$\phi_i$ & SHAP value for feature $i$ & kW & & \\
+$\sigma$ & Residual standard deviation & kW & & \\
+\end{longtable}
+\endgroup
+\else
+\begin{table*}[!t]
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.90}
+\noindent\begin{tabularx}{\textwidth}{@{}l X r @{\hspace{12pt}} l X r @{\hspace{12pt}} l X@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textbf{\large Nomenclature}} \\[2pt]
+\multicolumn{3}{@{}l}{\textit{Latin Symbols}} & \multicolumn{3}{l}{\textit{Latin \& Greek Symbols}} & \multicolumn{2}{l@{}}{\textit{Abbreviations}} \\
+\cmidrule(r{10pt}){1-3} \cmidrule(r{10pt}){4-6} \cmidrule{7-8}
+$A_{\text{total}}$ & Total PV array surface area & m$^2$ & $P_{\text{cons}}$ & Conservative demand bound & kW & ATS & Automatic Transfer Switch \\
+$B$ & Bootstrap trees count in RF & -- & $P_{\text{device}}$ & Rated appliance active power & kW & BBM & Break-Before-Make \\
+$C_{\text{PV}}$ & Array scaling factor & kW/(W/m$^2$) & $P_{\text{grid}}$ & Net active power from grid & kW & BESS & Battery Energy Storage \\
+$D$ & Appliance cycle duration & h & $P_{\text{load}}$ & Household electrical demand & kW & CVaR & Conditional Value-at-Risk \\
+$d_{\max}$ & Maximum tree depth & -- & $P_{\text{PV}}$ & Rooftop PV generation power & kW & GTI & Global Tilted Irradiance \\
+$e(t)$ & Prediction residual at time $t$ & kW & $P_{\text{real}}$ & Instantaneous active power & W & HEMS & Home Energy Management \\
+$E_{\text{avoided}}$ & Avoided grid energy import & kWh & $P_{\text{self}}$ & Solar self-consumption & kW & LLM & Large Language Model \\
+$f(\mathbf{x})$ & Model prediction function & kW & $\hat{P}$ & Predicted (forecast) power & kW & MAE & Mean Absolute Error \\
+$H$ & Forecast horizon (24 hours) & h & $R^2$ & Coefficient of determination & -- & MAPE & Mean Absolute \% Error \\
+$h$ & Forecast step horizon & h & $S_{\text{apparent}}$ & Apparent power & VA & MILP & Mixed-Integer Linear Prog. \\
+$h_t$ & Hour of day ($0$--$23$) & -- & $S_{\text{net,safe}}$ & Net safe surplus after gating & kW & MPC & Model Predictive Control \\
+$I_{\text{RMS}}$ & Discrete-sampled RMS current & A & $S_{\text{safe}}$ & Conservative PV lower bound & kW & NWP & Numerical Weather Pred. \\
+$k$ & Safety multiplier factor & -- & $t$ & Time index & -- & PV & Photovoltaic \\
+$K_I$ & Current scaling factor & A/count & $t^*$ & Earliest feasible deferral hour & h & RHC & Receding Horizon Control \\
+$K_V$ & Voltage calibration factor & V/count & $T$ & Ensemble tree count & -- & RL & Reinforcement Learning \\
+$M$ & ADC samples count per burst & -- & $V_{\text{RMS}}$ & Discrete-sampled RMS voltage & V & RMSE & Root Mean Squared Error \\
+$N$ & Number of test samples & -- & $\alpha_{\text{divider}}$ & Resistive divider ratio & -- & RMS & Root Mean Square \\
+$n_{\text{hours}}$ & Discrete hourly blocks ($\lceil D \rceil$) & -- & $\Delta t_{\text{BBM}}$ & BBM dead-time delay & ms & SCR & Solar Self-Consumption Ratio \\
+ & & & $\eta_{\text{avail}}$ & Solar availability ratio & \% & SHAP & SHapley Additive exPlanations \\
+ & & & $\eta_{\text{cell}}$ & Nominal cell efficiency & \% & SSR & Self-Sufficiency Ratio \\
+ & & & $\phi_i$ & SHAP value for feature $i$ & kW & ToU & Time-of-Use \\
+ & & & $\sigma$ & Residual standard deviation & kW & UQ & Uncertainty Quantification \\
+ & & & & & & XAI & Explainable Artificial Intell. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\end{table*}
+\fi
